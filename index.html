@@ -71,7 +71,6 @@
       display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
       background: #dbeafe; color: #1e40af;
     }
-    /* CAT Layout */
     .cat-header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 10px; background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px;
@@ -121,7 +120,6 @@
 </nav>
 
 <main>
-  <!-- TAB 1: BANK SOAL -->
   <section id="tab-bank" class="tab-panel">
     <div class="card">
       <h2>Import File Soal Latihan (JSON / CSV)</h2>
@@ -191,7 +189,6 @@
     </div>
   </section>
 
-  <!-- TAB 2: SIMULASI CAT -->
   <section id="tab-cat" class="tab-panel hidden">
     <div id="catSetup" class="card">
       <h2>Pengaturan Sesi Simulasi CAT</h2>
@@ -265,7 +262,6 @@
     <div id="catResult" class="hidden"></div>
   </section>
 
-  <!-- TAB 3: RIWAYAT & PROGRES -->
   <section id="tab-history" class="tab-panel hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -289,7 +285,6 @@
     </div>
   </section>
 
-  <!-- TAB 4: SYNC GOOGLE DRIVE -->
   <section id="tab-sync" class="tab-panel hidden">
     <div class="card">
       <h2>Sinkronisasi Otomatis ke Google Drive Pribadi</h2>
@@ -497,7 +492,6 @@ function jsonResponse(obj) {
     renderSubbabBreakdown();
   }
 
-  // ===== BANK SOAL =====
   function addManualQuestion() {
     const subtest = document.getElementById('mSubtest').value;
     const subbab = document.getElementById('mSubbab').value;
@@ -606,8 +600,7 @@ function jsonResponse(obj) {
   }
 
   function parseCSVQuestions(csvText) {
-    const lines = csvText.split(/?
-/).filter(l => l.trim());
+    const lines = csvText.split(/\r?\n/).filter(l => l.trim());
     const out = [];
     for (let i = 1; i < lines.length; i++) {
       const cols = lines[i].split(';');
@@ -635,8 +628,7 @@ function jsonResponse(obj) {
       'subtest;subbab;question;optA;optB;optC;optD;optE;answer_or_scores;explanation',
       'TWK;Integritas;Seorang rekan menawarkan bagian komisi dari vendor pengadaan agar proses pencairan dipercepat. Sikap Anda?;Menerima diam-diam;Menolak tegas dan melaporkan potensi gratifikasi;Menerima untuk kas kantor;Meminta bagian lebih besar;Mengalihkan ke atasan;B;Gratifikasi terkait jabatan wajib ditolak dan dilaporkan.',
       'TKP;Pelayanan Publik;Pemohon layanan marah karena berkasnya kurang lengkap. Tindakan Anda?;Membalas dengan nada tinggi;Menjelaskan kekurangan berkas dengan ramah serta memberi solusi;Menyuruh pulang tanpa penjelasan;Mengabaikan pemohon;Menyalahkan pemohon;2,5,1,1,1;Pelayanan publik menuntut sikap ramah, sabar, dan solutif.'
-    ].join('
-');
+    ].join('\n');
     triggerDownload('template_soal_skd.csv', sample, 'text/csv');
   }
 
@@ -686,7 +678,6 @@ function jsonResponse(obj) {
     alert('12 soal demo SKD berhasil dimuat!');
   }
 
-  // ===== SIMULASI CAT =====
   function toggleDurationInput() {
     const mode = document.getElementById('timerMode').value;
     document.getElementById('durationBox').classList.toggle('hidden', mode !== 'TIMED');
@@ -904,7 +895,6 @@ function jsonResponse(obj) {
     document.getElementById('catSetup').classList.remove('hidden');
   }
 
-  // ===== RIWAYAT & PROGRES SUB-BAB =====
   function renderHistoryTable() {
     const wrap = document.getElementById('historyTableWrap');
     if (!db.history.length) {
@@ -988,7 +978,6 @@ function jsonResponse(obj) {
     }).join('');
   }
 
-  // Init
   loadLocalDb();
   updateSubbabOptions();
   document.getElementById('gasUrlInput').value = getGasUrl();

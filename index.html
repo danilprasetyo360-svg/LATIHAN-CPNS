@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi CAT SKD CPNS — Cloud Google Drive</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --warning: #eab308;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 19px; }
+    .sync-badge {
+      font-size: 12px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.16); display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+    }
+    nav {
+      display: flex; gap: 8px; padding: 10px 18px; background: #fff;
+      border-bottom: 1px solid var(--border); overflow-x: auto; position: sticky; top: 0; z-index: 20;
+    }
+    nav button {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; font-size: 13px;
+    }
+    nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    main { max-width: 1120px; margin: 18px auto; padding: 0 14px 48px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    h2 { margin-top: 0; font-size: 17px; color: var(--primary); }
+    h3 { margin-top: 0; font-size: 15px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); }
+    .stat-box .val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
+    }
+    .btn {
+      background: var(--primary-light); color: #fff; border: none; padding: 9px 14px;
+      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: var(--success); }
+    .btn-warning { background: #ca8a04; }
+    .btn-danger { background: var(--danger); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .hidden { display: none !important; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      background: #dbeafe; color: #1e40af;
+    }
+    /* CAT Layout */
+    .cat-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px;
+    }
+    .timer-box { font-size: 20px; font-weight: 800; font-family: monospace; color: #fde047; }
+    .cat-layout { display: grid; grid-template-columns: 1fr 270px; gap: 14px; }
+    @media (max-width: 820px) { .cat-layout { grid-template-columns: 1fr; } }
+    .opt-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer;
+    }
+    .opt-item.selected { border-color: var(--primary-light); background: #eff6ff; font-weight: 600; }
+    .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .q-num {
+      padding: 8px 0; text-align: center; border-radius: 6px; font-weight: 700; font-size: 13px;
+      border: 1px solid var(--border); background: #e2e8f0; cursor: pointer;
+    }
+    .q-num.answered { background: var(--success); color: #fff; border-color: var(--success); }
+    .q-num.doubt { background: var(--warning); color: #000; border-color: var(--warning); }
+    .q-num.current { outline: 3px solid var(--primary-light); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
+    th { background: #f8fafc; color: var(--primary); }
+    .prog-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--primary-light); }
+    pre.code-box {
+      background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+      overflow-x: auto; font-size: 12px; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Simulasi CAT SKD CPNS</h1>
+    <div style="font-size:12px; opacity:0.85;">Latihan Soal • Simulasi CAT • Analisis Sub-Bab • Sync Google Drive</div>
+  </div>
+  <div class="sync-badge" id="syncStatus">Mode Lokal (Belum Sync Drive)</div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('tab-bank', this)">1. Import & Bank Soal</button>
+  <button class="tab-btn" onclick="switchTab('tab-cat', this)">2. Simulasi CAT</button>
+  <button class="tab-btn" onclick="switchTab('tab-history', this)">3. Riwayat & Progres Sub-Bab</button>
+  <button class="tab-btn" onclick="switchTab('tab-sync', this)">4. Sync Google Drive</button>
+</nav>
+
+<main>
+  <!-- TAB 1: BANK SOAL -->
+  <section id="tab-bank" class="tab-panel">
+    <div class="card">
+      <h2>Import File Soal Latihan (JSON / CSV)</h2>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">
+        Unggah file soal berformat <b>.json</b> atau <b>.csv</b>. Soal yang diimpor otomatis disimpan di browser dan disinkronkan ke Google Drive jika sudah terhubung.
+      </p>
+      <div class="btn-row">
+        <input type="file" id="fileImport" accept=".json,.csv" style="max-width:300px;" />
+        <button class="btn" onclick="handleImportFile()">Import File Soal</button>
+        <button class="btn btn-outline" onclick="downloadTemplateCSV()">Unduh Template CSV</button>
+        <button class="btn btn-outline" onclick="downloadTemplateJSON()">Unduh Template JSON</button>
+        <button class="btn btn-success" onclick="loadDemoQuestions()">Isi 12 Soal Demo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tambah Soal Manual</h2>
+      <div class="grid-2">
+        <div>
+          <label>Sub-Tes</label>
+          <select id="mSubtest" onchange="updateSubbabOptions()">
+            <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
+            <option value="TIU">TIU (Tes Intelegensia Umum)</option>
+            <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
+          </select>
+        </div>
+        <div>
+          <label>Sub-Bab Kisi-Kisi</label>
+          <select id="mSubbab"></select>
+        </div>
+      </div>
+      <label>Pertanyaan / Studi Kasus</label>
+      <textarea id="mQuestion" rows="3" placeholder="Tulis narasi soal di sini..."></textarea>
+      <div class="grid-2">
+        <div><label>Opsi A</label><input id="mOptA" /></div>
+        <div><label>Opsi B</label><input id="mOptB" /></div>
+        <div><label>Opsi C</label><input id="mOptC" /></div>
+        <div><label>Opsi D</label><input id="mOptD" /></div>
+        <div><label>Opsi E</label><input id="mOptE" /></div>
+        <div>
+          <label>Kunci (TWK/TIU: A-E) atau Bobot TKP (misal: 5,4,3,2,1)</label>
+          <input id="mAnswer" placeholder="Contoh: B  atau  5,4,3,2,1" />
+        </div>
+      </div>
+      <label>Pembahasan</label>
+      <textarea id="mExp" rows="2" placeholder="Penjelasan jawaban benar..."></textarea>
+      <div class="btn-row">
+        <button class="btn" onclick="addManualQuestion()">Simpan ke Bank Soal</button>
+        <button class="btn btn-outline" onclick="exportAllData()">Backup Semua Data (JSON)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">Daftar Bank Soal (<span id="totalQCount">0</span> soal)</h2>
+        <div style="display:flex; gap:8px;">
+          <select id="filterSubtest" onchange="renderBankList()" style="width:auto;">
+            <option value="ALL">Semua Sub-Tes</option>
+            <option value="TWK">TWK</option>
+            <option value="TIU">TIU</option>
+            <option value="TKP">TKP</option>
+          </select>
+          <button class="btn btn-danger" onclick="clearAllQuestions()">Hapus Semua Soal</button>
+        </div>
+      </div>
+      <div id="bankList" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SIMULASI CAT -->
+  <section id="tab-cat" class="tab-panel hidden">
+    <div id="catSetup" class="card">
+      <h2>Pengaturan Sesi Simulasi CAT</h2>
+      <div class="grid-2">
+        <div>
+          <label>Filter Materi Ujian</label>
+          <select id="examFilter">
+            <option value="ALL">Semua Soal di Bank Soal (Campuran SKD)</option>
+            <option value="TWK">Khusus TWK</option>
+            <option value="TIU">Khusus TIU</option>
+            <option value="TKP">Khusus TKP</option>
+          </select>
+        </div>
+        <div>
+          <label>Mode Waktu</label>
+          <select id="timerMode" onchange="toggleDurationInput()">
+            <option value="TIMED">Pakai Waktu (Hitung Mundur CAT)</option>
+            <option value="UNTIMED">Tanpa Batas Waktu (Mode Santai / Stopwatch)</option>
+          </select>
+        </div>
+        <div id="durationBox">
+          <label>Durasi Waktu (Menit)</label>
+          <input type="number" id="examMinutes" value="30" min="1" max="180" />
+        </div>
+        <div>
+          <label>Urutan Soal</label>
+          <select id="shuffleMode">
+            <option value="NO">Sesuai Urutan Bank Soal</option>
+            <option value="YES">Acak Urutan Soal</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-success" onclick="startExam()">Mulai Simulasi CAT Sekarang</button>
+      </div>
+    </div>
+
+    <div id="catRunning" class="hidden">
+      <div class="cat-header">
+        <div>
+          <div style="font-size:12px; opacity:0.8;" id="catSubInfo">TWK • Nasionalisme</div>
+          <div style="font-weight:700; font-size:16px;" id="catProgressInfo">Soal 1 dari 10</div>
+        </div>
+        <div class="timer-box" id="timerDisplay">30:00</div>
+        <button class="btn btn-danger" onclick="confirmFinishExam()">Selesai & Kumpulkan</button>
+      </div>
+
+      <div class="cat-layout">
+        <div class="card">
+          <div id="questionText" style="font-size:15px; line-height:1.6; margin-bottom:14px; white-space:pre-line;"></div>
+          <div id="optionsContainer"></div>
+          <div class="btn-row" style="margin-top:16px;">
+            <button class="btn btn-outline" onclick="prevQuestion()">← Sebelumnya</button>
+            <button class="btn btn-warning" onclick="toggleDoubt()">Ragu-Ragu</button>
+            <button class="btn" onclick="nextQuestion()">Simpan & Lanjutkan →</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Navigasi Nomor Soal</h3>
+          <div class="nav-grid" id="navGrid"></div>
+          <div style="margin-top:12px; font-size:12px; color:var(--muted);">
+            <span style="color:var(--success); font-weight:700;">■ Hijau:</span> Sudah Dijawab<br/>
+            <span style="color:#ca8a04; font-weight:700;">■ Kuning:</span> Ragu-Ragu<br/>
+            <span style="color:#64748b; font-weight:700;">■ Abu-abu:</span> Belum Dijawab
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="catResult" class="hidden"></div>
+  </section>
+
+  <!-- TAB 3: RIWAYAT & PROGRES -->
+  <section id="tab-history" class="tab-panel hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">Riwayat Sesi Tryout & Nilai per Sesi</h2>
+        <button class="btn btn-outline" onclick="pullFromCloud()">Tarik Data Terbaru dari Drive</button>
+      </div>
+      <div id="historyTableWrap" style="margin-top:12px; overflow-x:auto;"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">Persentase Penguasaan per Sub-Bab Kisi-Kisi</h2>
+        <select id="subbabSessionSelect" onchange="renderSubbabBreakdown()" style="width:auto;">
+          <option value="ALL">Akumulasi Semua Sesi</option>
+        </select>
+      </div>
+      <p style="font-size:13px; color:var(--muted);">
+        Memantau ketepatan jawaban Anda pada setiap sub-bab kisi-kisi SKD untuk mengetahui materi mana yang sudah kuat dan mana yang perlu dilatih ulang.
+      </p>
+      <div id="subbabStatsWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SYNC GOOGLE DRIVE -->
+  <section id="tab-sync" class="tab-panel hidden">
+    <div class="card">
+      <h2>Sinkronisasi Otomatis ke Google Drive Pribadi</h2>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">
+        Tempelkan URL <b>Web App Google Apps Script</b> (berakhiran <code>/exec</code>) di bawah ini agar seluruh bank soal dan riwayat tryout tersimpan ke file <code>cat_skd_cpns_database.json</code> di Google Drive Anda.
+      </p>
+      <label>URL Web App Google Apps Script (/exec)</label>
+      <input id="gasUrlInput" placeholder="https://script.google.com/macros/s/...../exec" />
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="saveGasUrl()">Simpan & Tarik Data dari Drive</button>
+        <button class="btn" onclick="pushToCloud()">Kirim Data Lokal ke Drive Sekarang</button>
+        <button class="btn btn-outline" onclick="disconnectGasUrl()">Putuskan Koneksi</button>
+      </div>
+      <div id="syncDetailLog" style="margin-top:10px; font-size:12px; color:var(--muted);"></div>
+    </div>
+
+    <div class="card">
+      <h3>Kode Google Apps Script (Jika Belum Dipasang di script.google.com)</h3>
+      <button class="btn btn-outline" onclick="copyGasCode()">Salin Kode Apps Script</button>
+      <pre class="code-box" id="gasCodeSample">const DB_FILE_NAME = 'cat_skd_cpns_database.json';
+
+function doGet(e) { return handleRequest(e); }
+function doPost(e) { return handleRequest(e); }
+
+function handleRequest(e) {
+  try {
+    const params = (e && e.parameter) || {};
+    const action = params.action || 'load';
+    const file = getOrCreateDbFile();
+
+    if (action === 'load') {
+      const content = file.getBlob().getDataAsString('UTF-8');
+      const parsed = content ? JSON.parse(content) : {};
+      return jsonResponse({
+        ok: true,
+        data: {
+          questions: Array.isArray(parsed.questions) ? parsed.questions : [],
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          updatedAt: parsed.updatedAt || null
+        }
+      });
+    }
+
+    if (action === 'save') {
+      let bodyText = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
+      if (!bodyText && params.payload) bodyText = params.payload;
+      const incoming = bodyText ? JSON.parse(bodyText) : {};
+      const payload = {
+        questions: Array.isArray(incoming.questions) ? incoming.questions : [],
+        history: Array.isArray(incoming.history) ? incoming.history : [],
+        updatedAt: new Date().toISOString()
+      };
+      file.setContent(JSON.stringify(payload, null, 2));
+      return jsonResponse({ ok: true, updatedAt: payload.updatedAt });
+    }
+    return jsonResponse({ ok: false, error: 'Action tidak dikenal' });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message });
+  }
+}
+
+function getOrCreateDbFile() {
+  const files = DriveApp.getFilesByName(DB_FILE_NAME);
+  if (files.hasNext()) return files.next();
+  return DriveApp.createFile(DB_FILE_NAME, JSON.stringify({ questions: [], history: [], updatedAt: new Date().toISOString() }, null, 2), MimeType.PLAIN_TEXT);
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    </div>
+  </section>
+</main>
+
+<script>
+  const KISI_KISI = {
+    TWK: ['Nasionalisme', 'Integritas', 'Bela Negara', 'Pilar Negara - Pancasila', 'Pilar Negara - UUD 1945', 'Pilar Negara - NKRI & Bhinneka', 'Bahasa Indonesia'],
+    TIU: ['Verbal - Analogi', 'Verbal - Silogisme', 'Verbal - Analitis', 'Numerik - Berhitung Cepat', 'Numerik - Deret Angka/Huruf', 'Numerik - Perbandingan Kuantitatif', 'Numerik - Soal Cerita', 'Figural'],
+    TKP: ['Pelayanan Publik', 'Jejaring Kerja', 'Sosial Budaya', 'TIK', 'Profesionalisme', 'Anti-Radikalisme']
+  };
+
+  let db = { questions: [], history: [] };
+  let examState = null;
+  let timerInterval = null;
+
+  function loadLocalDb() {
+    try {
+      const raw = localStorage.getItem('cat_skd_cpns_db_v2');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        db.questions = Array.isArray(parsed.questions) ? parsed.questions : [];
+        db.history = Array.isArray(parsed.history) ? parsed.history : [];
+      }
+    } catch (e) {}
+  }
+
+  function saveLocalDb() {
+    localStorage.setItem('cat_skd_cpns_db_v2', JSON.stringify(db));
+  }
+
+  function getGasUrl() {
+    return (localStorage.getItem('cat_skd_gas_url') || '').trim();
+  }
+
+  function setSyncStatus(msg, state = 'neutral') {
+    const el = document.getElementById('syncStatus');
+    el.textContent = msg;
+    if (state === 'ok') el.style.background = 'rgba(22, 163, 74, 0.45)';
+    else if (state === 'err') el.style.background = 'rgba(220, 38, 38, 0.55)';
+    else if (state === 'busy') el.style.background = 'rgba(234, 179, 8, 0.45)';
+    else el.style.background = 'rgba(255,255,255,0.16)';
+  }
+
+  async function pullFromCloud() {
+    const url = getGasUrl();
+    if (!url) {
+      setSyncStatus('Mode Lokal (Belum Sync Drive)', 'neutral');
+      return;
+    }
+    setSyncStatus('Menarik data dari Google Drive...', 'busy');
+    try {
+      const resp = await fetch(url + '?action=load&t=' + Date.now());
+      const json = await resp.json();
+      if (json && json.ok && json.data) {
+        db.questions = Array.isArray(json.data.questions) ? json.data.questions : [];
+        db.history = Array.isArray(json.data.history) ? json.data.history : [];
+        saveLocalDb();
+        refreshAllViews();
+        setSyncStatus('Terhubung ke Google Drive', 'ok');
+        document.getElementById('syncDetailLog').textContent = 'Terakhir tarik data: ' + new Date().toLocaleTimeString('id-ID');
+      } else {
+        setSyncStatus('Gagal baca Drive', 'err');
+      }
+    } catch (err) {
+      setSyncStatus('Offline / Gagal Sync Drive', 'err');
+      document.getElementById('syncDetailLog').textContent = 'Error: ' + err.message;
+    }
+  }
+
+  async function pushToCloud() {
+    saveLocalDb();
+    const url = getGasUrl();
+    if (!url) return;
+    setSyncStatus('Menyimpan ke Google Drive...', 'busy');
+    try {
+      const resp = await fetch(url + '?action=save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(db)
+      });
+      const json = await resp.json();
+      if (json && json.ok) {
+        setSyncStatus('Tersimpan di Google Drive', 'ok');
+        document.getElementById('syncDetailLog').textContent = 'Terakhir simpan ke Drive: ' + new Date().toLocaleTimeString('id-ID');
+      } else {
+        setSyncStatus('Gagal simpan ke Drive', 'err');
+      }
+    } catch (err) {
+      setSyncStatus('Gagal kirim ke Drive (Tersimpan Lokal)', 'err');
+    }
+  }
+
+  function saveGasUrl() {
+    const val = document.getElementById('gasUrlInput').value.trim();
+    if (!val || !val.startsWith('https://script.google.com/')) {
+      alert('Masukkan URL Web App Google Apps Script yang valid (diawali https://script.google.com/).');
+      return;
+    }
+    localStorage.setItem('cat_skd_gas_url', val);
+    pullFromCloud();
+  }
+
+  function disconnectGasUrl() {
+    localStorage.removeItem('cat_skd_gas_url');
+    document.getElementById('gasUrlInput').value = '';
+    setSyncStatus('Mode Lokal (Belum Sync Drive)', 'neutral');
+  }
+
+  function copyGasCode() {
+    navigator.clipboard.writeText(document.getElementById('gasCodeSample').textContent);
+    alert('Kode Google Apps Script berhasil disalin!');
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.remove('hidden');
+    btn.classList.add('active');
+    if (tabId === 'tab-history') {
+      renderHistoryTable();
+      populateSessionSelector();
+      renderSubbabBreakdown();
+    }
+  }
+
+  function updateSubbabOptions() {
+    const st = document.getElementById('mSubtest').value;
+    document.getElementById('mSubbab').innerHTML = KISI_KISI[st].map(s => `<option value="${s}">${s}</option>`).join('');
+  }
+
+  function refreshAllViews() {
+    renderBankList();
+    renderHistoryTable();
+    populateSessionSelector();
+    renderSubbabBreakdown();
+  }
+
+  // ===== BANK SOAL =====
+  function addManualQuestion() {
+    const subtest = document.getElementById('mSubtest').value;
+    const subbab = document.getElementById('mSubbab').value;
+    const question = document.getElementById('mQuestion').value.trim();
+    const opts = [
+      document.getElementById('mOptA').value.trim(),
+      document.getElementById('mOptB').value.trim(),
+      document.getElementById('mOptC').value.trim(),
+      document.getElementById('mOptD').value.trim(),
+      document.getElementById('mOptE').value.trim()
+    ];
+    const ansRaw = document.getElementById('mAnswer').value.trim().toUpperCase();
+    const explanation = document.getElementById('mExp').value.trim();
+
+    if (!question || opts.some(o => !o) || !ansRaw) {
+      alert('Lengkapi pertanyaan, kelima opsi (A-E), dan kunci jawaban.');
+      return;
+    }
+
+    let qObj = { id: 'Q' + Date.now(), subtest, subbab, question, options: opts, explanation };
+    if (subtest === 'TKP') {
+      const scores = ansRaw.split(',').map(n => parseInt(n.trim(), 10));
+      if (scores.length !== 5 || scores.some(isNaN)) {
+        alert('Untuk TKP, isi 5 angka bobot dipisah koma, misalnya: 5,4,3,2,1');
+        return;
+      }
+      qObj.scores = scores;
+    } else {
+      if (!['A','B','C','D','E'].includes(ansRaw)) {
+        alert('Untuk TWK/TIU, isi kunci jawaban dengan A, B, C, D, atau E.');
+        return;
+      }
+      qObj.answer = ansRaw;
+    }
+
+    db.questions.push(qObj);
+    pushToCloud();
+    renderBankList();
+    ['mQuestion','mOptA','mOptB','mOptC','mOptD','mOptE','mAnswer','mExp'].forEach(id => document.getElementById(id).value = '');
+    alert('Soal berhasil ditambahkan!');
+  }
+
+  function renderBankList() {
+    const filter = document.getElementById('filterSubtest').value;
+    const list = filter === 'ALL' ? db.questions : db.questions.filter(q => q.subtest === filter);
+    document.getElementById('totalQCount').textContent = db.questions.length;
+    const wrap = document.getElementById('bankList');
+    if (!list.length) {
+      wrap.innerHTML = '<p style="color:var(--muted); font-size:13px;">Belum ada soal. Silakan import file JSON/CSV atau klik "Isi 12 Soal Demo".</p>';
+      return;
+    }
+    wrap.innerHTML = list.map((q, idx) => `
+      <div style="border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <div><span class="badge">${q.subtest}</span> <span class="badge" style="background:#e2e8f0; color:#334155;">${q.subbab}</span></div>
+          <button class="btn btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteQuestion('${q.id}')">Hapus</button>
+        </div>
+        <div style="margin-top:6px; font-size:13px;"><b>${idx + 1}.</b> ${q.question}</div>
+        <div style="margin-top:4px; font-size:12px; color:var(--muted);">
+          Kunci: <b>${q.subtest === 'TKP' ? q.scores.join('-') : q.answer}</b>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function deleteQuestion(id) {
+    db.questions = db.questions.filter(q => q.id !== id);
+    pushToCloud();
+    renderBankList();
+  }
+
+  function clearAllQuestions() {
+    if (!confirm('Hapus seluruh soal dari bank soal?')) return;
+    db.questions = [];
+    pushToCloud();
+    renderBankList();
+  }
+
+  function handleImportFile() {
+    const file = document.getElementById('fileImport').files[0];
+    if (!file) { alert('Pilih file .json atau .csv terlebih dahulu.'); return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const text = e.target.result;
+        let imported = [];
+        if (file.name.endsWith('.json')) {
+          const parsed = JSON.parse(text);
+          imported = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+        } else {
+          imported = parseCSVQuestions(text);
+        }
+        if (!imported.length) { alert('Tidak ada soal valid ditemukan di file.'); return; }
+        imported.forEach((item, i) => {
+          item.id = item.id || ('IMP_' + Date.now() + '_' + i);
+          db.questions.push(item);
+        });
+        pushToCloud();
+        renderBankList();
+        alert(`Berhasil mengimpor ${imported.length} soal!`);
+      } catch (err) {
+        alert('Gagal membaca file: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function parseCSVQuestions(csvText) {
+    const lines = csvText.split(/?
+/).filter(l => l.trim());
+    const out = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(';');
+      if (cols.length < 9) continue;
+      const subtest = cols[0].trim().toUpperCase();
+      const obj = {
+        subtest,
+        subbab: cols[1].trim(),
+        question: cols[2].trim(),
+        options: [cols[3].trim(), cols[4].trim(), cols[5].trim(), cols[6].trim(), cols[7].trim()],
+        explanation: (cols[9] || '').trim()
+      };
+      if (subtest === 'TKP') {
+        obj.scores = cols[8].trim().split(',').map(n => parseInt(n, 10));
+      } else {
+        obj.answer = cols[8].trim().toUpperCase();
+      }
+      out.push(obj);
+    }
+    return out;
+  }
+
+  function downloadTemplateCSV() {
+    const sample = [
+      'subtest;subbab;question;optA;optB;optC;optD;optE;answer_or_scores;explanation',
+      'TWK;Integritas;Seorang rekan menawarkan bagian komisi dari vendor pengadaan agar proses pencairan dipercepat. Sikap Anda?;Menerima diam-diam;Menolak tegas dan melaporkan potensi gratifikasi;Menerima untuk kas kantor;Meminta bagian lebih besar;Mengalihkan ke atasan;B;Gratifikasi terkait jabatan wajib ditolak dan dilaporkan.',
+      'TKP;Pelayanan Publik;Pemohon layanan marah karena berkasnya kurang lengkap. Tindakan Anda?;Membalas dengan nada tinggi;Menjelaskan kekurangan berkas dengan ramah serta memberi solusi;Menyuruh pulang tanpa penjelasan;Mengabaikan pemohon;Menyalahkan pemohon;2,5,1,1,1;Pelayanan publik menuntut sikap ramah, sabar, dan solutif.'
+    ].join('
+');
+    triggerDownload('template_soal_skd.csv', sample, 'text/csv');
+  }
+
+  function downloadTemplateJSON() {
+    const sample = JSON.stringify([
+      {
+        subtest: "TIU",
+        subbab: "Numerik - Deret Angka/Huruf",
+        question: "2, 5, 10, 17, 26, ...",
+        options: ["35", "36", "37", "38", "39"],
+        answer: "C",
+        explanation: "Pola selisih bilangan ganjil berurutan: +3, +5, +7, +9, +11 -> 26 + 11 = 37."
+      }
+    ], null, 2);
+    triggerDownload('template_soal_skd.json', sample, 'application/json');
+  }
+
+  function exportAllData() {
+    triggerDownload('backup_cat_skd_cpns.json', JSON.stringify(db, null, 2), 'application/json');
+  }
+
+  function triggerDownload(filename, content, mime) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = filename;
+    a.click();
+  }
+
+  function loadDemoQuestions() {
+    const demos = [
+      { id: 'D1', subtest: 'TWK', subbab: 'Nasionalisme', question: 'Dalam rapat warga yang terdiri dari beragam suku dan agama, terjadi perbedaan pendapat mengenai jadwal kerja bakti. Sikap yang paling mencerminkan semangat nasionalisme adalah...', options: ['Memaksakan jadwal kelompok mayoritas', 'Mengutamakan musyawarah mufakat demi kepentingan bersama', 'Menyerahkan keputusan sepenuhnya kepada satu tokoh saja', 'Membatalkan kegiatan agar tidak terjadi perdebatan', 'Mengadakan kerja bakti terpisah tiap kelompok'], answer: 'B', explanation: 'Musyawarah mufakat menjaga persatuan di tengah keberagaman.' },
+      { id: 'D2', subtest: 'TWK', subbab: 'Integritas', question: 'Anda menemukan selisih kecil pada laporan pertanggungjawaban kegiatan tim yang sudah siap dicetak. Tindakan berintegritas adalah...', options: ['Membiarkannya karena nilainya kecil', 'Menutupinya dengan pos anggaran lain', 'Memperbaiki data sesuai bukti riil meski harus menunda cetak', 'Meminta rekan lain menandatangani laporan tersebut', 'Menghapus rincian transaksi yang selisih'], answer: 'C', explanation: 'Integritas menuntut kejujuran dan akurasi data tanpa manipulasi.' },
+      { id: 'D3', subtest: 'TWK', subbab: 'Pilar Negara - UUD 1945', question: 'Lembaga negara yang berwenang memutus sengketa kewenangan lembaga negara yang kewenangannya diberikan oleh UUD NRI Tahun 1945 adalah...', options: ['Mahkamah Agung', 'Mahkamah Konstitusi', 'Komisi Yudisial', 'MPR', 'DPR'], answer: 'B', explanation: 'Sesuai Pasal 24C ayat (1) UUD 1945, kewenangan tersebut dimiliki Mahkamah Konstitusi.' },
+      { id: 'D4', subtest: 'TWK', subbab: 'Bahasa Indonesia', question: 'Penulisan kata baku dan kata depan yang tepat sesuai EYD V terdapat pada kalimat...', options: ['Peserta diwajibkan membawa ijasah asli ke ruang ujian.', 'Praktik pelayanan publik di kantor itu berjalan efektif.', 'Resiko keterlambatan berkas ditanggung masing-masing.', 'Analisa data dilakukan di mana saja secara daring.', 'Para hadirin sekalian dimohon berdiri.'], answer: 'B', explanation: 'Kata baku: praktik, efektif; kata depan "di kantor" ditulis terpisah.' },
+      { id: 'D5', subtest: 'TIU', subbab: 'Verbal - Silogisme', question: 'Semua peserta SKD wajib membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang sah adalah...', options: ['Semua peserta dari luar kota tidak wajib membawa kartu ujian', 'Sebagian peserta yang berasal dari luar kota wajib membawa kartu ujian', 'Semua peserta SKD berasal dari luar kota', 'Sebagian peserta wajib membawa kartu ujian adalah panitia', 'Tidak dapat ditarik simpulan'], answer: 'B', explanation: 'Karena semua peserta SKD wajib membawa kartu ujian, maka bagian peserta yang berasal dari luar kota juga wajib membawanya.' },
+      { id: 'D6', subtest: 'TIU', subbab: 'Numerik - Deret Angka/Huruf', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Pola perkalian ×2 pada setiap suku: 48 × 2 = 96.' },
+      { id: 'D7', subtest: 'TIU', subbab: 'Numerik - Soal Cerita', question: 'Suatu pekerjaan dapat diselesaikan oleh 12 pekerja dalam 15 hari. Jika pekerjaan harus selesai dalam 10 hari, berapa tambahan pekerja yang diperlukan?', options: ['4 orang', '6 orang', '8 orang', '10 orang', '18 orang'], answer: 'B', explanation: 'Perbandingan berbalik nilai: 12 × 15 = P × 10 -> P = 18 pekerja. Tambahan = 18 - 12 = 6 orang.' },
+      { id: 'D8', subtest: 'TIU', subbab: 'Numerik - Berhitung Cepat', question: 'Nilai dari 2026² - 2024² adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: 'Gunakan a² - b² = (a+b)(a-b) = (2026+2024)(2026-2024) = 4050 × 2 = 8.100.' },
+      { id: 'D9', subtest: 'TKP', subbab: 'Pelayanan Publik', question: 'Antrean layanan membludak sementara satu loket mengalami gangguan sistem. Sikap Anda sebagai petugas adalah...', options: ['Menutup loket dan meminta warga pulang', 'Meminta maaf kepada warga, mengarahkan ke loket aktif, dan membantu verifikasi berkas secara manual terlebih dahulu', 'Membiarkan warga menunggu tanpa kepastian', 'Menyalahkan tim IT di depan pemohon', 'Tetap duduk santai menunggu sistem pulih'], scores: [1, 5, 2, 2, 1], explanation: 'Respons proaktif, empatik, dan solutif mendapat skor tertinggi (5).' },
+      { id: 'D10', subtest: 'TKP', subbab: 'Profesionalisme', question: 'Atasan memberikan tugas mendadak mendekati jam pulang kantor, padahal Anda sudah berjanji makan malam bersama keluarga. Sikap Anda...', options: ['Menolak tugas karena sudah di luar jam kerja', 'Mengerjakan tugas dengan penuh tanggung jawab dan memberi kabar kepada keluarga dengan baik', 'Menerima tugas lalu mengerjakannya asal-asalan', 'Melimpahkan tugas tersebut kepada rekan magang', 'Pulang tepat waktu dan mengerjakannya besok siang'], scores: [2, 5, 1, 2, 3], explanation: 'Mengutamakan tanggung jawab mendesak secara profesional dan berkomunikasi baik.' },
+      { id: 'D11', subtest: 'TKP', subbab: 'TIK', question: 'Instansi Anda mulai menerapkan aplikasi pelaporan digital baru yang belum dikuasai sebagian rekan senior. Langkah Anda...', options: ['Fokus mengerjakan bagian sendiri saja', 'Mempelajari aplikasi tersebut lalu membuat panduan ringkas untuk membantu rekan lain', 'Mengusulkan kembali ke cara manual', 'Menunggu pelatihan resmi bulan depan baru mau memakai', 'Meminta staf IT menginputkan laporan Anda'], scores: [3, 5, 1, 2, 1], explanation: 'Adaptif terhadap teknologi dan kolaboratif membantu tim.' },
+      { id: 'D12', subtest: 'TKP', subbab: 'Anti-Radikalisme', question: 'Di grup percakapan lingkungan tempat tinggal beredar pesan provokatif yang menyudutkan kelompok tertentu agar dikucilkan. Sikap Anda...', options: ['Ikut meneruskan pesan agar warga waspada', 'Diam saja karena bukan urusan pribadi', 'Mengklarifikasi informasi dengan data valid secara santun dan mengajak menjaga kerukunan', 'Membalas dengan kemarahan dan makian', 'Keluar dari grup tanpa memberi penjelasan'], scores: [1, 2, 5, 2, 3], explanation: 'Menangkal narasi intoleransi secara edukatif dan menjaga persatuan.' }
+    ];
+    db.questions = db.questions.concat(demos);
+    pushToCloud();
+    renderBankList();
+    alert('12 soal demo SKD berhasil dimuat!');
+  }
+
+  // ===== SIMULASI CAT =====
+  function toggleDurationInput() {
+    const mode = document.getElementById('timerMode').value;
+    document.getElementById('durationBox').classList.toggle('hidden', mode !== 'TIMED');
+  }
+
+  function startExam() {
+    const filter = document.getElementById('examFilter').value;
+    let pool = filter === 'ALL' ? [...db.questions] : db.questions.filter(q => q.subtest === filter);
+    if (!pool.length) {
+      alert('Bank soal untuk kategori ini masih kosong. Isi atau import soal terlebih dahulu.');
+      return;
+    }
+    if (document.getElementById('shuffleMode').value === 'YES') {
+      pool.sort(() => Math.random() - 0.5);
+    }
+    const mode = document.getElementById('timerMode').value;
+    const mins = parseInt(document.getElementById('examMinutes').value, 10) || 30;
+
+    examState = {
+      questions: pool,
+      answers: new Array(pool.length).fill(null),
+      doubts: new Array(pool.length).fill(false),
+      currentIdx: 0,
+      mode,
+      seconds: mode === 'TIMED' ? mins * 60 : 0,
+      startedAt: new Date().toISOString()
+    };
+
+    document.getElementById('catSetup').classList.add('hidden');
+    document.getElementById('catResult').classList.add('hidden');
+    document.getElementById('catRunning').classList.remove('hidden');
+
+    startTimer();
+    renderExamQuestion();
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    updateTimerText();
+    timerInterval = setInterval(() => {
+      if (examState.mode === 'TIMED') {
+        examState.seconds--;
+        updateTimerText();
+        if (examState.seconds <= 0) {
+          clearInterval(timerInterval);
+          alert('Waktu ujian habis! Jawaban otomatis dikumpulkan.');
+          finishExam();
+        }
+      } else {
+        examState.seconds++;
+        updateTimerText();
+      }
+    }, 1000);
+  }
+
+  function updateTimerText() {
+    const m = Math.floor(examState.seconds / 60);
+    const s = examState.seconds % 60;
+    const prefix = examState.mode === 'UNTIMED' ? 'Waktu Berjalan: ' : '';
+    document.getElementById('timerDisplay').textContent = prefix + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function renderExamQuestion() {
+    const idx = examState.currentIdx;
+    const q = examState.questions[idx];
+    document.getElementById('catSubInfo').textContent = `${q.subtest} • ${q.subbab}`;
+    document.getElementById('catProgressInfo').textContent = `Soal ${idx + 1} dari ${examState.questions.length}`;
+    document.getElementById('questionText').textContent = `${idx + 1}. ${q.question}`;
+
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+    document.getElementById('optionsContainer').innerHTML = q.options.map((opt, i) => {
+      const selected = examState.answers[idx] === i ? 'selected' : '';
+      return `
+        <div class="opt-item ${selected}" onclick="selectOption(${i})">
+          <b>${letters[i]}.</b>
+          <div>${opt}</div>
+        </div>
+      `;
+    }).join('');
+
+    renderNavGrid();
+  }
+
+  function selectOption(optIdx) {
+    examState.answers[examState.currentIdx] = optIdx;
+    renderExamQuestion();
+  }
+
+  function toggleDoubt() {
+    const idx = examState.currentIdx;
+    examState.doubts[idx] = !examState.doubts[idx];
+    renderNavGrid();
+  }
+
+  function prevQuestion() {
+    if (examState.currentIdx > 0) {
+      examState.currentIdx--;
+      renderExamQuestion();
+    }
+  }
+
+  function nextQuestion() {
+    if (examState.currentIdx < examState.questions.length - 1) {
+      examState.currentIdx++;
+      renderExamQuestion();
+    }
+  }
+
+  function jumpToQuestion(idx) {
+    examState.currentIdx = idx;
+    renderExamQuestion();
+  }
+
+  function renderNavGrid() {
+    document.getElementById('navGrid').innerHTML = examState.questions.map((_, i) => {
+      let cls = 'q-num';
+      if (examState.doubts[i]) cls += ' doubt';
+      else if (examState.answers[i] !== null) cls += ' answered';
+      if (i === examState.currentIdx) cls += ' current';
+      return `<div class="${cls}" onclick="jumpToQuestion(${i})">${i + 1}</div>`;
+    }).join('');
+  }
+
+  function confirmFinishExam() {
+    const unanswered = examState.answers.filter(a => a === null).length;
+    const msg = unanswered > 0
+      ? `Masih ada ${unanswered} soal belum dijawab. Yakin ingin mengakhiri simulasi?`
+      : 'Yakin ingin mengakhiri dan menilai simulasi sekarang?';
+    if (confirm(msg)) finishExam();
+  }
+
+  function finishExam() {
+    clearInterval(timerInterval);
+    let scoreTWK = 0, scoreTIU = 0, scoreTKP = 0;
+    const subbabMap = {};
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+
+    const details = examState.questions.map((q, i) => {
+      const userIdx = examState.answers[i];
+      let earned = 0;
+      let maxPoint = 5;
+
+      if (q.subtest === 'TKP') {
+        earned = userIdx !== null ? (q.scores[userIdx] || 0) : 0;
+        scoreTKP += earned;
+      } else {
+        const correctIdx = letters.indexOf(q.answer);
+        earned = (userIdx !== null && userIdx === correctIdx) ? 5 : 0;
+        if (q.subtest === 'TWK') scoreTWK += earned;
+        if (q.subtest === 'TIU') scoreTIU += earned;
+      }
+
+      const key = `${q.subtest} - ${q.subbab}`;
+      if (!subbabMap[key]) subbabMap[key] = { subtest: q.subtest, subbab: q.subbab, earned: 0, max: 0, count: 0 };
+      subbabMap[key].earned += earned;
+      subbabMap[key].max += maxPoint;
+      subbabMap[key].count += 1;
+
+      return { q, userIdx, earned };
+    });
+
+    const totalScore = scoreTWK + scoreTIU + scoreTKP;
+    const sessionRecord = {
+      id: 'SES_' + Date.now(),
+      date: new Date().toLocaleString('id-ID'),
+      mode: examState.mode === 'TIMED' ? 'Pakai Waktu' : 'Tanpa Waktu',
+      totalQuestions: examState.questions.length,
+      scoreTWK, scoreTIU, scoreTKP, totalScore,
+      subbabStats: subbabMap
+    };
+
+    db.history.unshift(sessionRecord);
+    pushToCloud();
+
+    document.getElementById('catRunning').classList.add('hidden');
+    const resDiv = document.getElementById('catResult');
+    resDiv.classList.remove('hidden');
+
+    resDiv.innerHTML = `
+      <div class="card">
+        <h2>Hasil Simulasi CAT</h2>
+        <div class="grid-4">
+          <div class="stat-box"><div class="lbl">Skor TWK</div><div class="val">${scoreTWK}</div></div>
+          <div class="stat-box"><div class="lbl">Skor TIU</div><div class="val">${scoreTIU}</div></div>
+          <div class="stat-box"><div class="lbl">Skor TKP</div><div class="val">${scoreTKP}</div></div>
+          <div class="stat-box"><div class="lbl">Total Nilai</div><div class="val">${totalScore}</div></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="resetToSetup()">Latihan Sesi Baru</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Review & Pembahasan Soal</h3>
+        ${details.map((d, idx) => {
+          const userAns = d.userIdx !== null ? `${letters[d.userIdx]}. ${d.q.options[d.userIdx]}` : 'Tidak dijawab';
+          const correctInfo = d.q.subtest === 'TKP'
+            ? d.q.options.map((o, k) => `${letters[k]} (Skor ${d.q.scores[k]})`).join(' | ')
+            : `${d.q.answer}. ${d.q.options[letters.indexOf(d.q.answer)]}`;
+          return `
+            <div style="border-bottom:1px solid var(--border); padding:10px 0;">
+              <div><span class="badge">${d.q.subtest} • ${d.q.subbab}</span> <b>Poin diperoleh: ${d.earned}/5</b></div>
+              <p style="margin:6px 0;"><b>${idx + 1}.</b> ${d.q.question}</p>
+              <div style="font-size:13px;">Jawaban Anda: <b>${userAns}</b></div>
+              <div style="font-size:13px; color:var(--success);">Kunci / Bobot: <b>${correctInfo}</b></div>
+              <div style="font-size:13px; color:var(--muted); margin-top:4px;">Pembahasan: ${d.q.explanation || '-'}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function resetToSetup() {
+    document.getElementById('catResult').classList.add('hidden');
+    document.getElementById('catSetup').classList.remove('hidden');
+  }
+
+  // ===== RIWAYAT & PROGRES SUB-BAB =====
+  function renderHistoryTable() {
+    const wrap = document.getElementById('historyTableWrap');
+    if (!db.history.length) {
+      wrap.innerHTML = '<p style="color:var(--muted); font-size:13px;">Belum ada riwayat sesi tryout. Selesaikan satu sesi simulasi CAT untuk melihat progres Anda.</p>';
+      return;
+    }
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Sesi</th>
+            <th>Waktu</th>
+            <th>Mode</th>
+            <th>Jml Soal</th>
+            <th>TWK</th>
+            <th>TIU</th>
+            <th>TKP</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${db.history.map((h, idx) => `
+            <tr>
+              <td><b>Sesi #${db.history.length - idx}</b></td>
+              <td>${h.date}</td>
+              <td>${h.mode}</td>
+              <td>${h.totalQuestions}</td>
+              <td>${h.scoreTWK}</td>
+              <td>${h.scoreTIU}</td>
+              <td>${h.scoreTKP}</td>
+              <td><b style="color:var(--primary);">${h.totalScore}</b></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function populateSessionSelector() {
+    const sel = document.getElementById('subbabSessionSelect');
+    const opts = ['<option value="ALL">Akumulasi Semua Sesi</option>'];
+    db.history.forEach((h, idx) => {
+      opts.push(`<option value="${h.id}">Sesi #${db.history.length - idx} (${h.date}) — Total ${h.totalScore}</option>`);
+    });
+    sel.innerHTML = opts.join('');
+  }
+
+  function renderSubbabBreakdown() {
+    const wrap = document.getElementById('subbabStatsWrap');
+    if (!db.history.length) {
+      wrap.innerHTML = '<p style="color:var(--muted); font-size:13px;">Data persentase sub-bab akan muncul setelah sesi tryout pertama selesai.</p>';
+      return;
+    }
+    const selectedId = document.getElementById('subbabSessionSelect').value;
+    const agg = {};
+
+    db.history.forEach(h => {
+      if (selectedId !== 'ALL' && h.id !== selectedId) return;
+      Object.entries(h.subbabStats || {}).forEach(([key, st]) => {
+        if (!agg[key]) agg[key] = { subtest: st.subtest, subbab: st.subbab, earned: 0, max: 0, count: 0 };
+        agg[key].earned += st.earned;
+        agg[key].max += st.max;
+        agg[key].count += st.count;
+      });
+    });
+
+    const rows = Object.values(agg).sort((a, b) => (a.earned / a.max) - (b.earned / b.max));
+    wrap.innerHTML = rows.map(r => {
+      const pct = r.max > 0 ? Math.round((r.earned / r.max) * 100) : 0;
+      const status = pct >= 80 ? 'Kuat' : (pct >= 60 ? 'Cukup' : 'Perlu Latihan');
+      const color = pct >= 80 ? '#16a34a' : (pct >= 60 ? '#ca8a04' : '#dc2626');
+      return `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+            <span><span class="badge">${r.subtest}</span> <b>${r.subbab}</b> (${r.count} soal)</span>
+            <span style="font-weight:700; color:${color};">${pct}% (${r.earned}/${r.max} poin) • ${status}</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%; background:${color};"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Init
+  loadLocalDb();
+  updateSubbabOptions();
+  document.getElementById('gasUrlInput').value = getGasUrl();
+  refreshAllViews();
+  if (getGasUrl()) pullFromCloud();
+</script>
+</body>
+</html>

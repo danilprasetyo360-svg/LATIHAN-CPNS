@@ -600,7 +600,7 @@ function jsonResponse(obj) {
   }
 
   function parseCSVQuestions(csvText) {
-    const lines = csvText.split(/\r?\n/).filter(l => l.trim());
+    const lines = csvText.split(newRegExp('\\r?\\n')).filter(l => l.trim());
     const out = [];
     for (let i = 1; i < lines.length; i++) {
       const cols = lines[i].split(';');

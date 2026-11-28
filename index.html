@@ -3,486 +3,978 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulasi CAT SKD CPNS — Cloud Google Drive</title>
+  <title>Simulasi CAT SKD CPNS</title>
   <style>
     :root {
-      --primary: #1e3a8a;
-      --primary-light: #2563eb;
-      --bg: #f1f5f9;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #eef2ff;
+      --accent: #7c3aed;
+      --bg: #f4f6fb;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #cbd5e1;
+      --border: #e2e8f0;
       --success: #16a34a;
-      --warning: #eab308;
+      --success-soft: #dcfce7;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
       --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(79, 70, 229, 0.06);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      color: #fff; padding: 14px 20px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    header h1 { margin: 0; font-size: 19px; }
-    .sync-badge {
-      font-size: 12px; padding: 6px 12px; border-radius: 999px;
-      background: rgba(255,255,255,0.16); display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
-    }
-    nav {
-      display: flex; gap: 8px; padding: 10px 18px; background: #fff;
-      border-bottom: 1px solid var(--border); overflow-x: auto; position: sticky; top: 0; z-index: 20;
-    }
-    nav button {
-      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
-      padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; font-size: 13px;
-    }
-    nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    main { max-width: 1120px; margin: 18px auto; padding: 0 14px 48px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    h2 { margin-top: 0; font-size: 17px; color: var(--primary); }
-    h3 { margin-top: 0; font-size: 15px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .stat-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-    }
-    .stat-box .lbl { font-size: 12px; color: var(--muted); }
-    .stat-box .val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--primary); }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
-    input, select, textarea {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;
-    }
-    .btn {
-      background: var(--primary-light); color: #fff; border: none; padding: 9px 14px;
-      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px;
-    }
-    .btn:hover { opacity: 0.92; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-success { background: var(--success); }
-    .btn-warning { background: #ca8a04; }
-    .btn-danger { background: var(--danger); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-    .hidden { display: none !important; }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
-      background: #dbeafe; color: #1e40af;
-    }
-    .cat-header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px;
-    }
-    .timer-box { font-size: 20px; font-weight: 800; font-family: monospace; color: #fde047; }
-    .cat-layout { display: grid; grid-template-columns: 1fr 270px; gap: 14px; }
-    @media (max-width: 820px) { .cat-layout { grid-template-columns: 1fr; } }
 
-    .q-image-box {
-      margin-top: 12px; padding: 10px; background: #f8fafc;
-      border: 1px solid var(--border); border-radius: 10px; text-align: center;
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-    .q-image-box img {
-      max-width: 100%; max-height: 360px; border-radius: 8px; display: inline-block; object-fit: contain;
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 86px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 6px 20px rgba(67, 56, 202, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #eef2ff;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin: 10px 0 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #c7d2fe;
+    }
+    .btn-success { background: var(--success); }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; min-height: 34px; border-radius: 9px; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .hidden { display: none !important; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .badge-green { background: var(--success-soft); color: #15803d; }
+    .badge-amber { background: var(--warning-soft); color: #b45309; }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-box .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-box .val { font-size: 20px; font-weight: 800; color: var(--primary-dark); margin-top: 3px; }
+
+    .prog-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .bab-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fafbff;
+      margin-bottom: 10px;
+    }
+
+    .bab-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bab-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subbab-row {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .subbab-check-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+      min-width: 180px;
+      margin: 0;
+    }
+
+    .subbab-check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .subbab-check-label.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .reader-box {
+      border: 1.5px solid #c7d2fe;
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.08);
+    }
+
+    .topic-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .topic-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .topic-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .materi-content {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .tips-box {
+      margin-top: 10px;
+      background: var(--warning-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .filter-subbab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .filter-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .filter-chip input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      accent-color: var(--primary);
+    }
+
+    .cat-header {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .timer-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .cat-layout {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .cat-layout { grid-template-columns: 1fr; }
     }
 
     .opt-item {
-      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
-      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer;
-      background: #fff; transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fff;
     }
-    .opt-item:hover { border-color: #93c5fd; }
-    .opt-item.selected { border-color: var(--primary-light); background: #eff6ff; font-weight: 600; }
+
+    .opt-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
 
     .options-img-grid {
-      display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)); gap: 10px;
-    }
-    @media (max-width: 720px) {
-      .options-img-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .options-img-grid .opt-item {
-      flex-direction: column; align-items: center; text-align: center;
-      margin-bottom: 0; padding: 10px 8px;
-    }
-    .opt-img-thumb {
-      max-width: 100%; max-height: 110px; border-radius: 6px; margin-top: 6px; object-fit: contain; display: block;
-    }
-    .opt-caption {
-      font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.3;
-    }
-    .review-img {
-      max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid var(--border);
-      margin-top: 8px; display: block; object-fit: contain;
-    }
-    .review-opt-img {
-      max-height: 75px; border-radius: 6px; border: 1px solid var(--border);
-      margin-top: 4px; display: inline-block; vertical-align: middle;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
-    .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    @media (min-width: 720px) {
+      .options-img-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .options-img-grid .opt-item {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 0;
+    }
+
+    .q-image-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .q-image-box img, .review-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+
+    .opt-img-thumb, .review-opt-img {
+      max-width: 100%;
+      max-height: 95px;
+      border-radius: 8px;
+      object-fit: contain;
+      margin-top: 6px;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
     .q-num {
-      padding: 8px 0; text-align: center; border-radius: 6px; font-weight: 700; font-size: 13px;
-      border: 1px solid var(--border); background: #e2e8f0; cursor: pointer;
+      padding: 9px 0;
+      text-align: center;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 12px;
+      background: #e2e8f0;
+      cursor: pointer;
     }
-    .q-num.answered { background: var(--success); color: #fff; border-color: var(--success); }
-    .q-num.doubt { background: var(--warning); color: #000; border-color: var(--warning); }
-    .q-num.current { outline: 3px solid var(--primary-light); }
+
+    .q-num.answered { background: var(--success); color: #fff; }
+    .q-num.doubt { background: #facc15; color: #0f172a; }
+    .q-num.current { outline: 3px solid var(--primary); }
+
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
-    th { background: #f8fafc; color: var(--primary); }
-    .prog-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .prog-fill { height: 100%; background: var(--primary-light); }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--primary-dark); background: #f8fafc; }
+
     pre.code-box {
-      background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
-      overflow-x: auto; font-size: 12px; line-height: 1.5;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.5;
     }
-    .materi-subtest-header {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 14px;
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 68px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 30;
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
     }
-    .bab-card {
-      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
-      margin-bottom: 10px; background: #f8fafc;
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 2px;
     }
-    .bab-title {
-      font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 8px;
-      display: flex; align-items: center; gap: 8px;
+
+    .nav-item .ico { font-size: 17px; line-height: 1; }
+    .nav-item.active {
+      color: var(--primary);
+      background: linear-gradient(to top, rgba(79, 70, 229, 0.08), transparent);
     }
-    .subbab-list {
-      list-style: none; margin: 0; padding: 0; display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px;
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
     }
-    .subbab-item {
-      display: flex; align-items: flex-start; gap: 8px; background: #fff;
-      border: 1px solid #e2e8f0; border-radius: 7px; padding: 8px 10px; font-size: 13px; cursor: pointer;
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
-    .subbab-item input[type="checkbox"] {
-      width: auto; margin: 2px 0 0 0; cursor: pointer; flex-shrink: 0;
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 70;
     }
-    .subbab-item.done span {
-      text-decoration: line-through; color: var(--muted);
-    }
-    .filter-subbab-box {
-      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-      background: #f8fafc; margin-top: 12px;
-    }
-    .filter-subbab-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px;
-      margin-top: 8px;
-    }
-    .filter-chip {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #fff; border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 10px; font-size: 13px; cursor: pointer;
-    }
-    .filter-chip input[type="checkbox"] {
-      width: auto; margin: 0; cursor: pointer; flex-shrink: 0;
-    }
-    .q-count-pill {
-      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-      background: #e2e8f0; color: #334155; white-space: nowrap;
-    }
-    .q-count-pill.has-q {
-      background: #dbeafe; color: #1e40af;
-    }
-    .hint-note {
-      font-size: 12px; color: var(--muted); margin-top: 4px;
+
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <h1>Simulasi CAT SKD CPNS</h1>
-    <div style="font-size:12px; opacity:0.85;">Latihan Soal • Materi Kisi-Kisi • Simulasi CAT • Soal Gambar & Matriks • Sync Google Drive</div>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 class="brand-title">CAT SKD CPNS</h1>
+        <div class="brand-sub">Latihan • Materi Interaktif • Simulasi • Sync Drive</div>
+      </div>
+      <div class="sync-pill" id="syncStatus">Mode Lokal</div>
+    </div>
+  </header>
+
+  <div class="toast" id="toastBox"></div>
+
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Konfirmasi</h3>
+      <p class="desc" id="confirmText"></p>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-outline btn-sm" id="confirmCancelBtn">Batal</button>
+        <button class="btn btn-danger btn-sm" id="confirmOkBtn">Ya, Lanjutkan</button>
+      </div>
+    </div>
   </div>
-  <div class="sync-badge" id="syncStatus">Mode Lokal (Belum Sync Drive)</div>
-</header>
 
-<nav>
-  <button class="tab-btn active" onclick="switchTab('tab-bank', this)">1. Import & Bank Soal</button>
-  <button class="tab-btn" onclick="switchTab('tab-materi', this)">2. Materi</button>
-  <button class="tab-btn" onclick="switchTab('tab-cat', this)">3. Simulasi CAT</button>
-  <button class="tab-btn" onclick="switchTab('tab-history', this)">4. Riwayat & Progres Sub-Bab</button>
-  <button class="tab-btn" onclick="switchTab('tab-sync', this)">5. Sync Google Drive</button>
-</nav>
-
-<main>
-  <section id="tab-bank" class="tab-panel">
-    <div class="card">
-      <h2>Import File Soal Latihan (JSON / CSV)</h2>
-      <p style="font-size:13px; color:var(--muted); margin-top:0;">
-        Unggah file soal berformat <b>.json</b> atau <b>.csv</b>. Mendukung soal teks maupun soal bergambar (<code>image</code> dan <code>optionImages</code>).
-      </p>
-      <div class="btn-row">
-        <input type="file" id="fileImport" accept=".json,.csv" style="max-width:300px;" />
-        <button class="btn" onclick="handleImportFile()">Import File Soal</button>
-        <button class="btn btn-outline" onclick="downloadTemplateCSV()">Unduh Template CSV</button>
-        <button class="btn btn-outline" onclick="downloadTemplateJSON()">Unduh Template JSON</button>
-        <button class="btn btn-success" onclick="loadDemoQuestions()">Isi 12 Soal Demo</button>
+  <main>
+    <!-- 1. MENU TERPADU: IMPORT SOAL & IMPORT MATERI -->
+    <section id="tab-import" class="tab-panel">
+      <div class="seg-bar">
+        <button type="button" class="seg-btn active" id="segBtnSoal" onclick="switchImportMode('SOAL')">
+          Import & Bank Soal
+        </button>
+        <button type="button" class="seg-btn" id="segBtnMateri" onclick="switchImportMode('MATERI')">
+          Import & Tambah Materi
+        </button>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>Tambah Soal Manual</h2>
-      <div class="grid-2">
-        <div>
-          <label>Sub-Tes</label>
-          <select id="mSubtest" onchange="updateSubbabOptions()">
-            <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
-            <option value="TIU">TIU (Tes Intelegensia Umum)</option>
-            <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
-          </select>
+      <!-- SUB-PANEL IMPORT SOAL -->
+      <div id="importPanelSoal">
+        <div class="card">
+          <h2>Import Soal (JSON / CSV)</h2>
+          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code>. Mendukung soal teks maupun gambar (<code>image</code> &amp; <code>optionImages</code>).</p>
+          <input type="file" id="fileImportSoal" accept=".json,.csv" />
+          <div class="btn-row">
+            <button class="btn" onclick="importSoalFile()">Import Soal</button>
+            <button class="btn btn-success" onclick="loadDemoQuestions()">Isi 12 Soal Demo</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadTemplateJSON('SOAL')">Template JSON</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadTemplateCSV('SOAL')">Template CSV</button>
+          </div>
         </div>
-        <div>
+
+        <div class="card">
+          <h2>Tambah Soal Manual</h2>
+          <div class="grid-2">
+            <div>
+              <label>Sub-Tes</label>
+              <select id="mSubtest" onchange="updateSubbabSelect()">
+                <option value="TWK">TWK</option>
+                <option value="TIU">TIU</option>
+                <option value="TKP">TKP</option>
+              </select>
+            </div>
+            <div>
+              <label>Sub-Bab</label>
+              <select id="mSubbab"></select>
+            </div>
+          </div>
+          <label>Pertanyaan</label>
+          <textarea id="mQuestion" rows="3" placeholder="Tulis pertanyaan atau studi kasus..."></textarea>
+          <label>URL / Path Gambar Soal (Opsional)</label>
+          <input id="mImage" placeholder="Contoh: assets/soal/matriks_01.png atau https://..." />
+          <div class="grid-2">
+            <div><label>Opsi A</label><input id="mOptA" /></div>
+            <div><label>Opsi B</label><input id="mOptB" /></div>
+            <div><label>Opsi C</label><input id="mOptC" /></div>
+            <div><label>Opsi D</label><input id="mOptD" /></div>
+            <div><label>Opsi E</label><input id="mOptE" /></div>
+            <div><label>Kunci (A-E) / Skor TKP (5,4,3,2,1)</label><input id="mAnswer" /></div>
+          </div>
+          <label>Gambar Opsi A–E (Opsional)</label>
+          <div class="grid-3">
+            <input id="mOptImgA" placeholder="Gambar Opsi A" />
+            <input id="mOptImgB" placeholder="Gambar Opsi B" />
+            <input id="mOptImgC" placeholder="Gambar Opsi C" />
+            <input id="mOptImgD" placeholder="Gambar Opsi D" />
+            <input id="mOptImgE" placeholder="Gambar Opsi E" />
+          </div>
+          <label>Pembahasan</label>
+          <textarea id="mExp" rows="2" placeholder="Penjelasan singkat jawaban..."></textarea>
+          <div class="btn-row">
+            <button class="btn" onclick="addManualQuestion()">Simpan Soal</button>
+            <button class="btn btn-outline" onclick="exportBackupJSON()">Backup Semua (JSON)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2 style="margin:0;">Bank Soal (<span id="totalQCount">0</span>)</h2>
+            <div style="display:flex; gap:8px;">
+              <select id="filterBankSubtest" onchange="renderBankList()" style="width:auto;">
+                <option value="ALL">Semua</option>
+                <option value="TWK">TWK</option>
+                <option value="TIU">TIU</option>
+                <option value="TKP">TKP</option>
+              </select>
+              <button class="btn btn-danger btn-sm" onclick="confirmClearQuestions()">Hapus Semua</button>
+            </div>
+          </div>
+          <div id="bankList" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL IMPORT MATERI -->
+      <div id="importPanelMateri" class="hidden">
+        <div class="card">
+          <h2>Import Materi Belajar (JSON / CSV)</h2>
+          <p class="desc">Unggah materi per sub-bab berformat <code>.json</code> atau <code>.csv</code> agar langsung bisa dipilih dan dipelajari di menu <b>Materi</b>.</p>
+          <input type="file" id="fileImportMateri" accept=".json,.csv" />
+          <div class="btn-row">
+            <button class="btn" onclick="importMateriFile()">Import Materi</button>
+            <button class="btn btn-success" onclick="loadStarterMateri()">Isi Materi Starter</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadTemplateJSON('MATERI')">Template JSON</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadTemplateCSV('MATERI')">Template CSV</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Tambah Topik Materi Manual</h2>
+          <div class="grid-2">
+            <div>
+              <label>Sub-Tes</label>
+              <select id="matSubtest" onchange="updateMatBabSelect()">
+                <option value="TWK">TWK</option>
+                <option value="TIU">TIU</option>
+                <option value="TKP">TKP</option>
+              </select>
+            </div>
+            <div>
+              <label>Bab</label>
+              <select id="matBab" onchange="updateMatSubbabSelect()"></select>
+            </div>
+          </div>
           <label>Sub-Bab Kisi-Kisi</label>
-          <select id="mSubbab"></select>
+          <select id="matSubbab"></select>
+          <label>Judul Topik Materi</label>
+          <input id="matTitle" placeholder="Contoh: Pola Deret Bertingkat & Fibonacci" />
+          <label>Isi Ringkasan / Penjelasan Materi</label>
+          <textarea id="matBody" rows="4" placeholder="Tulis poin utama, rumus, aturan, atau contoh ringkas..."></textarea>
+          <label>Tips Cepat Mengerjakan Soal (Opsional)</label>
+          <input id="matTips" placeholder="Contoh: Cek selisih tingkat 1 dan 2 terlebih dahulu" />
+          <div class="btn-row">
+            <button class="btn" onclick="addManualMateri()">Simpan Topik Materi</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2 style="margin:0;">Materi Tambahan / Terimpor (<span id="customMateriCount">0</span>)</h2>
+            <button class="btn btn-outline btn-sm" onclick="confirmClearCustomMateri()">Hapus Materi Tambahan</button>
+          </div>
+          <div id="customMateriList" style="margin-top:10px;"></div>
         </div>
       </div>
-      <label>Pertanyaan / Studi Kasus</label>
-      <textarea id="mQuestion" rows="3" placeholder="Tulis narasi soal di sini..."></textarea>
+    </section>
 
-      <label>URL / Path Gambar Soal Utama / Matriks (Opsional)</label>
-      <input id="mImage" placeholder="Contoh: assets/soal/matriks_01.png atau https://..." />
-
-      <div class="grid-2">
-        <div><label>Opsi A (Teks / Label)</label><input id="mOptA" placeholder="Misal: Pilihan A atau deskripsi singkat" /></div>
-        <div><label>Opsi B (Teks / Label)</label><input id="mOptB" /></div>
-        <div><label>Opsi C (Teks / Label)</label><input id="mOptC" /></div>
-        <div><label>Opsi D (Teks / Label)</label><input id="mOptD" /></div>
-        <div><label>Opsi E (Teks / Label)</label><input id="mOptE" /></div>
-        <div>
-          <label>Kunci (TWK/TIU: A-E) atau Bobot TKP (misal: 5,4,3,2,1)</label>
-          <input id="mAnswer" placeholder="Contoh: B  atau  5,4,3,2,1" />
-        </div>
-      </div>
-
-      <label style="margin-top:10px;">URL / Path Gambar Opsi A–E (Opsional — untuk soal pilihan gambar)</label>
-      <div class="grid-3">
-        <div><input id="mOptImgA" placeholder="URL/Path Gambar Opsi A" /></div>
-        <div><input id="mOptImgB" placeholder="URL/Path Gambar Opsi B" /></div>
-        <div><input id="mOptImgC" placeholder="URL/Path Gambar Opsi C" /></div>
-        <div><input id="mOptImgD" placeholder="URL/Path Gambar Opsi D" /></div>
-        <div><input id="mOptImgE" placeholder="URL/Path Gambar Opsi E" /></div>
-      </div>
-
-      <label>Pembahasan</label>
-      <textarea id="mExp" rows="2" placeholder="Penjelasan jawaban benar..."></textarea>
-      <div class="btn-row">
-        <button class="btn" onclick="addManualQuestion()">Simpan ke Bank Soal</button>
-        <button class="btn btn-outline" onclick="exportAllData()">Backup Semua Data (JSON)</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 style="margin:0;">Daftar Bank Soal (<span id="totalQCount">0</span> soal)</h2>
-        <div style="display:flex; gap:8px;">
-          <select id="filterSubtest" onchange="renderBankList()" style="width:auto;">
-            <option value="ALL">Semua Sub-Tes</option>
-            <option value="TWK">TWK</option>
-            <option value="TIU">TIU</option>
-            <option value="TKP">TKP</option>
-          </select>
-          <button class="btn btn-danger" onclick="clearAllQuestions()">Hapus Semua Soal</button>
-        </div>
-      </div>
-      <div id="bankList" style="margin-top:12px;"></div>
-    </div>
-  </section>
-
-  <section id="tab-materi" class="tab-panel hidden">
-    <div class="card">
-      <h2>Materi & Kisi-Kisi SKD CPNS</h2>
-      <p style="font-size:13px; color:var(--muted); margin-top:0;">
-        Struktur kisi-kisi berdasarkan subtes, bab, dan sub-subbab. Centang sub-subbab yang sudah dipelajari untuk memantau progres belajar Anda.
-      </p>
-      <div class="grid-2">
-        <div>
-          <label>Filter Subtes</label>
-          <select id="materiSubtestFilter" onchange="renderMateri()">
-            <option value="ALL">Semua Subtes (TWK, TIU, TKP)</option>
-            <option value="TWK">Tes Wawasan Kebangsaan (TWK)</option>
-            <option value="TIU">Tes Intelegensia Umum (TIU)</option>
-            <option value="TKP">Tes Karakteristik Pribadi (TKP)</option>
-          </select>
-        </div>
-        <div>
-          <label>Cari Bab / Sub-Subbab</label>
-          <input id="materiSearch" placeholder="Ketik kata kunci, misal: Deret, Matriks, UUD..." oninput="renderMateri()" />
-        </div>
-      </div>
-      <div style="margin-top:12px;">
-        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
-          <span><b>Progres Checklist Materi</b></span>
-          <span id="materiProgressText" style="font-weight:700; color:var(--primary);">0 / 0 (0%)</span>
-        </div>
-        <div class="prog-bar"><div class="prog-fill" id="materiProgressBar" style="width:0%;"></div></div>
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-outline" onclick="resetMateriChecklist()">Reset Checklist Materi</button>
-      </div>
-    </div>
-
-    <div id="materiContainer"></div>
-  </section>
-
-  <section id="tab-cat" class="tab-panel hidden">
-    <div id="catSetup" class="card">
-      <h2>Pengaturan Sesi Simulasi CAT</h2>
-      <div class="grid-2">
-        <div>
-          <label>Filter Subtes</label>
-          <select id="examFilter" onchange="onExamSubtestChange()">
-            <option value="ALL">Semua Subtes (Campuran SKD)</option>
-            <option value="TWK">Khusus TWK</option>
-            <option value="TIU">Khusus TIU</option>
-            <option value="TKP">Khusus TKP</option>
-          </select>
-        </div>
-        <div>
-          <label>Jumlah Soal</label>
-          <select id="examQuestionCount" onchange="updateQuestionCountHint()">
-            <option value="5">5 Soal (Kelipatan 5)</option>
-            <option value="10" selected>10 Soal (Kelipatan 5)</option>
-            <option value="15">15 Soal (Kelipatan 5)</option>
-            <option value="20">20 Soal (Kelipatan 5)</option>
-            <option value="25">25 Soal (Kelipatan 5)</option>
-            <option value="30">30 Soal (Kelipatan 5)</option>
-            <option value="35">35 Soal (Kelipatan 5)</option>
-            <option value="40">40 Soal (Kelipatan 5)</option>
-            <option value="45">45 Soal (Kelipatan 5)</option>
-            <option value="50">50 Soal (Kelipatan 5)</option>
-            <option value="60">60 Soal (Kelipatan 5)</option>
-            <option value="75">75 Soal (Kelipatan 5)</option>
-            <option value="90">90 Soal (Kelipatan 5)</option>
-            <option value="100">100 Soal (Kelipatan 5)</option>
-            <option value="REAL_SKD">110 Soal — Jumlah Real Tes SKD (TWK 30, TIU 35, TKP 45)</option>
-          </select>
-          <div class="hint-note" id="questionCountHint">Jika soal di bank soal kurang dari jumlah dipilih, soal akan diulang otomatis.</div>
-        </div>
-        <div>
-          <label>Mode Waktu</label>
-          <select id="timerMode" onchange="toggleDurationInput()">
-            <option value="TIMED">Pakai Waktu (Hitung Mundur CAT)</option>
-            <option value="UNTIMED">Tanpa Batas Waktu (Mode Santai / Stopwatch)</option>
-          </select>
-        </div>
-        <div id="durationBox">
-          <label>Durasi Waktu (Menit)</label>
-          <input type="number" id="examMinutes" value="30" min="1" max="180" />
-        </div>
-        <div>
-          <label>Urutan Soal</label>
-          <select id="shuffleMode">
-            <option value="NO">Sesuai Urutan Bank Soal</option>
-            <option value="YES">Acak Urutan Soal</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="filter-subbab-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+    <!-- 2. MENU MATERI + PILIH & BACA MATERI PER SUB-BAB -->
+    <section id="tab-materi" class="tab-panel hidden">
+      <div class="card">
+        <h2>Materi &amp; Kisi-Kisi SKD</h2>
+        <p class="desc">Centang sub-bab yang sudah dikuasai, atau ketuk <b>Belajar</b> untuk memilih topik materi dari sub-bab tersebut.</p>
+        <div class="grid-2">
           <div>
-            <label style="margin:0;">Filter Sub-Bab yang Diujikan</label>
-            <div style="font-size:12px; color:var(--muted);" id="subbabSelectionSummary">Semua sub-bab terpilih</div>
+            <label>Filter Sub-Tes</label>
+            <select id="materiSubtestFilter" onchange="renderMateri()">
+              <option value="ALL">Semua (TWK, TIU, TKP)</option>
+              <option value="TWK">TWK</option>
+              <option value="TIU">TIU</option>
+              <option value="TKP">TKP</option>
+            </select>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="selectAllExamSubbabs(true)">Pilih Semua</button>
-            <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="selectAllExamSubbabs(false)">Kosongkan</button>
-            <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="selectOnlyAvailableSubbabs()">Pilih yang Ada Soalnya</button>
+          <div>
+            <label>Cari Sub-Bab / Topik</label>
+            <input id="materiSearch" placeholder="Ketik kata kunci, misal: Deret, UUD, Pelayanan..." oninput="renderMateri()" />
           </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+            <b>Progres Checklist Sub-Bab</b>
+            <span id="materiProgressText" style="font-weight:800; color:var(--primary-dark);">0 / 0 (0%)</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" id="materiProgressBar" style="width:0%;"></div></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-soft btn-sm" onclick="switchToImportMateri()">+ Import / Tambah Materi</button>
+          <button class="btn btn-outline btn-sm" onclick="confirmResetMateri()">Reset Centang</button>
+        </div>
+      </div>
+
+      <!-- PANEL PEMILIH & PEMBACA MATERI SUB-BAB -->
+      <div id="materiReaderPanel" class="reader-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <span class="badge" id="readerSubtestBadge">TIU</span>
+            <h2 id="readerSubbabTitle" style="margin:6px 0 2px;">Judul Sub-Bab</h2>
+            <div style="font-size:12px; color:var(--muted);" id="readerBabInfo">Bab</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeMateriReader()">Tutup</button>
+        </div>
+
+        <label style="margin-top:12px;">Pilih Materi dalam Sub-Bab Ini:</label>
+        <div class="topic-pills" id="readerTopicPills"></div>
+
+        <div id="readerTopicContent"></div>
+      </div>
+
+      <div id="materiContainer"></div>
+    </section>
+
+    <!-- 3. MENU SIMULASI CAT -->
+    <section id="tab-cat" class="tab-panel hidden">
+      <div id="catSetup" class="card">
+        <h2>Simulasi CAT</h2>
+        <div class="grid-2">
+          <div>
+            <label>Sub-Tes</label>
+            <select id="examFilter" onchange="onExamSubtestChange()">
+              <option value="ALL">Campuran SKD</option>
+              <option value="TWK">TWK</option>
+              <option value="TIU">TIU</option>
+              <option value="TKP">TKP</option>
+            </select>
+          </div>
+          <div>
+            <label>Jumlah Soal</label>
+            <select id="examQuestionCount" onchange="updateQuestionCountHint()">
+              <option value="5">5 Soal</option>
+              <option value="10" selected>10 Soal</option>
+              <option value="15">15 Soal</option>
+              <option value="20">20 Soal</option>
+              <option value="25">25 Soal</option>
+              <option value="30">30 Soal</option>
+              <option value="35">35 Soal</option>
+              <option value="40">40 Soal</option>
+              <option value="45">45 Soal</option>
+              <option value="50">50 Soal</option>
+              <option value="REAL_SKD">110 Soal (Real SKD: 30/35/45)</option>
+            </select>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;" id="questionCountHint"></div>
+          </div>
+          <div>
+            <label>Mode Waktu</label>
+            <select id="timerMode" onchange="toggleDurationBox()">
+              <option value="TIMED">Hitung Mundur</option>
+              <option value="UNTIMED">Tanpa Batas Waktu</option>
+            </select>
+          </div>
+          <div id="durationBox">
+            <label>Durasi (Menit)</label>
+            <input type="number" id="examMinutes" value="30" min="1" max="180" />
+          </div>
+          <div>
+            <label>Urutan Soal</label>
+            <select id="shuffleMode">
+              <option value="NO">Berurutan</option>
+              <option value="YES">Acak</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="margin-top:14px;">Filter Sub-Bab (<span id="subbabSelectionSummary"></span>)</label>
+        <div class="btn-row" style="margin-top:4px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectAllExamSubbabs(true)">Pilih Semua</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectAllExamSubbabs(false)">Kosongkan</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="selectAvailableSubbabs()">Ada Soalnya</button>
         </div>
         <div id="examSubbabList" class="filter-subbab-grid"></div>
-      </div>
 
-      <div class="btn-row" style="margin-top:14px;">
-        <button class="btn btn-success" onclick="startExam()">Mulai Simulasi CAT Sekarang</button>
-      </div>
-    </div>
-
-    <div id="catRunning" class="hidden">
-      <div class="cat-header">
-        <div>
-          <div style="font-size:12px; opacity:0.8;" id="catSubInfo">TWK • Nasionalisme</div>
-          <div style="font-weight:700; font-size:16px;" id="catProgressInfo">Soal 1 dari 10</div>
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="btn btn-success" onclick="startExam()">Mulai Simulasi</button>
         </div>
-        <div class="timer-box" id="timerDisplay">30:00</div>
-        <button class="btn btn-danger" onclick="confirmFinishExam()">Selesai & Kumpulkan</button>
       </div>
 
-      <div class="cat-layout">
-        <div class="card">
-          <div id="questionText" style="font-size:15px; line-height:1.6; margin-bottom:14px;"></div>
-          <div id="optionsContainer"></div>
-          <div class="btn-row" style="margin-top:16px;">
-            <button class="btn btn-outline" onclick="prevQuestion()">← Sebelumnya</button>
-            <button class="btn btn-warning" onclick="toggleDoubt()">Ragu-Ragu</button>
-            <button class="btn" onclick="nextQuestion()">Simpan & Lanjutkan →</button>
+      <div id="catRunning" class="hidden">
+        <div class="cat-header">
+          <div>
+            <div style="font-size:11px; opacity:0.85;" id="catSubInfo"></div>
+            <div style="font-size:15px; font-weight:800;" id="catProgressInfo"></div>
           </div>
+          <div class="timer-box" id="timerDisplay">30:00</div>
+          <button class="btn btn-danger btn-sm" onclick="confirmFinishExam()">Kumpulkan</button>
         </div>
 
-        <div class="card">
-          <h3>Navigasi Nomor Soal</h3>
-          <div class="nav-grid" id="navGrid"></div>
-          <div style="margin-top:12px; font-size:12px; color:var(--muted);">
-            <span style="color:var(--success); font-weight:700;">■ Hijau:</span> Sudah Dijawab<br/>
-            <span style="color:#ca8a04; font-weight:700;">■ Kuning:</span> Ragu-Ragu<br/>
-            <span style="color:#64748b; font-weight:700;">■ Abu-abu:</span> Belum Dijawab
+        <div class="cat-layout">
+          <div class="card">
+            <div id="questionText" style="font-size:15px; line-height:1.6;"></div>
+            <div id="optionsContainer" style="margin-top:12px;"></div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button class="btn btn-outline btn-sm" onclick="prevQuestion()">← Prev</button>
+              <button class="btn btn-warning btn-sm" onclick="toggleDoubt()">Ragu</button>
+              <button class="btn btn-sm" onclick="nextQuestion()">Next →</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Nomor Soal</h3>
+            <div class="nav-grid" id="navGrid"></div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div id="catResult" class="hidden"></div>
-  </section>
+      <div id="catResult" class="hidden"></div>
+    </section>
 
-  <section id="tab-history" class="tab-panel hidden">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 style="margin:0;">Riwayat Sesi Tryout & Nilai per Sesi</h2>
-        <button class="btn btn-outline" onclick="pullFromCloud()">Tarik Data Terbaru dari Drive</button>
+    <!-- 4. MENU RIWAYAT -->
+    <section id="tab-history" class="tab-panel hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h2 style="margin:0;">Riwayat Tryout</h2>
+          <button class="btn btn-outline btn-sm" onclick="pullFromCloud()">Tarik dari Drive</button>
+        </div>
+        <div id="historyTableWrap" style="margin-top:10px; overflow-x:auto;"></div>
       </div>
-      <div id="historyTableWrap" style="margin-top:12px; overflow-x:auto;"></div>
-    </div>
 
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 style="margin:0;">Persentase Penguasaan per Sub-Bab Kisi-Kisi</h2>
-        <select id="subbabSessionSelect" onchange="renderSubbabBreakdown()" style="width:auto;">
-          <option value="ALL">Akumulasi Semua Sesi</option>
-        </select>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h2 style="margin:0;">Penguasaan Sub-Bab</h2>
+          <select id="subbabSessionSelect" onchange="renderSubbabBreakdown()" style="width:auto;">
+            <option value="ALL">Semua Sesi</option>
+          </select>
+        </div>
+        <div id="subbabStatsWrap" style="margin-top:12px;"></div>
       </div>
-      <p style="font-size:13px; color:var(--muted);">
-        Memantau ketepatan jawaban Anda pada setiap sub-bab kisi-kisi SKD untuk mengetahui materi mana yang sudah kuat dan mana yang perlu dilatih ulang.
-      </p>
-      <div id="subbabStatsWrap"></div>
-    </div>
-  </section>
+    </section>
 
-  <section id="tab-sync" class="tab-panel hidden">
-    <div class="card">
-      <h2>Sinkronisasi Otomatis ke Google Drive Pribadi</h2>
-      <p style="font-size:13px; color:var(--muted); margin-top:0;">
-        Tempelkan URL <b>Web App Google Apps Script</b> (berakhiran <code>/exec</code>) di bawah ini agar seluruh bank soal dan riwayat tryout tersimpan ke file <code>cat_skd_cpns_database.json</code> di Google Drive Anda.
-      </p>
-      <label>URL Web App Google Apps Script (/exec)</label>
-      <input id="gasUrlInput" placeholder="https://script.google.com/macros/s/...../exec" />
-      <div class="btn-row">
-        <button class="btn btn-success" onclick="saveGasUrl()">Simpan & Tarik Data dari Drive</button>
-        <button class="btn" onclick="pushToCloud()">Kirim Data Lokal ke Drive Sekarang</button>
-        <button class="btn btn-outline" onclick="disconnectGasUrl()">Putuskan Koneksi</button>
+    <!-- 5. MENU DRIVE -->
+    <section id="tab-drive" class="tab-panel hidden">
+      <div class="card">
+        <h2>Sinkronisasi Google Drive</h2>
+        <p class="desc">Hubungkan ke Web App Google Apps Script (<code>/exec</code>) agar soal, riwayat, dan materi tersimpan di <code>cat_skd_cpns_database.json</code>.</p>
+        <label>URL Web App Google Apps Script</label>
+        <input id="gasUrlInput" placeholder="https://script.google.com/macros/s/...../exec" />
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="saveGasUrl()">Simpan &amp; Tarik</button>
+          <button class="btn" onclick="pushToCloud()">Kirim ke Drive</button>
+          <button class="btn btn-outline" onclick="disconnectGasUrl()">Putuskan</button>
+        </div>
+        <div id="syncDetailLog" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
       </div>
-      <div id="syncDetailLog" style="margin-top:10px; font-size:12px; color:var(--muted);"></div>
-    </div>
 
-    <div class="card">
-      <h3>Kode Google Apps Script (Jika Belum Dipasang di script.google.com)</h3>
-      <button class="btn btn-outline" onclick="copyGasCode()">Salin Kode Apps Script</button>
-      <pre class="code-box" id="gasCodeSample">const DB_FILE_NAME = 'cat_skd_cpns_database.json';
+      <div class="card">
+        <h3>Kode Google Apps Script (Mendukung Materi)</h3>
+        <button class="btn btn-outline btn-sm" onclick="copyGasCode()">Salin Kode Apps Script</button>
+        <pre class="code-box" id="gasCodeSample" style="margin-top:10px;">const DB_FILE_NAME = 'cat_skd_cpns_database.json';
 
 function doGet(e) { return handleRequest(e); }
 function doPost(e) { return handleRequest(e); }
@@ -501,6 +993,8 @@ function handleRequest(e) {
         data: {
           questions: Array.isArray(parsed.questions) ? parsed.questions : [],
           history: Array.isArray(parsed.history) ? parsed.history : [],
+          customMateri: Array.isArray(parsed.customMateri) ? parsed.customMateri : [],
+          materiDone: (parsed.materiDone && typeof parsed.materiDone === 'object') ? parsed.materiDone : {},
           updatedAt: parsed.updatedAt || null
         }
       });
@@ -513,6 +1007,8 @@ function handleRequest(e) {
       const payload = {
         questions: Array.isArray(incoming.questions) ? incoming.questions : [],
         history: Array.isArray(incoming.history) ? incoming.history : [],
+        customMateri: Array.isArray(incoming.customMateri) ? incoming.customMateri : [],
+        materiDone: (incoming.materiDone && typeof incoming.materiDone === 'object') ? incoming.materiDone : {},
         updatedAt: new Date().toISOString()
       };
       file.setContent(JSON.stringify(payload, null, 2));
@@ -527,1166 +1023,1316 @@ function handleRequest(e) {
 function getOrCreateDbFile() {
   const files = DriveApp.getFilesByName(DB_FILE_NAME);
   if (files.hasNext()) return files.next();
-  return DriveApp.createFile(DB_FILE_NAME, JSON.stringify({ questions: [], history: [], updatedAt: new Date().toISOString() }, null, 2), MimeType.PLAIN_TEXT);
+  return DriveApp.createFile(
+    DB_FILE_NAME,
+    JSON.stringify({ questions: [], history: [], customMateri: [], materiDone: {}, updatedAt: new Date().toISOString() }, null, 2),
+    MimeType.PLAIN_TEXT
+  );
 }
 
 function jsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }</pre>
-    </div>
-  </section>
-</main>
+      </div>
+    </section>
+  </main>
 
-<script>
-  const MATERI_KISI_KISI = [
-    {
-      code: 'TWK',
-      title: 'Kisi-Kisi Tes Wawasan Kebangsaan (TWK)',
-      bab: [
-        {
-          name: 'Nasionalisme',
-          subbab: [
-            'Kepentingan nasional di atas kepentingan pribadi/golongan',
-            'Persatuan dan kesatuan bangsa',
-            'Sikap toleransi & penghargaan keberagaman',
-            'Cinta tanah air & bangga produk/budaya dalam negeri'
-          ]
-        },
-        {
-          name: 'Integritas',
-          subbab: [
-            'Kejujuran, konsistensi, dan tanggung jawab moral',
-            'Anti-korupsi, anti-gratifikasi, dan bebas konflik kepentingan',
-            'Keberanian menolak/melaporkan pelanggaran aturan'
-          ]
-        },
-        {
-          name: 'Bela Negara',
-          subbab: [
-            'Kesadaran berbangsa & bernegara',
-            'Keyakinan pada Pancasila sebagai ideologi negara',
-            'Kerelaan berkorban & kemampuan awal bela negara (disiplin, patuh hukum, ketahanan diri/informasi)'
-          ]
-        },
-        {
-          name: 'Pilar Negara',
-          subbab: [
-            'Pancasila: Sejarah, kedudukan, & pengamalan sila ke-1 s.d. ke-5',
-            'UUD NRI 1945: Pembukaan, batang tubuh, amandemen, kelembagaan negara, & hak/kewajiban warga negara',
-            'NKRI: Bentuk negara kesatuan, otonomi daerah, wilayah & kedaulatan negara',
-            'Bhinneka Tunggal Ika: Makna filosofis & harmoni dalam keberagaman'
-          ]
-        },
-        {
-          name: 'Bahasa Indonesia',
-          subbab: [
-            'Ejaan & tanda baca (PUEBI / EYD)',
-            'Kalimat efektif & struktur bahasa baku',
-            'Diksi / pilihan kata & makna kata',
-            'Ide pokok, simpulan, & informasi bacaan'
-          ]
-        }
-      ]
-    },
-    {
-      code: 'TIU',
-      title: 'Kisi-Kisi Tes Intelegensia Umum (TIU)',
-      bab: [
-        {
-          name: 'Kemampuan Verbal',
-          subbab: [
-            'Analogi',
-            'Silogisme',
-            'Analitis'
-          ]
-        },
-        {
-          name: 'Kemampuan Numerik',
-          subbab: [
-            'Operasi Bilangan (pecahan, desimal, persen, pangkat/akar, hitung cepat)',
-            'Deret Angka',
-            'Perbandingan (senilai, berbalik nilai, kuantitatif)',
-            'Jarak, Waktu, dan Kecepatan',
-            'Aritmatika Sosial (untung/rugi, diskon, bunga, bruto/tarra/netto)',
-            'Kombinatorika (peluang, permutasi, kombinasi)',
-            'Bangun Datar & Bangun Ruang',
-            'Kuantitatif Datar & Bangun Ruang',
-            'Kuantitatif Perbandingan'
-          ]
-        },
-        {
-          name: 'Kemampuan Figural',
-          subbab: [
-            'Analogi Gambar',
-            'Ketidaksamaan Gambar',
-            'Serial Gambar',
-            'Penalaran Matriks (matriks gambar / angka)'
-          ]
-        }
-      ]
-    },
-    {
-      code: 'TKP',
-      title: 'Kisi-Kisi Tes Karakteristik Pribadi (TKP)',
-      bab: [
-        {
-          name: 'Pelayanan Publik',
-          subbab: [
-            'Ramah, empatik, & tidak diskriminatif',
-            'Cepat tanggap, jelas, & solutif',
-            'Perbaikan layanan berbasis masukan'
-          ]
-        },
-        {
-          name: 'Jejaring Kerja',
-          subbab: [
-            'Komunikasi efektif & kerja sama tim',
-            'Koordinasi lintas unit/instansi',
-            'Penyelesaian perbedaan pendapat secara konstruktif'
-          ]
-        },
-        {
-          name: 'Sosial Budaya',
-          subbab: [
-            'Adaptasi di lingkungan majemuk',
-            'Menghormati kearifan lokal sesuai koridor aturan',
-            'Merawat kerukunan & mencegah konflik sosial'
-          ]
-        },
-        {
-          name: 'Teknologi Informasi dan Komunikasi (TIK)',
-          subbab: [
-            'Pemanfaatan aplikasi/sistem digital untuk efisiensi kerja',
-            'Adaptasi sistem/alur kerja baru',
-            'Keamanan data & etika bermedia digital'
-          ]
-        },
-        {
-          name: 'Profesionalisme',
-          subbab: [
-            'Disiplin, patuh SOP, & tuntas sesuai target',
-            'Akuntabilitas & tanggung jawab atas hasil kerja',
-            'Pengembangan kompetensi & etika jabatan'
-          ]
-        },
-        {
-          name: 'Anti-Radikalisme',
-          subbab: [
-            'Penolakan paham intoleran, ekstremisme, & kekerasan',
-            'Sikap moderat, inklusif, & setia pada Pancasila/NKRI',
-            'Deteksi & respons dini terhadap narasi/aksi radikal'
-          ]
-        }
-      ]
-    }
-  ];
+  <!-- BOTTOM NAVIGATION BAR ALA APLIKASI -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-tab="tab-import" onclick="switchTab('tab-import', this)">
+      <span class="ico">📥</span>
+      <span>Import</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-materi" onclick="switchTab('tab-materi', this)">
+      <span class="ico">📚</span>
+      <span>Materi</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-cat" onclick="switchTab('tab-cat', this)">
+      <span class="ico">⏱️</span>
+      <span>CAT</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-history" onclick="switchTab('tab-history', this)">
+      <span class="ico">📊</span>
+      <span>Riwayat</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-drive" onclick="switchTab('tab-drive', this)">
+      <span class="ico">☁️</span>
+      <span>Drive</span>
+    </button>
+  </nav>
 
-  const KISI_KISI = {
-    TWK: ['Nasionalisme', 'Integritas', 'Bela Negara', 'Pilar Negara - Pancasila', 'Pilar Negara - UUD 1945', 'Pilar Negara - NKRI & Bhinneka', 'Bahasa Indonesia'],
-    TIU: ['Verbal - Analogi', 'Verbal - Silogisme', 'Verbal - Analitis', 'Numerik - Berhitung Cepat', 'Numerik - Deret Angka/Huruf', 'Numerik - Perbandingan Kuantitatif', 'Numerik - Soal Cerita', 'Figural', 'Penalaran Matriks'],
-    TKP: ['Pelayanan Publik', 'Jejaring Kerja', 'Sosial Budaya', 'TIK', 'Profesionalisme', 'Anti-Radikalisme']
-  };
-
-  let db = { questions: [], history: [], materiDone: {} };
-  let examState = null;
-  let timerInterval = null;
-  let selectedExamSubbabs = new Set();
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function hasOptionImages(q) {
-    return Array.isArray(q.optionImages) && q.optionImages.some(u => typeof u === 'string' && u.trim().length > 0);
-  }
-
-  function getAvailableSubbabsBySubtest(subtestFilter) {
-    const set = new Set();
-    MATERI_KISI_KISI.forEach(st => {
-      if (subtestFilter !== 'ALL' && st.code !== subtestFilter) return;
-      st.bab.forEach(b => b.subbab.forEach(sb => set.add(sb)));
-    });
-    (KISI_KISI[subtestFilter] || (subtestFilter === 'ALL' ? Object.values(KISI_KISI).flat() : [])).forEach(sb => set.add(sb));
-    db.questions.forEach(q => {
-      if (subtestFilter !== 'ALL' && q.subtest !== subtestFilter) return;
-      if (q.subbab) set.add(q.subbab);
-    });
-    return Array.from(set);
-  }
-
-  function countQuestionsForSubbab(subbabName, subtestFilter) {
-    return db.questions.filter(q => {
-      const subtestOk = subtestFilter === 'ALL' || q.subtest === subtestFilter;
-      return subtestOk && q.subbab === subbabName;
-    }).length;
-  }
-
-  function getFilteredPool() {
-    const filter = document.getElementById('examFilter').value;
-    return db.questions.filter(q => {
-      const subtestOk = filter === 'ALL' || q.subtest === filter;
-      const subbabOk = selectedExamSubbabs.has(q.subbab);
-      return subtestOk && subbabOk;
-    });
-  }
-
-  function updateQuestionCountHint() {
-    const countMode = document.getElementById('examQuestionCount').value;
-    const hintEl = document.getElementById('questionCountHint');
-    if (!hintEl) return;
-    const poolLen = getFilteredPool().length;
-    const targetLen = countMode === 'REAL_SKD' ? 110 : (parseInt(countMode, 10) || 10);
-
-    if (poolLen === 0) {
-      hintEl.textContent = 'Belum ada soal di bank soal untuk filter saat ini.';
-    } else if (poolLen < targetLen) {
-      hintEl.textContent = `Tersedia ${poolLen} soal dari ${targetLen} diminta — soal akan diulang otomatis agar genap ${targetLen} soal.`;
-    } else {
-      hintEl.textContent = `Tersedia ${poolLen} soal di bank soal (cukup tanpa pengulangan).`;
-    }
-  }
-
-  function onExamSubtestChange(selectAllByDefault = true) {
-    const subtestFilter = document.getElementById('examFilter').value;
-    const available = getAvailableSubbabsBySubtest(subtestFilter);
-    if (selectAllByDefault) {
-      selectedExamSubbabs = new Set(available);
-    } else {
-      const validSet = new Set(available);
-      selectedExamSubbabs = new Set(Array.from(selectedExamSubbabs).filter(sb => validSet.has(sb)));
-    }
-    renderExamSubbabFilter();
-  }
-
-  function renderExamSubbabFilter() {
-    const wrap = document.getElementById('examSubbabList');
-    if (!wrap) return;
-    const subtestFilter = document.getElementById('examFilter').value;
-    const subbabs = getAvailableSubbabsBySubtest(subtestFilter);
-
-    if (!subbabs.length) {
-      wrap.innerHTML = '<div style="font-size:12px; color:var(--muted);">Tidak ada sub-bab tersedia.</div>';
-      updateSubbabSelectionSummary(0, 0);
-      updateQuestionCountHint();
-      return;
-    }
-
-    wrap.innerHTML = subbabs.map(sb => {
-      const checked = selectedExamSubbabs.has(sb);
-      const qCount = countQuestionsForSubbab(sb, subtestFilter);
-      const safeKey = encodeURIComponent(sb);
-      return `
-        <label class="filter-chip">
-          <span style="display:flex; align-items:center; gap:8px;">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleExamSubbab('${safeKey}')" />
-            <span>${escapeHtml(sb)}</span>
-          </span>
-          <span class="q-count-pill ${qCount > 0 ? 'has-q' : ''}">${qCount} soal</span>
-        </label>
-      `;
-    }).join('');
-
-    updateSubbabSelectionSummary(selectedExamSubbabs.size, subbabs.length);
-    updateQuestionCountHint();
-  }
-
-  function toggleExamSubbab(encodedSb) {
-    const sb = decodeURIComponent(encodedSb);
-    if (selectedExamSubbabs.has(sb)) selectedExamSubbabs.delete(sb);
-    else selectedExamSubbabs.add(sb);
-    renderExamSubbabFilter();
-  }
-
-  function selectAllExamSubbabs(state) {
-    const subtestFilter = document.getElementById('examFilter').value;
-    const subbabs = getAvailableSubbabsBySubtest(subtestFilter);
-    selectedExamSubbabs = state ? new Set(subbabs) : new Set();
-    renderExamSubbabFilter();
-  }
-
-  function selectOnlyAvailableSubbabs() {
-    const subtestFilter = document.getElementById('examFilter').value;
-    const subbabs = getAvailableSubbabsBySubtest(subtestFilter);
-    selectedExamSubbabs = new Set(subbabs.filter(sb => countQuestionsForSubbab(sb, subtestFilter) > 0));
-    renderExamSubbabFilter();
-  }
-
-  function updateSubbabSelectionSummary(selectedCount, totalCount) {
-    const el = document.getElementById('subbabSelectionSummary');
-    if (!el) return;
-    if (totalCount === 0) {
-      el.textContent = 'Belum ada sub-bab';
-    } else if (selectedCount === totalCount) {
-      el.textContent = `Semua sub-bab terpilih (${selectedCount}/${totalCount})`;
-    } else if (selectedCount === 0) {
-      el.textContent = `Belum ada sub-bab yang dipilih (0/${totalCount})`;
-    } else {
-      el.textContent = `${selectedCount} dari ${totalCount} sub-bab terpilih`;
-    }
-  }
-
-  function repeatPoolToTarget(sourceList, targetCount, shuffle) {
-    if (!sourceList.length || targetCount <= 0) return [];
-    const base = shuffle ? [...sourceList].sort(() => Math.random() - 0.5) : [...sourceList];
-    const result = [];
-    for (let i = 0; i < targetCount; i++) {
-      if (i > 0 && i % base.length === 0 && shuffle) {
-        base.sort(() => Math.random() - 0.5);
+  <script>
+    const MATERI_KISI_KISI = [
+      {
+        code: 'TWK',
+        title: 'Tes Wawasan Kebangsaan (TWK)',
+        bab: [
+          {
+            name: 'Nasionalisme',
+            subbab: [
+              'Kepentingan nasional di atas kepentingan pribadi/golongan',
+              'Persatuan dan kesatuan bangsa',
+              'Sikap toleransi & penghargaan keberagaman',
+              'Cinta tanah air & bangga produk/budaya dalam negeri'
+            ]
+          },
+          {
+            name: 'Integritas',
+            subbab: [
+              'Kejujuran, konsistensi, dan tanggung jawab moral',
+              'Anti-korupsi, anti-gratifikasi, dan bebas konflik kepentingan',
+              'Keberanian menolak/melaporkan pelanggaran aturan'
+            ]
+          },
+          {
+            name: 'Bela Negara',
+            subbab: [
+              'Kesadaran berbangsa & bernegara',
+              'Keyakinan pada Pancasila sebagai ideologi negara',
+              'Kerelaan berkorban & kemampuan awal bela negara'
+            ]
+          },
+          {
+            name: 'Pilar Negara',
+            subbab: [
+              'Pancasila: Sejarah, kedudukan, & pengamalan sila ke-1 s.d. ke-5',
+              'UUD NRI 1945: Pembukaan, batang tubuh, amandemen, & kelembagaan',
+              'NKRI: Negara kesatuan, otonomi daerah, & kedaulatan',
+              'Bhinneka Tunggal Ika: Makna filosofis & harmoni keberagaman'
+            ]
+          },
+          {
+            name: 'Bahasa Indonesia',
+            subbab: [
+              'Ejaan & tanda baca (EYD V)',
+              'Kalimat efektif & struktur bahasa baku',
+              'Diksi & makna kata',
+              'Ide pokok & simpulan bacaan'
+            ]
+          }
+        ]
+      },
+      {
+        code: 'TIU',
+        title: 'Tes Intelegensia Umum (TIU)',
+        bab: [
+          {
+            name: 'Kemampuan Verbal',
+            subbab: ['Analogi', 'Silogisme', 'Analitis']
+          },
+          {
+            name: 'Kemampuan Numerik',
+            subbab: [
+              'Operasi Bilangan & Berhitung Cepat',
+              'Deret Angka',
+              'Perbandingan',
+              'Jarak, Waktu, dan Kecepatan',
+              'Aritmatika Sosial',
+              'Kombinatorika & Peluang',
+              'Bangun Datar & Bangun Ruang',
+              'Kuantitatif Perbandingan'
+            ]
+          },
+          {
+            name: 'Kemampuan Figural',
+            subbab: [
+              'Analogi Gambar',
+              'Ketidaksamaan Gambar',
+              'Serial Gambar',
+              'Penalaran Matriks'
+            ]
+          }
+        ]
+      },
+      {
+        code: 'TKP',
+        title: 'Tes Karakteristik Pribadi (TKP)',
+        bab: [
+          {
+            name: 'Pelayanan Publik',
+            subbab: ['Ramah & empatik', 'Cepat tanggap & solutif', 'Perbaikan layanan']
+          },
+          {
+            name: 'Jejaring Kerja',
+            subbab: ['Komunikasi & kerja sama tim', 'Koordinasi lintas unit', 'Penyelesaian perbedaan pendapat']
+          },
+          {
+            name: 'Sosial Budaya',
+            subbab: ['Adaptasi lingkungan majemuk', 'Kearifan lokal sesuai aturan', 'Merawat kerukunan sosial']
+          },
+          {
+            name: 'TIK',
+            subbab: ['Pemanfaatan sistem digital', 'Adaptasi alur kerja baru', 'Keamanan data & etika digital']
+          },
+          {
+            name: 'Profesionalisme',
+            subbab: ['Disiplin & patuh SOP', 'Akuntabilitas hasil kerja', 'Pengembangan kompetensi']
+          },
+          {
+            name: 'Anti-Radikalisme',
+            subbab: ['Penolakan intoleransi & kekerasan', 'Sikap moderat & setia NKRI', 'Deteksi & respons dini']
+          }
+        ]
       }
-      result.push(base[i % base.length]);
-    }
-    return result;
-  }
+    ];
 
-  function buildExamQuestions(pool, filter, countMode, shuffle) {
-    if (countMode === 'REAL_SKD') {
-      if (filter === 'ALL') {
-        const quotas = { TWK: 30, TIU: 35, TKP: 45 };
-        let combined = [];
-        ['TWK', 'TIU', 'TKP'].forEach(st => {
-          const stPool = pool.filter(q => q.subtest === st);
-          const fallbackPool = stPool.length ? stPool : pool;
-          combined = combined.concat(repeatPoolToTarget(fallbackPool, quotas[st], true));
+    const STARTER_MATERI = [
+      {
+        id: 'M_STARTER_1',
+        subtest: 'TWK',
+        bab: 'Integritas',
+        subbab: 'Anti-korupsi, anti-gratifikasi, dan bebas konflik kepentingan',
+        title: 'Gratifikasi vs Suap & Konflik Kepentingan',
+        body: '• Gratifikasi adalah pemberian dalam arti luas (uang, barang, diskon, fasilitas, tiket, dll.) yang berhubungan dengan jabatan dan berlawanan dengan kewajiban/tugas.\n• Pegawai negeri/penyelenggara negara wajib melaporkan penerimaan gratifikasi ke KPK/UPG sesuai ketentuan.\n• Konflik kepentingan terjadi ketika kepentingan pribadi/keluarga/golongan berpotensi memengaruhi objektivitas pengambilan keputusan.',
+        tips: 'Pada soal studi kasus TKP/TWK, pilih opsi yang menolak imbalan terselubung, menjaga transparansi, dan melapor lewat jalur resmi.'
+      },
+      {
+        id: 'M_STARTER_2',
+        subtest: 'TWK',
+        bab: 'Pilar Negara',
+        subbab: 'UUD NRI 1945: Pembukaan, batang tubuh, amandemen, & kelembagaan',
+        title: 'Ringkasan Kewenangan Lembaga Negara Pasca-Amandemen',
+        body: '• MK: Menguji UU terhadap UUD, memutus sengketa kewenangan lembaga negara yang kewenangannya diberikan UUD, membubarkan parpol, & memutus perselisihan hasil pemilu.\n• MA: Mengadili pada tingkat kasasi, menguji peraturan perundang-undangan di bawah UU terhadap UU.\n• KY: Mengusulkan pengangkatan hakim agung & menjaga kehormatan/keluhuran martabat hakim.',
+        tips: 'Bedakan tegas objek uji: UU terhadap UUD = MK; peraturan di bawah UU terhadap UU = MA.'
+      },
+      {
+        id: 'M_STARTER_3',
+        subtest: 'TIU',
+        bab: 'Kemampuan Numerik',
+        subbab: 'Operasi Bilangan & Berhitung Cepat',
+        title: 'Selisih Kuadrat & Faktorisasi Cepat',
+        body: '• Rumus utama: a² − b² = (a + b)(a − b)\n• Contoh: 2026² − 2024² = (2026 + 2024)(2026 − 2024) = 4050 × 2 = 8100.\n• Perkalian dengan 5: kalikan 10 lalu bagi 2. Perkalian dengan 25: kalikan 100 lalu bagi 4.',
+        tips: 'Jangan menghitung kuadrat satu per satu jika angkanya berdekatan—cek selisih atau faktor persekutuannya dulu.'
+      },
+      {
+        id: 'M_STARTER_4',
+        subtest: 'TIU',
+        bab: 'Kemampuan Numerik',
+        subbab: 'Deret Angka',
+        title: 'Pola Deret Tunggal, Bertingkat, & Larik',
+        body: '• Cek selisih antar-suku (aritmetika) atau rasio pembagian/perkalian (geometri).\n• Jika tidak teratur, cek selisih tingkat kedua atau deret selang-seling (larik 1 dan larik 2).\n• Pola campuran sering memadukan perkalian/pembagian dengan penjumlahan/pengurangan tetap.',
+        tips: 'Catat pola perubahan di 3–4 suku pertama sebelum menebak suku berikutnya.'
+      },
+      {
+        id: 'M_STARTER_5',
+        subtest: 'TKP',
+        bab: 'Pelayanan Publik',
+        subbab: 'Cepat tanggap & solutif',
+        title: 'Prinsip Layanan Prima Saat Terjadi Kendala',
+        body: '• Akui kendala secara sopan dan jelas tanpa menyalahkan pihak lain.\n• Berikan solusi alternatif atau langkah konkret yang bisa segera dirasakan pemohon.\n• Pastikan informasi batas waktu/progres tersampaikan dengan transparan.',
+        tips: 'Hindari opsi pasif, defensif, atau melempar tanggung jawab.'
+      }
+    ];
+
+    const KISI_KISI = {
+      TWK: ['Nasionalisme', 'Integritas', 'Bela Negara', 'Pilar Negara - Pancasila', 'Pilar Negara - UUD 1945', 'Pilar Negara - NKRI & Bhinneka', 'Bahasa Indonesia'],
+      TIU: ['Verbal - Analogi', 'Verbal - Silogisme', 'Verbal - Analitis', 'Numerik - Berhitung Cepat', 'Numerik - Deret Angka/Huruf', 'Numerik - Perbandingan Kuantitatif', 'Numerik - Soal Cerita', 'Figural', 'Penalaran Matriks'],
+      TKP: ['Pelayanan Publik', 'Jejaring Kerja', 'Sosial Budaya', 'TIK', 'Profesionalisme', 'Anti-Radikalisme']
+    };
+
+    let db = {
+      questions: [],
+      history: [],
+      customMateri: [],
+      materiDone: {},
+      materiNotes: {}
+    };
+
+    let examState = null;
+    let timerInterval = null;
+    let selectedExamSubbabs = new Set();
+    let activeReader = { subtest: null, bab: null, subbab: null, topicIndex: 0 };
+    let confirmCallback = null;
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.remove('show'), 2600);
+    }
+
+    function openConfirm(title, text, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmText').textContent = text;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirmCancelBtn').onclick = () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    };
+
+    document.getElementById('confirmOkBtn').onclick = () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function hasOptionImages(q) {
+      return Array.isArray(q.optionImages) && q.optionImages.some(u => typeof u === 'string' && u.trim().length > 0);
+    }
+
+    function loadLocalDb() {
+      try {
+        const raw = localStorage.getItem('cat_skd_cpns_db_v3') || localStorage.getItem('cat_skd_cpns_db_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          db.questions = Array.isArray(parsed.questions) ? parsed.questions : [];
+          db.history = Array.isArray(parsed.history) ? parsed.history : [];
+          db.customMateri = Array.isArray(parsed.customMateri) ? parsed.customMateri : [];
+          db.materiDone = (parsed.materiDone && typeof parsed.materiDone === 'object') ? parsed.materiDone : {};
+          db.materiNotes = (parsed.materiNotes && typeof parsed.materiNotes === 'object') ? parsed.materiNotes : {};
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalDb() {
+      localStorage.setItem('cat_skd_cpns_db_v3', JSON.stringify(db));
+    }
+
+    function getGasUrl() {
+      return (localStorage.getItem('cat_skd_gas_url') || '').trim();
+    }
+
+    function setSyncStatus(msg, mode = 'neutral') {
+      const el = document.getElementById('syncStatus');
+      el.textContent = msg;
+      if (mode === 'ok') el.style.background = 'rgba(22, 163, 74, 0.35)';
+      else if (mode === 'err') el.style.background = 'rgba(220, 38, 38, 0.45)';
+      else if (mode === 'busy') el.style.background = 'rgba(245, 158, 11, 0.45)';
+      else el.style.background = 'rgba(255, 255, 255, 0.18)';
+    }
+
+    async function pullFromCloud() {
+      const url = getGasUrl();
+      if (!url) {
+        setSyncStatus('Mode Lokal', 'neutral');
+        return;
+      }
+      setSyncStatus('Sinkron...', 'busy');
+      try {
+        const resp = await fetch(url + '?action=load&t=' + Date.now());
+        const json = await resp.json();
+        if (json && json.ok && json.data) {
+          db.questions = Array.isArray(json.data.questions) ? json.data.questions : [];
+          db.history = Array.isArray(json.data.history) ? json.data.history : [];
+          if (Array.isArray(json.data.customMateri)) db.customMateri = json.data.customMateri;
+          if (json.data.materiDone && typeof json.data.materiDone === 'object') db.materiDone = json.data.materiDone;
+          saveLocalDb();
+          refreshAllViews();
+          setSyncStatus('Drive Aktif', 'ok');
+          document.getElementById('syncDetailLog').textContent = 'Terakhir tarik: ' + new Date().toLocaleTimeString('id-ID');
+          showToast('Data berhasil ditarik dari Google Drive');
+        } else {
+          setSyncStatus('Error Drive', 'err');
+        }
+      } catch (err) {
+        setSyncStatus('Lokal (Offline)', 'err');
+        document.getElementById('syncDetailLog').textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function pushToCloud() {
+      saveLocalDb();
+      const url = getGasUrl();
+      if (!url) return;
+      setSyncStatus('Menyimpan...', 'busy');
+      try {
+        const resp = await fetch(url + '?action=save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(db)
         });
-        return shuffle ? combined.sort(() => Math.random() - 0.5) : combined;
+        const json = await resp.json();
+        if (json && json.ok) {
+          setSyncStatus('Drive Aktif', 'ok');
+          document.getElementById('syncDetailLog').textContent = 'Terakhir simpan: ' + new Date().toLocaleTimeString('id-ID');
+        } else {
+          setSyncStatus('Error Drive', 'err');
+        }
+      } catch (err) {
+        setSyncStatus('Lokal (Offline)', 'err');
       }
-      return repeatPoolToTarget(pool, 110, shuffle);
     }
 
-    const target = parseInt(countMode, 10) || 10;
-    return repeatPoolToTarget(pool, target, shuffle);
-  }
-
-  function loadLocalDb() {
-    try {
-      const raw = localStorage.getItem('cat_skd_cpns_db_v2');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        db.questions = Array.isArray(parsed.questions) ? parsed.questions : [];
-        db.history = Array.isArray(parsed.history) ? parsed.history : [];
-        db.materiDone = (parsed.materiDone && typeof parsed.materiDone === 'object') ? parsed.materiDone : {};
+    function saveGasUrl() {
+      const val = document.getElementById('gasUrlInput').value.trim();
+      if (!val || !val.startsWith('https://script.google.com/')) {
+        showToast('Masukkan URL Web App Apps Script yang valid');
+        return;
       }
-    } catch (e) {}
-  }
-
-  function saveLocalDb() {
-    localStorage.setItem('cat_skd_cpns_db_v2', JSON.stringify(db));
-  }
-
-  function getGasUrl() {
-    return (localStorage.getItem('cat_skd_gas_url') || '').trim();
-  }
-
-  function setSyncStatus(msg, state = 'neutral') {
-    const el = document.getElementById('syncStatus');
-    el.textContent = msg;
-    if (state === 'ok') el.style.background = 'rgba(22, 163, 74, 0.45)';
-    else if (state === 'err') el.style.background = 'rgba(220, 38, 38, 0.55)';
-    else if (state === 'busy') el.style.background = 'rgba(234, 179, 8, 0.45)';
-    else el.style.background = 'rgba(255,255,255,0.16)';
-  }
-
-  async function pullFromCloud() {
-    const url = getGasUrl();
-    if (!url) {
-      setSyncStatus('Mode Lokal (Belum Sync Drive)', 'neutral');
-      return;
+      localStorage.setItem('cat_skd_gas_url', val);
+      pullFromCloud();
     }
-    setSyncStatus('Menarik data dari Google Drive...', 'busy');
-    try {
-      const resp = await fetch(url + '?action=load&t=' + Date.now());
-      const json = await resp.json();
-      if (json && json.ok && json.data) {
-        db.questions = Array.isArray(json.data.questions) ? json.data.questions : [];
-        db.history = Array.isArray(json.data.history) ? json.data.history : [];
-        saveLocalDb();
-        refreshAllViews();
-        setSyncStatus('Terhubung ke Google Drive', 'ok');
-        document.getElementById('syncDetailLog').textContent = 'Terakhir tarik data: ' + new Date().toLocaleTimeString('id-ID');
-      } else {
-        setSyncStatus('Gagal baca Drive', 'err');
+
+    function disconnectGasUrl() {
+      localStorage.removeItem('cat_skd_gas_url');
+      document.getElementById('gasUrlInput').value = '';
+      setSyncStatus('Mode Lokal', 'neutral');
+      showToast('Koneksi Drive diputus');
+    }
+
+    function copyGasCode() {
+      navigator.clipboard.writeText(document.getElementById('gasCodeSample').textContent);
+      showToast('Kode Apps Script disalin');
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.remove('hidden');
+      const targetBtn = btnEl || document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+      if (targetBtn) targetBtn.classList.add('active');
+
+      if (tabId === 'tab-materi') renderMateri();
+      else if (tabId === 'tab-cat') renderExamSubbabFilter();
+      else if (tabId === 'tab-history') {
+        renderHistoryTable();
+        populateSessionSelector();
+        renderSubbabBreakdown();
       }
-    } catch (err) {
-      setSyncStatus('Offline / Gagal Sync Drive', 'err');
-      document.getElementById('syncDetailLog').textContent = 'Error: ' + err.message;
     }
-  }
 
-  async function pushToCloud() {
-    saveLocalDb();
-    const url = getGasUrl();
-    if (!url) return;
-    setSyncStatus('Menyimpan ke Google Drive...', 'busy');
-    try {
-      const resp = await fetch(url + '?action=save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(db)
-      });
-      const json = await resp.json();
-      if (json && json.ok) {
-        setSyncStatus('Tersimpan di Google Drive', 'ok');
-        document.getElementById('syncDetailLog').textContent = 'Terakhir simpan ke Drive: ' + new Date().toLocaleTimeString('id-ID');
-      } else {
-        setSyncStatus('Gagal simpan ke Drive', 'err');
-      }
-    } catch (err) {
-      setSyncStatus('Gagal kirim ke Drive (Tersimpan Lokal)', 'err');
+    function switchImportMode(mode) {
+      const isSoal = mode === 'SOAL';
+      document.getElementById('segBtnSoal').classList.toggle('active', isSoal);
+      document.getElementById('segBtnMateri').classList.toggle('active', !isSoal);
+      document.getElementById('importPanelSoal').classList.toggle('hidden', !isSoal);
+      document.getElementById('importPanelMateri').classList.toggle('hidden', isSoal);
     }
-  }
 
-  function saveGasUrl() {
-    const val = document.getElementById('gasUrlInput').value.trim();
-    if (!val || !val.startsWith('https://script.google.com/')) {
-      alert('Masukkan URL Web App Google Apps Script yang valid (diawali https://script.google.com/).');
-      return;
+    function switchToImportMateri() {
+      switchTab('tab-import');
+      switchImportMode('MATERI');
     }
-    localStorage.setItem('cat_skd_gas_url', val);
-    pullFromCloud();
-  }
 
-  function disconnectGasUrl() {
-    localStorage.removeItem('cat_skd_gas_url');
-    document.getElementById('gasUrlInput').value = '';
-    setSyncStatus('Mode Lokal (Belum Sync Drive)', 'neutral');
-  }
+    function updateSubbabSelect() {
+      const st = document.getElementById('mSubtest').value;
+      document.getElementById('mSubbab').innerHTML = KISI_KISI[st].map(s => `<option value="${s}">${s}</option>`).join('');
+    }
 
-  function copyGasCode() {
-    navigator.clipboard.writeText(document.getElementById('gasCodeSample').textContent);
-    alert('Kode Google Apps Script berhasil disalin!');
-  }
+    function getBabListBySubtest(st) {
+      const found = MATERI_KISI_KISI.find(x => x.code === st);
+      return found ? found.bab : [];
+    }
 
-  function switchTab(tabId, btn) {
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabId).classList.remove('hidden');
-    btn.classList.add('active');
-    if (tabId === 'tab-materi') {
+    function updateMatBabSelect() {
+      const st = document.getElementById('matSubtest').value;
+      const babs = getBabListBySubtest(st);
+      document.getElementById('matBab').innerHTML = babs.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
+      updateMatSubbabSelect();
+    }
+
+    function updateMatSubbabSelect() {
+      const st = document.getElementById('matSubtest').value;
+      const babName = document.getElementById('matBab').value;
+      const babObj = getBabListBySubtest(st).find(b => b.name === babName);
+      const list = babObj ? babObj.subbab : [];
+      document.getElementById('matSubbab').innerHTML = list.map(sb => `<option value="${escapeHtml(sb)}">${escapeHtml(sb)}</option>`).join('');
+    }
+
+    function getMateriKey(code, babName, subbabName) {
+      return `${code}::${babName}::${subbabName}`;
+    }
+
+    function getTopicsForSubbab(subtest, babName, subbabName) {
+      const customMatches = (db.customMateri || []).filter(m =>
+        m.subtest === subtest &&
+        (m.subbab === subbabName || (!m.subbab && m.bab === babName))
+      );
+      if (customMatches.length > 0) return customMatches;
+
+      const starterMatches = STARTER_MATERI.filter(m =>
+        m.subtest === subtest && m.subbab === subbabName
+      );
+      if (starterMatches.length > 0) return starterMatches;
+
+      return [{
+        id: 'AUTO_' + encodeURIComponent(subbabName),
+        subtest,
+        bab: babName,
+        subbab: subbabName,
+        title: `Ringkasan & Fokus Belajar: ${subbabName}`,
+        body: `• Fokus utama sub-bab ini berada pada pemahaman konsep dasar, penerapan aturan, dan ketelitian membaca soal pada topik "${subbabName}".\n• Catat poin penting atau rumus yang sering keluar saat latihan, lalu uji pemahaman lewat Simulasi CAT.`,
+        tips: 'Kerjakan soal sub-bab ini secara bertahap dan catat kesalahan pola soal di kolom catatan di bawah.'
+      }];
+    }
+
+    function openMateriReader(subtest, babName, subbabName, topicIdx = 0) {
+      activeReader = { subtest, bab: babName, subbab: subbabName, topicIndex: topicIdx };
+      const panel = document.getElementById('materiReaderPanel');
+      panel.classList.remove('hidden');
+
+      document.getElementById('readerSubtestBadge').textContent = subtest;
+      document.getElementById('readerSubbabTitle').textContent = subbabName;
+      document.getElementById('readerBabInfo').textContent = `Bab: ${babName}`;
+
+      const topics = getTopicsForSubbab(subtest, babName, subbabName);
+      if (topicIdx >= topics.length) activeReader.topicIndex = 0;
+
+      const pillsEl = document.getElementById('readerTopicPills');
+      pillsEl.innerHTML = topics.map((t, idx) => `
+        <button type="button" class="topic-pill ${idx === activeReader.topicIndex ? 'active' : ''}" onclick="selectReaderTopic(${idx})">
+          ${idx + 1}. ${escapeHtml(t.title)}
+        </button>
+      `).join('');
+
+      renderActiveTopicDetail(topics[activeReader.topicIndex]);
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function selectReaderTopic(idx) {
+      activeReader.topicIndex = idx;
+      const topics = getTopicsForSubbab(activeReader.subtest, activeReader.bab, activeReader.subbab);
+      document.querySelectorAll('.topic-pill').forEach((el, i) => el.classList.toggle('active', i === idx));
+      renderActiveTopicDetail(topics[idx]);
+    }
+
+    function renderActiveTopicDetail(topic) {
+      const mKey = getMateriKey(activeReader.subtest, activeReader.bab, activeReader.subbab);
+      const isDone = !!db.materiDone[mKey];
+      const noteVal = db.materiNotes[mKey] || '';
+
+      document.getElementById('readerTopicContent').innerHTML = `
+        <h3 style="margin-bottom:8px; color:var(--primary-dark);">${escapeHtml(topic.title)}</h3>
+        <div class="materi-content">${escapeHtml(topic.body)}</div>
+        ${topic.tips ? `<div class="tips-box"><b>Tips Cepat:</b> ${escapeHtml(topic.tips)}</div>` : ''}
+        <label style="margin-top:12px;">Catatan Pribadi Sub-Bab Ini</label>
+        <textarea id="readerNoteInput" rows="2" placeholder="Tulis ringkasan atau rumus catatan Anda...">${escapeHtml(noteVal)}</textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" onclick="saveReaderNote()">Simpan Catatan</button>
+          <button type="button" class="btn ${isDone ? 'btn-outline' : 'btn-success'} btn-sm" onclick="toggleMateriDoneFromReader()">
+            ${isDone ? '✓ Sudah Selesai' : 'Tandai Selesai'}
+          </button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="practiceThisSubbab()">Latihan Sub-Bab Ini</button>
+        </div>
+      `;
+    }
+
+    function saveReaderNote() {
+      const mKey = getMateriKey(activeReader.subtest, activeReader.bab, activeReader.subbab);
+      db.materiNotes[mKey] = document.getElementById('readerNoteInput').value;
+      saveLocalDb();
+      showToast('Catatan tersimpan');
+    }
+
+    function toggleMateriDoneFromReader() {
+      const mKey = getMateriKey(activeReader.subtest, activeReader.bab, activeReader.subbab);
+      db.materiDone[mKey] = !db.materiDone[mKey];
+      pushToCloud();
       renderMateri();
-    } else if (tabId === 'tab-cat') {
+      const topics = getTopicsForSubbab(activeReader.subtest, activeReader.bab, activeReader.subbab);
+      renderActiveTopicDetail(topics[activeReader.topicIndex]);
+      showToast(db.materiDone[mKey] ? 'Sub-bab ditandai selesai' : 'Centang selesai dilepas');
+    }
+
+    function practiceThisSubbab() {
+      document.getElementById('examFilter').value = activeReader.subtest;
+      onExamSubtestChange(false);
+      selectedExamSubbabs = new Set([activeReader.subbab]);
       renderExamSubbabFilter();
-    } else if (tabId === 'tab-history') {
+      switchTab('tab-cat');
+      showToast(`Filter disetel ke: ${activeReader.subbab}`);
+    }
+
+    function closeMateriReader() {
+      document.getElementById('materiReaderPanel').classList.add('hidden');
+    }
+
+    function toggleMateriItem(key) {
+      db.materiDone[key] = !db.materiDone[key];
+      pushToCloud();
+      renderMateri();
+    }
+
+    function confirmResetMateri() {
+      openConfirm('Reset Checklist Materi', 'Hapus semua centang progres sub-bab materi?', () => {
+        db.materiDone = {};
+        pushToCloud();
+        renderMateri();
+        showToast('Checklist materi direset');
+      });
+    }
+
+    function renderMateri() {
+      const wrap = document.getElementById('materiContainer');
+      const subFilter = document.getElementById('materiSubtestFilter').value;
+      const kw = (document.getElementById('materiSearch').value || '').trim().toLowerCase();
+
+      let total = 0, done = 0;
+      MATERI_KISI_KISI.forEach(st => {
+        st.bab.forEach(b => {
+          b.subbab.forEach(sb => {
+            total++;
+            if (db.materiDone[getMateriKey(st.code, b.name, sb)]) done++;
+          });
+        });
+      });
+
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('materiProgressText').textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById('materiProgressBar').style.width = `${pct}%`;
+
+      const subtests = MATERI_KISI_KISI.filter(st => subFilter === 'ALL' || st.code === subFilter);
+      let out = '';
+
+      subtests.forEach(st => {
+        const babHtml = [];
+        st.bab.forEach(b => {
+          const babHit = !kw || b.name.toLowerCase().includes(kw);
+          const matchedSub = b.subbab.filter(sb => {
+            if (babHit || sb.toLowerCase().includes(kw)) return true;
+            return (db.customMateri || []).some(m => m.subtest === st.code && m.subbab === sb && (m.title || '').toLowerCase().includes(kw));
+          });
+
+          if (matchedSub.length) {
+            const rows = matchedSub.map(sb => {
+              const key = getMateriKey(st.code, b.name, sb);
+              const isDone = !!db.materiDone[key];
+              const topicCount = getTopicsForSubbab(st.code, b.name, sb).length;
+              return `
+                <div class="subbab-row">
+                  <label class="subbab-check-label ${isDone ? 'done' : ''}">
+                    <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleMateriItem('${key.replace(/'/g, "\\'")}')" />
+                    <span>${escapeHtml(sb)}</span>
+                  </label>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="openMateriReader('${st.code}', '${escapeHtml(b.name).replace(/'/g, "\\'")}', '${escapeHtml(sb).replace(/'/g, "\\'")}', 0)">
+                    Belajar (${topicCount})
+                  </button>
+                </div>
+              `;
+            }).join('');
+
+            babHtml.push(`
+              <div class="bab-card">
+                <div class="bab-head">
+                  <div class="bab-title"><span class="badge">${st.code}</span> ${escapeHtml(b.name)}</div>
+                  <span style="font-size:11px; color:var(--muted);">${matchedSub.length} sub-bab</span>
+                </div>
+                ${rows}
+              </div>
+            `);
+          }
+        });
+
+        if (babHtml.length) {
+          out += `<div class="card"><h2>${escapeHtml(st.title)}</h2>${babHtml.join('')}</div>`;
+        }
+      });
+
+      wrap.innerHTML = out || '<div class="card"><p class="desc">Tidak ada materi yang cocok dengan filter.</p></div>';
+    }
+
+    function addManualMateri() {
+      const subtest = document.getElementById('matSubtest').value;
+      const bab = document.getElementById('matBab').value;
+      const subbab = document.getElementById('matSubbab').value;
+      const title = document.getElementById('matTitle').value.trim();
+      const body = document.getElementById('matBody').value.trim();
+      const tips = document.getElementById('matTips').value.trim();
+
+      if (!title || !body) {
+        showToast('Isi judul dan isi materi terlebih dahulu');
+        return;
+      }
+
+      db.customMateri.push({
+        id: 'MAT_' + Date.now(),
+        subtest, bab, subbab, title, body, tips
+      });
+      pushToCloud();
+      renderCustomMateriList();
+      renderMateri();
+      document.getElementById('matTitle').value = '';
+      document.getElementById('matBody').value = '';
+      document.getElementById('matTips').value = '';
+      showToast('Topik materi ditambahkan');
+    }
+
+    function loadStarterMateri() {
+      const existingIds = new Set((db.customMateri || []).map(m => m.id));
+      let added = 0;
+      STARTER_MATERI.forEach(item => {
+        if (!existingIds.has(item.id)) {
+          db.customMateri.push({ ...item });
+          added++;
+        }
+      });
+      pushToCloud();
+      renderCustomMateriList();
+      renderMateri();
+      showToast(added ? `${added} materi starter dimuat` : 'Materi starter sudah ada');
+    }
+
+    function importMateriFile() {
+      const file = document.getElementById('fileImportMateri').files[0];
+      if (!file) { showToast('Pilih file .json atau .csv materi'); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          let items = [];
+          if (file.name.endsWith('.json')) {
+            const parsed = JSON.parse(e.target.result);
+            items = Array.isArray(parsed) ? parsed : (parsed.materi || parsed.customMateri || []);
+          } else {
+            const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+            for (let i = 1; i < lines.length; i++) {
+              const c = lines[i].split(';');
+              if (c.length < 4) continue;
+              items.push({
+                subtest: (c[0] || 'TWK').trim().toUpperCase(),
+                bab: (c[1] || '').trim(),
+                subbab: (c[2] || '').trim(),
+                title: (c[3] || 'Materi').trim(),
+                body: (c[4] || '').trim(),
+                tips: (c[5] || '').trim()
+              });
+            }
+          }
+          if (!items.length) { showToast('Tidak ada materi valid'); return; }
+          items.forEach((m, idx) => {
+            db.customMateri.push({
+              id: m.id || ('MAT_IMP_' + Date.now() + '_' + idx),
+              subtest: (m.subtest || 'TWK').toUpperCase(),
+              bab: m.bab || '',
+              subbab: m.subbab || '',
+              title: m.title || 'Topik Materi',
+              body: m.body || '',
+              tips: m.tips || ''
+            });
+          });
+          pushToCloud();
+          renderCustomMateriList();
+          renderMateri();
+          showToast(`${items.length} materi berhasil diimpor`);
+        } catch (err) {
+          showToast('Gagal baca file materi');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderCustomMateriList() {
+      const list = db.customMateri || [];
+      document.getElementById('customMateriCount').textContent = list.length;
+      const wrap = document.getElementById('customMateriList');
+      if (!list.length) {
+        wrap.innerHTML = '<p class="desc">Belum ada materi tambahan. Klik "Isi Materi Starter" atau tambah manual.</p>';
+        return;
+      }
+      wrap.innerHTML = list.map(m => `
+        <div style="border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <span class="badge">${escapeHtml(m.subtest)}</span>
+            <span style="font-size:12px; color:var(--muted); margin-left:4px;">${escapeHtml(m.subbab || m.bab)}</span>
+            <div style="font-size:13px; font-weight:700; margin-top:3px;">${escapeHtml(m.title)}</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomMateri('${m.id}')">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteCustomMateri(id) {
+      db.customMateri = (db.customMateri || []).filter(m => m.id !== id);
+      pushToCloud();
+      renderCustomMateriList();
+      renderMateri();
+    }
+
+    function confirmClearCustomMateri() {
+      openConfirm('Hapus Materi Tambahan', 'Hapus semua materi tambahan/terimpor?', () => {
+        db.customMateri = [];
+        pushToCloud();
+        renderCustomMateriList();
+        renderMateri();
+        showToast('Materi tambahan dihapus');
+      });
+    }
+
+    function addManualQuestion() {
+      const subtest = document.getElementById('mSubtest').value;
+      const subbab = document.getElementById('mSubbab').value;
+      const question = document.getElementById('mQuestion').value.trim();
+      const image = document.getElementById('mImage').value.trim();
+      const optImgs = [
+        document.getElementById('mOptImgA').value.trim(),
+        document.getElementById('mOptImgB').value.trim(),
+        document.getElementById('mOptImgC').value.trim(),
+        document.getElementById('mOptImgD').value.trim(),
+        document.getElementById('mOptImgE').value.trim()
+      ];
+      const hasImgOpt = optImgs.some(Boolean);
+      const opts = [
+        document.getElementById('mOptA').value.trim() || (hasImgOpt ? 'Opsi A' : ''),
+        document.getElementById('mOptB').value.trim() || (hasImgOpt ? 'Opsi B' : ''),
+        document.getElementById('mOptC').value.trim() || (hasImgOpt ? 'Opsi C' : ''),
+        document.getElementById('mOptD').value.trim() || (hasImgOpt ? 'Opsi D' : ''),
+        document.getElementById('mOptE').value.trim() || (hasImgOpt ? 'Opsi E' : '')
+      ];
+      const ansRaw = document.getElementById('mAnswer').value.trim().toUpperCase();
+      const explanation = document.getElementById('mExp').value.trim();
+
+      if (!question || opts.some(o => !o) || !ansRaw) {
+        showToast('Lengkapi pertanyaan, opsi A–E, dan kunci/bobot');
+        return;
+      }
+
+      const qObj = { id: 'Q' + Date.now(), subtest, subbab, question, options: opts, explanation };
+      if (image) qObj.image = image;
+      if (hasImgOpt) qObj.optionImages = optImgs;
+
+      if (subtest === 'TKP') {
+        const scores = ansRaw.split(',').map(n => parseInt(n.trim(), 10));
+        if (scores.length !== 5 || scores.some(isNaN)) {
+          showToast('Skor TKP harus 5 angka, misal: 5,4,3,2,1');
+          return;
+        }
+        qObj.scores = scores;
+      } else {
+        if (!['A', 'B', 'C', 'D', 'E'].includes(ansRaw)) {
+          showToast('Kunci TWK/TIU harus A–E');
+          return;
+        }
+        qObj.answer = ansRaw;
+      }
+
+      db.questions.push(qObj);
+      pushToCloud();
+      refreshAllViews();
+      ['mQuestion','mImage','mOptA','mOptB','mOptC','mOptD','mOptE','mOptImgA','mOptImgB','mOptImgC','mOptImgD','mOptImgE','mAnswer','mExp']
+        .forEach(id => document.getElementById(id).value = '');
+      showToast('Soal tersimpan');
+    }
+
+    function renderBankList() {
+      const f = document.getElementById('filterBankSubtest').value;
+      const list = f === 'ALL' ? db.questions : db.questions.filter(q => q.subtest === f);
+      document.getElementById('totalQCount').textContent = db.questions.length;
+      const wrap = document.getElementById('bankList');
+      if (!list.length) {
+        wrap.innerHTML = '<p class="desc">Belum ada soal. Klik "Isi 12 Soal Demo" atau import file JSON/CSV.</p>';
+        return;
+      }
+      wrap.innerHTML = list.slice(0, 40).map((q, i) => `
+        <div style="border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div><span class="badge">${escapeHtml(q.subtest)}</span> <span style="font-size:12px; color:var(--muted);">${escapeHtml(q.subbab)}</span></div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">Hapus</button>
+          </div>
+          <div style="font-size:13px; margin-top:6px;"><b>${i + 1}.</b> ${escapeHtml(q.question)}</div>
+        </div>
+      `).join('') + (list.length > 40 ? `<p class="desc">Menampilkan 40 dari ${list.length} soal.</p>` : '');
+    }
+
+    function deleteQuestion(id) {
+      db.questions = db.questions.filter(q => q.id !== id);
+      pushToCloud();
+      refreshAllViews();
+      showToast('Soal dihapus');
+    }
+
+    function confirmClearQuestions() {
+      openConfirm('Hapus Semua Soal', 'Hapus seluruh soal dari bank soal?', () => {
+        db.questions = [];
+        pushToCloud();
+        refreshAllViews();
+        showToast('Bank soal dikosongkan');
+      });
+    }
+
+    function importSoalFile() {
+      const file = document.getElementById('fileImportSoal').files[0];
+      if (!file) { showToast('Pilih file .json atau .csv soal'); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          let imported = [];
+          if (file.name.endsWith('.json')) {
+            const parsed = JSON.parse(e.target.result);
+            imported = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+          } else {
+            const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+            for (let i = 1; i < lines.length; i++) {
+              const c = lines[i].split(';');
+              if (c.length < 9) continue;
+              const st = c[0].trim().toUpperCase();
+              const obj = {
+                subtest: st,
+                subbab: c[1].trim(),
+                question: c[2].trim(),
+                options: [c[3].trim(), c[4].trim(), c[5].trim(), c[6].trim(), c[7].trim()],
+                explanation: (c[9] || '').trim()
+              };
+              if (c[10] && c[10].trim()) obj.image = c[10].trim();
+              if (c.length >= 16) {
+                const oi = [11, 12, 13, 14, 15].map(idx => (c[idx] || '').trim());
+                if (oi.some(Boolean)) obj.optionImages = oi;
+              }
+              if (st === 'TKP') obj.scores = c[8].trim().split(',').map(n => parseInt(n, 10));
+              else obj.answer = c[8].trim().toUpperCase();
+              imported.push(obj);
+            }
+          }
+          if (!imported.length) { showToast('Tidak ada soal valid'); return; }
+          imported.forEach((item, idx) => {
+            item.id = item.id || ('IMP_' + Date.now() + '_' + idx);
+            db.questions.push(item);
+          });
+          pushToCloud();
+          refreshAllViews();
+          showToast(`${imported.length} soal diimpor`);
+        } catch (err) {
+          showToast('Gagal mengimpor file soal');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadTemplateJSON(kind) {
+      const data = kind === 'MATERI'
+        ? JSON.stringify([STARTER_MATERI[0]], null, 2)
+        : JSON.stringify([{
+            id: 'SOAL_01',
+            subtest: 'TWK',
+            subbab: 'Integritas',
+            question: 'Contoh pertanyaan SKD...',
+            options: ['Pilihan A', 'Pilihan B', 'Pilihan C', 'Pilihan D', 'Pilihan E'],
+            answer: 'B',
+            explanation: 'Penjelasan singkat.'
+          }], null, 2);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      a.download = kind === 'MATERI' ? 'template_materi_skd.json' : 'template_soal_skd.json';
+      a.click();
+    }
+
+    function downloadTemplateCSV(kind) {
+      const data = kind === 'MATERI'
+        ? 'subtest;bab;subbab;title;body;tips\nTIU;Kemampuan Numerik;Deret Angka;Deret Geometri;Pola perkalian rasio tetap.;Cek rasio antar suku.'
+        : 'subtest;subbab;question;optA;optB;optC;optD;optE;answer_or_scores;explanation\nTWK;Nasionalisme;Contoh soal?;A;B;C;D;E;B;Pembahasan.';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv' }));
+      a.download = kind === 'MATERI' ? 'template_materi_skd.csv' : 'template_soal_skd.csv';
+      a.click();
+    }
+
+    function exportBackupJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+      a.download = 'backup_cat_skd_cpns.json';
+      a.click();
+    }
+
+    function loadDemoQuestions() {
+      const demos = [
+        { id: 'D1', subtest: 'TWK', subbab: 'Nasionalisme', question: 'Dalam musyawarah warga yang beragam latar belakang, sikap yang paling mencerminkan nasionalisme adalah...', options: ['Memaksakan kehendak mayoritas', 'Mengutamakan mufakat demi kepentingan bersama', 'Menyerahkan ke satu tokoh saja', 'Membatalkan kegiatan', 'Memisah tiap kelompok'], answer: 'B', explanation: 'Musyawarah mufakat memperkuat persatuan.' },
+        { id: 'D2', subtest: 'TWK', subbab: 'Integritas', question: 'Ditemukan selisih kecil pada laporan pertanggungjawaban sebelum dicetak. Sikap berintegritas adalah...', options: ['Membiarkan karena kecil', 'Menutupinya dengan pos lain', 'Memperbaiki sesuai bukti riil meski menunda cetak', 'Meminta rekan menandatangani', 'Menghapus rincian'], answer: 'C', explanation: 'Kejujuran dan akurasi data diutamakan.' },
+        { id: 'D3', subtest: 'TWK', subbab: 'Pilar Negara - UUD 1945', question: 'Lembaga yang berwenang memutus sengketa kewenangan lembaga negara menurut UUD NRI 1945 adalah...', options: ['MA', 'MK', 'KY', 'MPR', 'BPK'], answer: 'B', explanation: 'Kewenangan Mahkamah Konstitusi (Pasal 24C UUD 1945).' },
+        { id: 'D4', subtest: 'TIU', subbab: 'Numerik - Deret Angka/Huruf', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Setiap suku dikali 2: 48 × 2 = 96.' },
+        { id: 'D5', subtest: 'TIU', subbab: 'Numerik - Berhitung Cepat', question: 'Nilai dari 2026² − 2024² adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: '(2026+2024)(2026−2024) = 4050 × 2 = 8.100.' },
+        { id: 'D6', subtest: 'TIU', subbab: 'Verbal - Silogisme', question: 'Semua peserta SKD membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang tepat adalah...', options: ['Semua dari luar kota tidak bawa kartu', 'Sebagian dari luar kota wajib membawa kartu ujian', 'Semua peserta dari luar kota', 'Sebagian pembawa kartu adalah panitia', 'Tidak ada simpulan'], answer: 'B', explanation: 'Sifat umum berlaku pula pada sebagian anggota himpunan.' },
+        { id: 'D7', subtest: 'TKP', subbab: 'Pelayanan Publik', question: 'Loket layanan mengalami gangguan saat antrean padat. Sikap Anda...', options: ['Menutup loket', 'Minta maaf, arahkan ke loket aktif & bantu manual seperlunya', 'Diam saja', 'Menyalahkan bagian lain', 'Pulang tepat jam'], scores: [1, 5, 2, 2, 1], explanation: 'Sigap, empatik, dan solutif bernilai 5.' },
+        { id: 'D8', subtest: 'TKP', subbab: 'Profesionalisme', question: 'Tugas mendadak muncul menjelang jam pulang. Sikap Anda...', options: ['Menolak mentah-mentah', 'Menyelesaikan dengan tanggung jawab & kabari keluarga baik-baik', 'Mengerjakan asal-asalan', 'Melempar ke orang lain', 'Menunda besok tanpa kabar'], scores: [2, 5, 1, 2, 3], explanation: 'Tanggung jawab kerja dan komunikasi yang baik.' },
+        { id: 'D9', subtest: 'TKP', subbab: 'TIK', question: 'Aplikasi pelaporan baru diterapkan dan sebagian rekan kesulitan. Langkah Anda...', options: ['Fokus sendiri', 'Mempelajari & membuat panduan singkat bagi tim', 'Kembali ke kertas', 'Menunggu pelatihan bulan depan', 'Menyuruh orang lain input'], scores: [3, 5, 1, 2, 1], explanation: 'Adaptif dan membantu rekan kerja.' },
+        { id: 'D10', subtest: 'TKP', subbab: 'Anti-Radikalisme', question: 'Beredar pesan provokatif bernada intoleran di grup warga. Sikap Anda...', options: ['Ikut meneruskan', 'Mengabaikan', 'Klarifikasi santun berbasis fakta & ajak jaga kerukunan', 'Membalas kasar', 'Keluar grup tanpa kata'], scores: [1, 2, 5, 2, 3], explanation: 'Menangkal provokasi secara konstruktif.' },
+        { id: 'D11', subtest: 'TWK', subbab: 'Bahasa Indonesia', question: 'Penulisan kata baku yang tepat adalah...', options: ['Ijasah', 'Praktik', 'Resiko', 'Analisa', 'Nafas'], answer: 'B', explanation: 'Bentuk baku sesuai KBBI/EYD adalah "praktik".' },
+        { id: 'D12', subtest: 'TIU', subbab: 'Numerik - Soal Cerita', question: '12 pekerja selesai dalam 15 hari. Jika target 10 hari, berapa tambahan pekerja?', options: ['4 orang', '6 orang', '8 orang', '10 orang', '18 orang'], answer: 'B', explanation: '12 × 15 = 18 pekerja; tambahan = 18 − 12 = 6 orang.' }
+      ];
+      db.questions = db.questions.concat(demos);
+      pushToCloud();
+      refreshAllViews();
+      showToast('12 soal demo dimuat');
+    }
+
+    function getAvailableSubbabsBySubtest(subFilter) {
+      const set = new Set();
+      MATERI_KISI_KISI.forEach(st => {
+        if (subFilter !== 'ALL' && st.code !== subFilter) return;
+        st.bab.forEach(b => b.subbab.forEach(sb => set.add(sb)));
+      });
+      (KISI_KISI[subFilter] || (subFilter === 'ALL' ? Object.values(KISI_KISI).flat() : [])).forEach(sb => set.add(sb));
+      db.questions.forEach(q => {
+        if (subFilter !== 'ALL' && q.subtest !== subFilter) return;
+        if (q.subbab) set.add(q.subbab);
+      });
+      return Array.from(set);
+    }
+
+    function countQuestionsForSubbab(sbName, subFilter) {
+      return db.questions.filter(q => (subFilter === 'ALL' || q.subtest === subFilter) && q.subbab === sbName).length;
+    }
+
+    function getFilteredPool() {
+      const f = document.getElementById('examFilter').value;
+      return db.questions.filter(q => (f === 'ALL' || q.subtest === f) && selectedExamSubbabs.has(q.subbab));
+    }
+
+    function updateQuestionCountHint() {
+      const countMode = document.getElementById('examQuestionCount').value;
+      const poolLen = getFilteredPool().length;
+      const target = countMode === 'REAL_SKD' ? 110 : (parseInt(countMode, 10) || 10);
+      const hint = document.getElementById('questionCountHint');
+      if (!poolLen) hint.textContent = 'Belum ada soal untuk filter ini.';
+      else if (poolLen < target) hint.textContent = `Tersedia ${poolLen} soal (diulang otomatis menjadi ${target} soal).`;
+      else hint.textContent = `Tersedia ${poolLen} soal di bank soal.`;
+    }
+
+    function onExamSubtestChange(selectAll = true) {
+      const f = document.getElementById('examFilter').value;
+      const avail = getAvailableSubbabsBySubtest(f);
+      if (selectAll) selectedExamSubbabs = new Set(avail);
+      else {
+        const valid = new Set(avail);
+        selectedExamSubbabs = new Set(Array.from(selectedExamSubbabs).filter(sb => valid.has(sb)));
+      }
+      renderExamSubbabFilter();
+    }
+
+    function renderExamSubbabFilter() {
+      const f = document.getElementById('examFilter').value;
+      const list = getAvailableSubbabsBySubtest(f);
+      const wrap = document.getElementById('examSubbabList');
+      document.getElementById('subbabSelectionSummary').textContent = `${selectedExamSubbabs.size}/${list.length} terpilih`;
+      wrap.innerHTML = list.map(sb => {
+        const qCnt = countQuestionsForSubbab(sb, f);
+        return `
+          <label class="filter-chip">
+            <span style="display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" ${selectedExamSubbabs.has(sb) ? 'checked' : ''} onchange="toggleExamSubbab('${encodeURIComponent(sb)}')" />
+              <span>${escapeHtml(sb)}</span>
+            </span>
+            <span class="badge ${qCnt > 0 ? 'badge-green' : ''}">${qCnt}</span>
+          </label>
+        `;
+      }).join('');
+      updateQuestionCountHint();
+    }
+
+    function toggleExamSubbab(enc) {
+      const sb = decodeURIComponent(enc);
+      if (selectedExamSubbabs.has(sb)) selectedExamSubbabs.delete(sb);
+      else selectedExamSubbabs.add(sb);
+      renderExamSubbabFilter();
+    }
+
+    function selectAllExamSubbabs(state) {
+      const list = getAvailableSubbabsBySubtest(document.getElementById('examFilter').value);
+      selectedExamSubbabs = state ? new Set(list) : new Set();
+      renderExamSubbabFilter();
+    }
+
+    function selectAvailableSubbabs() {
+      const f = document.getElementById('examFilter').value;
+      const list = getAvailableSubbabsBySubtest(f);
+      selectedExamSubbabs = new Set(list.filter(sb => countQuestionsForSubbab(sb, f) > 0));
+      renderExamSubbabFilter();
+    }
+
+    function toggleDurationBox() {
+      document.getElementById('durationBox').classList.toggle('hidden', document.getElementById('timerMode').value !== 'TIMED');
+    }
+
+    function repeatToTarget(src, target, shuffle) {
+      if (!src.length || target <= 0) return [];
+      const base = shuffle ? [...src].sort(() => Math.random() - 0.5) : [...src];
+      const out = [];
+      for (let i = 0; i < target; i++) {
+        if (i > 0 && i % base.length === 0 && shuffle) base.sort(() => Math.random() - 0.5);
+        out.push(base[i % base.length]);
+      }
+      return out;
+    }
+
+    function startExam() {
+      if (!selectedExamSubbabs.size) { showToast('Pilih minimal satu sub-bab'); return; }
+      const pool = getFilteredPool();
+      if (!pool.length) { showToast('Tidak ada soal yang cocok'); return; }
+
+      const f = document.getElementById('examFilter').value;
+      const countMode = document.getElementById('examQuestionCount').value;
+      const shuffle = document.getElementById('shuffleMode').value === 'YES';
+
+      let qs = [];
+      if (countMode === 'REAL_SKD' && f === 'ALL') {
+        const quotas = { TWK: 30, TIU: 35, TKP: 45 };
+        ['TWK', 'TIU', 'TKP'].forEach(st => {
+          const sp = pool.filter(q => q.subtest === st);
+          qs = qs.concat(repeatToTarget(sp.length ? sp : pool, quotas[st], true));
+        });
+        if (shuffle) qs.sort(() => Math.random() - 0.5);
+      } else {
+        const target = countMode === 'REAL_SKD' ? 110 : (parseInt(countMode, 10) || 10);
+        qs = repeatToTarget(pool, target, shuffle);
+      }
+
+      const mode = document.getElementById('timerMode').value;
+      const mins = parseInt(document.getElementById('examMinutes').value, 10) || 30;
+
+      examState = {
+        questions: qs,
+        answers: new Array(qs.length).fill(null),
+        doubts: new Array(qs.length).fill(false),
+        currentIdx: 0,
+        mode,
+        seconds: mode === 'TIMED' ? mins * 60 : 0
+      };
+
+      document.getElementById('catSetup').classList.add('hidden');
+      document.getElementById('catResult').classList.add('hidden');
+      document.getElementById('catRunning').classList.remove('hidden');
+
+      clearInterval(timerInterval);
+      updateTimerText();
+      timerInterval = setInterval(() => {
+        if (examState.mode === 'TIMED') {
+          examState.seconds--;
+          updateTimerText();
+          if (examState.seconds <= 0) {
+            clearInterval(timerInterval);
+            finishExam();
+            showToast('Waktu habis, jawaban dikumpulkan');
+          }
+        } else {
+          examState.seconds++;
+          updateTimerText();
+        }
+      }, 1000);
+
+      renderExamQuestion();
+    }
+
+    function updateTimerText() {
+      const m = Math.floor(examState.seconds / 60);
+      const s = examState.seconds % 60;
+      document.getElementById('timerDisplay').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function renderExamQuestion() {
+      const idx = examState.currentIdx;
+      const q = examState.questions[idx];
+      document.getElementById('catSubInfo').textContent = `${q.subtest} • ${q.subbab}`;
+      document.getElementById('catProgressInfo').textContent = `Soal ${idx + 1} / ${examState.questions.length}`;
+
+      const qBox = document.getElementById('questionText');
+      qBox.innerHTML = `<div><b>${idx + 1}.</b> ${escapeHtml(q.question)}</div>`;
+      if (q.image) {
+        qBox.innerHTML += `<div class="q-image-box"><img src="${escapeHtml(q.image)}" alt="Gambar soal" /></div>`;
+      }
+
+      const optWrap = document.getElementById('optionsContainer');
+      const useImg = hasOptionImages(q);
+      optWrap.className = useImg ? 'options-img-grid' : '';
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      optWrap.innerHTML = q.options.map((opt, i) => {
+        const sel = examState.answers[idx] === i ? 'selected' : '';
+        const imgUrl = Array.isArray(q.optionImages) ? (q.optionImages[i] || '').trim() : '';
+        if (useImg) {
+          return `
+            <div class="opt-item ${sel}" onclick="selectOption(${i})">
+              <b>${letters[i]}</b>
+              ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="Opsi ${letters[i]}" class="opt-img-thumb" />` : ''}
+              <span style="font-size:12px; margin-top:4px;">${escapeHtml(opt)}</span>
+            </div>
+          `;
+        }
+        return `<div class="opt-item ${sel}" onclick="selectOption(${i})"><b>${letters[i]}.</b> <span>${escapeHtml(opt)}</span></div>`;
+      }).join('');
+
+      document.getElementById('navGrid').innerHTML = examState.questions.map((_, i) => {
+        let cls = 'q-num';
+        if (examState.doubts[i]) cls += ' doubt';
+        else if (examState.answers[i] !== null) cls += ' answered';
+        if (i === idx) cls += ' current';
+        return `<div class="${cls}" onclick="examState.currentIdx=${i}; renderExamQuestion();">${i + 1}</div>`;
+      }).join('');
+    }
+
+    function selectOption(i) {
+      examState.answers[examState.currentIdx] = i;
+      renderExamQuestion();
+    }
+
+    function toggleDoubt() {
+      examState.doubts[examState.currentIdx] = !examState.doubts[examState.currentIdx];
+      renderExamQuestion();
+    }
+
+    function prevQuestion() {
+      if (examState.currentIdx > 0) { examState.currentIdx--; renderExamQuestion(); }
+    }
+
+    function nextQuestion() {
+      if (examState.currentIdx < examState.questions.length - 1) { examState.currentIdx++; renderExamQuestion(); }
+    }
+
+    function confirmFinishExam() {
+      const blank = examState.answers.filter(a => a === null).length;
+      openConfirm(
+        'Kumpulkan Jawaban',
+        blank > 0 ? `Masih ada ${blank} soal kosong. Kumpulkan sekarang?` : 'Akhiri dan nilai simulasi sekarang?',
+        finishExam
+      );
+    }
+
+    function finishExam() {
+      clearInterval(timerInterval);
+      let scoreTWK = 0, scoreTIU = 0, scoreTKP = 0;
+      const subbabMap = {};
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      const details = examState.questions.map((q, i) => {
+        const uIdx = examState.answers[i];
+        let earned = 0;
+        if (q.subtest === 'TKP') {
+          earned = uIdx !== null ? (q.scores[uIdx] || 0) : 0;
+          scoreTKP += earned;
+        } else {
+          const cIdx = letters.indexOf(q.answer);
+          earned = (uIdx !== null && uIdx === cIdx) ? 5 : 0;
+          if (q.subtest === 'TWK') scoreTWK += earned;
+          if (q.subtest === 'TIU') scoreTIU += earned;
+        }
+        const key = `${q.subtest} - ${q.subbab}`;
+        if (!subbabMap[key]) subbabMap[key] = { subtest: q.subtest, subbab: q.subbab, earned: 0, max: 0, count: 0 };
+        subbabMap[key].earned += earned;
+        subbabMap[key].max += 5;
+        subbabMap[key].count += 1;
+        return { q, uIdx, earned };
+      });
+
+      const totalScore = scoreTWK + scoreTIU + scoreTKP;
+      db.history.unshift({
+        id: 'SES_' + Date.now(),
+        date: new Date().toLocaleString('id-ID'),
+        mode: examState.mode === 'TIMED' ? 'Waktu' : 'Bebas',
+        totalQuestions: examState.questions.length,
+        scoreTWK, scoreTIU, scoreTKP, totalScore,
+        subbabStats: subbabMap
+      });
+      pushToCloud();
+
+      document.getElementById('catRunning').classList.add('hidden');
+      const res = document.getElementById('catResult');
+      res.classList.remove('hidden');
+      res.innerHTML = `
+        <div class="card">
+          <h2>Hasil Simulasi</h2>
+          <div class="grid-4">
+            <div class="stat-box"><div class="lbl">TWK</div><div class="val">${scoreTWK}</div></div>
+            <div class="stat-box"><div class="lbl">TIU</div><div class="val">${scoreTIU}</div></div>
+            <div class="stat-box"><div class="lbl">TKP</div><div class="val">${scoreTKP}</div></div>
+            <div class="stat-box"><div class="lbl">Total</div><div class="val">${totalScore}</div></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" onclick="document.getElementById('catResult').classList.add('hidden'); document.getElementById('catSetup').classList.remove('hidden');">Sesi Baru</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Pembahasan</h3>
+          ${details.map((d, idx) => `
+            <div style="border-bottom:1px solid var(--border); padding:10px 0; font-size:13px;">
+              <span class="badge">${escapeHtml(d.q.subtest)}</span> <b>${d.earned}/5 poin</b>
+              <div style="margin-top:4px;"><b>${idx + 1}.</b> ${escapeHtml(d.q.question)}</div>
+              <div style="color:var(--muted); margin-top:4px;">Pembahasan: ${escapeHtml(d.q.explanation || '-')}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderHistoryTable() {
+      const wrap = document.getElementById('historyTableWrap');
+      if (!db.history.length) {
+        wrap.innerHTML = '<p class="desc">Belum ada riwayat sesi tryout.</p>';
+        return;
+      }
+      wrap.innerHTML = `
+        <table>
+          <thead><tr><th>Sesi</th><th>Tanggal</th><th>Soal</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th></tr></thead>
+          <tbody>
+            ${db.history.map((h, i) => `
+              <tr>
+                <td>#${db.history.length - i}</td>
+                <td>${escapeHtml(h.date)}</td>
+                <td>${h.totalQuestions}</td>
+                <td>${h.scoreTWK}</td>
+                <td>${h.scoreTIU}</td>
+                <td>${h.scoreTKP}</td>
+                <td><b>${h.totalScore}</b></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function populateSessionSelector() {
+      const sel = document.getElementById('subbabSessionSelect');
+      sel.innerHTML = ['<option value="ALL">Semua Sesi</option>'].concat(
+        db.history.map((h, i) => `<option value="${h.id}">#${db.history.length - i} (${h.totalScore} pts)</option>`)
+      ).join('');
+    }
+
+    function renderSubbabBreakdown() {
+      const wrap = document.getElementById('subbabStatsWrap');
+      if (!db.history.length) {
+        wrap.innerHTML = '<p class="desc">Selesaikan simulasi untuk melihat progres sub-bab.</p>';
+        return;
+      }
+      const selId = document.getElementById('subbabSessionSelect').value;
+      const agg = {};
+      db.history.forEach(h => {
+        if (selId !== 'ALL' && h.id !== selId) return;
+        Object.entries(h.subbabStats || {}).forEach(([k, st]) => {
+          if (!agg[k]) agg[k] = { subtest: st.subtest, subbab: st.subbab, earned: 0, max: 0 };
+          agg[k].earned += st.earned;
+          agg[k].max += st.max;
+        });
+      });
+      const rows = Object.values(agg).sort((a, b) => (a.earned / a.max) - (b.earned / b.max));
+      wrap.innerHTML = rows.map(r => {
+        const pct = r.max ? Math.round((r.earned / r.max) * 100) : 0;
+        const color = pct >= 80 ? '#16a34a' : (pct >= 60 ? '#d97706' : '#dc2626');
+        return `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <span><span class="badge">${escapeHtml(r.subtest)}</span> <b>${escapeHtml(r.subbab)}</b></span>
+              <b style="color:${color};">${pct}%</b>
+            </div>
+            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%; background:${color};"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function refreshAllViews() {
+      renderBankList();
+      renderCustomMateriList();
+      renderMateri();
+      renderExamSubbabFilter();
       renderHistoryTable();
       populateSessionSelector();
       renderSubbabBreakdown();
     }
-  }
 
-  function updateSubbabOptions() {
-    const st = document.getElementById('mSubtest').value;
-    document.getElementById('mSubbab').innerHTML = KISI_KISI[st].map(s => `<option value="${s}">${s}</option>`).join('');
-  }
-
-  function refreshAllViews() {
-    renderBankList();
-    renderMateri();
-    renderExamSubbabFilter();
-    renderHistoryTable();
-    populateSessionSelector();
-    renderSubbabBreakdown();
-  }
-
-  function getMateriKey(code, babName, subbabName) {
-    return `${code}::${babName}::${subbabName}`;
-  }
-
-  function toggleMateriItem(key) {
-    db.materiDone[key] = !db.materiDone[key];
-    saveLocalDb();
-    renderMateri();
-  }
-
-  function resetMateriChecklist() {
-    if (!confirm('Reset semua centang progres materi?')) return;
-    db.materiDone = {};
-    saveLocalDb();
-    renderMateri();
-  }
-
-  function renderMateri() {
-    const wrap = document.getElementById('materiContainer');
-    if (!wrap) return;
-    const subtestFilter = document.getElementById('materiSubtestFilter').value;
-    const keyword = (document.getElementById('materiSearch').value || '').trim().toLowerCase();
-
-    let totalAll = 0;
-    let doneAll = 0;
-    MATERI_KISI_KISI.forEach(st => {
-      st.bab.forEach(b => {
-        b.subbab.forEach(sb => {
-          totalAll++;
-          if (db.materiDone[getMateriKey(st.code, b.name, sb)]) doneAll++;
-        });
-      });
-    });
-
-    const overallPct = totalAll > 0 ? Math.round((doneAll / totalAll) * 100) : 0;
-    document.getElementById('materiProgressText').textContent = `${doneAll} / ${totalAll} (${overallPct}%)`;
-    document.getElementById('materiProgressBar').style.width = `${overallPct}%`;
-
-    const filteredSubtests = MATERI_KISI_KISI.filter(st => subtestFilter === 'ALL' || st.code === subtestFilter);
-    let html = '';
-
-    filteredSubtests.forEach(st => {
-      const babBlocks = [];
-      st.bab.forEach((b, bIdx) => {
-        const babMatch = !keyword || b.name.toLowerCase().includes(keyword);
-        const matchingSubbabs = b.subbab.filter(sb =>
-          babMatch || sb.toLowerCase().includes(keyword) || st.code.toLowerCase().includes(keyword)
-        );
-        if (matchingSubbabs.length > 0) {
-          const itemsHtml = matchingSubbabs.map(sb => {
-            const key = getMateriKey(st.code, b.name, sb);
-            const isDone = !!db.materiDone[key];
-            return `
-              <label class="subbab-item ${isDone ? 'done' : ''}">
-                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleMateriItem('${key.replace(/'/g, "\\'")}')" />
-                <span>${escapeHtml(sb)}</span>
-              </label>
-            `;
-          }).join('');
-
-          babBlocks.push(`
-            <div class="bab-card">
-              <div class="bab-title">
-                <span class="badge">${st.code} • Bab ${bIdx + 1}</span>
-                <span>${escapeHtml(b.name)}</span>
-              </div>
-              <ul class="subbab-list">${itemsHtml}</ul>
-            </div>
-          `);
-        }
-      });
-
-      if (babBlocks.length > 0) {
-        html += `
-          <div class="card">
-            <div class="materi-subtest-header">
-              <h3 style="margin:0; color:var(--primary);">${escapeHtml(st.title)}</h3>
-              <span class="badge">${st.bab.length} Bab</span>
-            </div>
-            ${babBlocks.join('')}
-          </div>
-        `;
-      }
-    });
-
-    wrap.innerHTML = html || '<div class="card"><p style="color:var(--muted); margin:0;">Tidak ada bab atau sub-subbab yang cocok dengan filter pencarian.</p></div>';
-  }
-
-  function addManualQuestion() {
-    const subtest = document.getElementById('mSubtest').value;
-    const subbab = document.getElementById('mSubbab').value;
-    const question = document.getElementById('mQuestion').value.trim();
-    const image = document.getElementById('mImage').value.trim();
-    const optImgs = [
-      document.getElementById('mOptImgA').value.trim(),
-      document.getElementById('mOptImgB').value.trim(),
-      document.getElementById('mOptImgC').value.trim(),
-      document.getElementById('mOptImgD').value.trim(),
-      document.getElementById('mOptImgE').value.trim()
-    ];
-    const hasOptImg = optImgs.some(u => u.length > 0);
-    const defaultLabels = ['Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Opsi E'];
-    const opts = [
-      document.getElementById('mOptA').value.trim() || (hasOptImg ? defaultLabels[0] : ''),
-      document.getElementById('mOptB').value.trim() || (hasOptImg ? defaultLabels[1] : ''),
-      document.getElementById('mOptC').value.trim() || (hasOptImg ? defaultLabels[2] : ''),
-      document.getElementById('mOptD').value.trim() || (hasOptImg ? defaultLabels[3] : ''),
-      document.getElementById('mOptE').value.trim() || (hasOptImg ? defaultLabels[4] : '')
-    ];
-    const ansRaw = document.getElementById('mAnswer').value.trim().toUpperCase();
-    const explanation = document.getElementById('mExp').value.trim();
-
-    if (!question || opts.some(o => !o) || !ansRaw) {
-      alert('Lengkapi pertanyaan, kelima opsi (A-E) atau gambar opsi, dan kunci jawaban.');
-      return;
-    }
-
-    let qObj = { id: 'Q' + Date.now(), subtest, subbab, question, options: opts, explanation };
-    if (image) qObj.image = image;
-    if (hasOptImg) qObj.optionImages = optImgs;
-
-    if (subtest === 'TKP') {
-      const scores = ansRaw.split(',').map(n => parseInt(n.trim(), 10));
-      if (scores.length !== 5 || scores.some(isNaN)) {
-        alert('Untuk TKP, isi 5 angka bobot dipisah koma, misalnya: 5,4,3,2,1');
-        return;
-      }
-      qObj.scores = scores;
-    } else {
-      if (!['A','B','C','D','E'].includes(ansRaw)) {
-        alert('Untuk TWK/TIU, isi kunci jawaban dengan A, B, C, D, atau E.');
-        return;
-      }
-      qObj.answer = ansRaw;
-    }
-
-    db.questions.push(qObj);
-    pushToCloud();
+    loadLocalDb();
+    updateSubbabSelect();
+    updateMatBabSelect();
+    onExamSubtestChange(true);
+    document.getElementById('gasUrlInput').value = getGasUrl();
     refreshAllViews();
-    ['mQuestion','mImage','mOptA','mOptB','mOptC','mOptD','mOptE','mOptImgA','mOptImgB','mOptImgC','mOptImgD','mOptImgE','mAnswer','mExp']
-      .forEach(id => document.getElementById(id).value = '');
-    alert('Soal berhasil ditambahkan!');
-  }
-
-  function renderBankList() {
-    const filter = document.getElementById('filterSubtest').value;
-    const list = filter === 'ALL' ? db.questions : db.questions.filter(q => q.subtest === filter);
-    document.getElementById('totalQCount').textContent = db.questions.length;
-    const wrap = document.getElementById('bankList');
-    if (!list.length) {
-      wrap.innerHTML = '<p style="color:var(--muted); font-size:13px;">Belum ada soal. Silakan import file JSON/CSV atau klik "Isi 12 Soal Demo".</p>';
-      return;
-    }
-    wrap.innerHTML = list.map((q, idx) => {
-      const imgBadge = (q.image || hasOptionImages(q))
-        ? ' <span class="badge" style="background:#dcfce7; color:#166534;">Ada Gambar</span>'
-        : '';
-      return `
-        <div style="border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px;">
-          <div style="display:flex; justify-content:space-between; gap:8px;">
-            <div>
-              <span class="badge">${escapeHtml(q.subtest)}</span>
-              <span class="badge" style="background:#e2e8f0; color:#334155;">${escapeHtml(q.subbab)}</span>
-              ${imgBadge}
-            </div>
-            <button class="btn btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteQuestion('${q.id}')">Hapus</button>
-          </div>
-          <div style="margin-top:6px; font-size:13px;"><b>${idx + 1}.</b> ${escapeHtml(q.question)}</div>
-          ${q.image ? `<img src="${escapeHtml(q.image)}" alt="Preview soal" class="review-img" />` : ''}
-          <div style="margin-top:4px; font-size:12px; color:var(--muted);">
-            Kunci: <b>${q.subtest === 'TKP' ? q.scores.join('-') : q.answer}</b>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function deleteQuestion(id) {
-    db.questions = db.questions.filter(q => q.id !== id);
-    pushToCloud();
-    refreshAllViews();
-  }
-
-  function clearAllQuestions() {
-    if (!confirm('Hapus seluruh soal dari bank soal?')) return;
-    db.questions = [];
-    pushToCloud();
-    refreshAllViews();
-  }
-
-  function handleImportFile() {
-    const file = document.getElementById('fileImport').files[0];
-    if (!file) { alert('Pilih file .json atau .csv terlebih dahulu.'); return; }
-    const reader = new FileReader();
-    reader.onload = e => {
-      try {
-        const text = e.target.result;
-        let imported = [];
-        if (file.name.endsWith('.json')) {
-          const parsed = JSON.parse(text);
-          imported = Array.isArray(parsed) ? parsed : (parsed.questions || []);
-        } else {
-          imported = parseCSVQuestions(text);
-        }
-        if (!imported.length) { alert('Tidak ada soal valid ditemukan di file.'); return; }
-        imported.forEach((item, i) => {
-          item.id = item.id || ('IMP_' + Date.now() + '_' + i);
-          if (item.image && typeof item.image === 'string') item.image = item.image.trim();
-          if (Array.isArray(item.optionImages)) {
-            item.optionImages = item.optionImages.map(u => (typeof u === 'string' ? u.trim() : ''));
-          }
-          db.questions.push(item);
-        });
-        pushToCloud();
-        refreshAllViews();
-        alert(`Berhasil mengimpor ${imported.length} soal!`);
-      } catch (err) {
-        alert('Gagal membaca file: ' + err.message);
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  function parseCSVQuestions(csvText) {
-    const lines = csvText.split(/\r?\n/).filter(l => l.trim());
-    const out = [];
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(';');
-      if (cols.length < 9) continue;
-      const subtest = cols[0].trim().toUpperCase();
-      const obj = {
-        subtest,
-        subbab: cols[1].trim(),
-        question: cols[2].trim(),
-        options: [cols[3].trim(), cols[4].trim(), cols[5].trim(), cols[6].trim(), cols[7].trim()],
-        explanation: (cols[9] || '').trim()
-      };
-      if (cols[10] && cols[10].trim()) obj.image = cols[10].trim();
-      if (cols.length >= 16) {
-        const optImgs = [11, 12, 13, 14, 15].map(idx => (cols[idx] || '').trim());
-        if (optImgs.some(Boolean)) obj.optionImages = optImgs;
-      }
-      if (subtest === 'TKP') {
-        obj.scores = cols[8].trim().split(',').map(n => parseInt(n, 10));
-      } else {
-        obj.answer = cols[8].trim().toUpperCase();
-      }
-      out.push(obj);
-    }
-    return out;
-  }
-
-  function downloadTemplateCSV() {
-    const sample = [
-      'subtest;subbab;question;optA;optB;optC;optD;optE;answer_or_scores;explanation;image;optImgA;optImgB;optImgC;optImgD;optImgE',
-      'TWK;Integritas;Seorang rekan menawarkan bagian komisi dari vendor pengadaan agar proses pencairan dipercepat. Sikap Anda?;Menerima diam-diam;Menolak tegas dan melaporkan potensi gratifikasi;Menerima untuk kas kantor;Meminta bagian lebih besar;Mengalihkan ke atasan;B;Gratifikasi terkait jabatan wajib ditolak dan dilaporkan;;;;;',
-      'TIU;Penalaran Matriks;Perhatikan pola matriks 3x3 berikut. Gambar manakah yang tepat untuk mengisi kotak bertanda tanya (?);Opsi A;Opsi B;Opsi C;Opsi D;Opsi E;B;Pola garis mengikuti susunan baris dan kolom matriks.;assets/soal/matriks_01_grid.png;assets/soal/matriks_01_a.png;assets/soal/matriks_01_b.png;assets/soal/matriks_01_c.png;assets/soal/matriks_01_d.png;assets/soal/matriks_01_e.png'
-    ].join('\n');
-    triggerDownload('template_soal_skd.csv', sample, 'text/csv');
-  }
-
-  function downloadTemplateJSON() {
-    const sample = JSON.stringify([
-      {
-        id: "TIU_MAT_01",
-        subtest: "TIU",
-        subbab: "Penalaran Matriks",
-        question: "Perhatikan pola garis pada matriks 3x3 berikut. Gambar manakah yang tepat untuk mengisi kotak bertanda tanya (?) pada baris ke-3 kolom ke-3?",
-        image: "assets/soal/matriks_01_grid.png",
-        options: ["Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E"],
-        optionImages: [
-          "assets/soal/matriks_01_a.png",
-          "assets/soal/matriks_01_b.png",
-          "assets/soal/matriks_01_c.png",
-          "assets/soal/matriks_01_d.png",
-          "assets/soal/matriks_01_e.png"
-        ],
-        answer: "B",
-        explanation: "Berdasarkan pola susunan segmen garis pada tiap baris dan kolom matriks, pelengkap yang sesuai pada kotak tanda tanya adalah pilihan B."
-      }
-    ], null, 2);
-    triggerDownload('template_soal_skd.json', sample, 'application/json');
-  }
-
-  function exportAllData() {
-    triggerDownload('backup_cat_skd_cpns.json', JSON.stringify(db, null, 2), 'application/json');
-  }
-
-  function triggerDownload(filename, content, mime) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-    a.download = filename;
-    a.click();
-  }
-
-  function loadDemoQuestions() {
-    const demos = [
-      { id: 'D1', subtest: 'TWK', subbab: 'Nasionalisme', question: 'Dalam rapat warga yang terdiri dari beragam suku dan agama, terjadi perbedaan pendapat mengenai jadwal kerja bakti. Sikap yang paling mencerminkan semangat nasionalisme adalah...', options: ['Memaksakan jadwal kelompok mayoritas', 'Mengutamakan musyawarah mufakat demi kepentingan bersama', 'Menyerahkan keputusan sepenuhnya kepada satu tokoh saja', 'Membatalkan kegiatan agar tidak terjadi perdebatan', 'Mengadakan kerja bakti terpisah tiap kelompok'], answer: 'B', explanation: 'Musyawarah mufakat menjaga persatuan di tengah keberagaman.' },
-      { id: 'D2', subtest: 'TWK', subbab: 'Integritas', question: 'Anda menemukan selisih kecil pada laporan pertanggungjawaban kegiatan tim yang sudah siap dicetak. Tindakan berintegritas adalah...', options: ['Membiarkannya karena nilainya kecil', 'Menutupinya dengan pos anggaran lain', 'Memperbaiki data sesuai bukti riil meski harus menunda cetak', 'Meminta rekan lain menandatangani laporan tersebut', 'Menghapus rincian transaksi yang selisih'], answer: 'C', explanation: 'Integritas menuntut kejujuran dan akurasi data tanpa manipulasi.' },
-      { id: 'D3', subtest: 'TWK', subbab: 'Pilar Negara - UUD 1945', question: 'Lembaga negara yang berwenang memutus sengketa kewenangan lembaga negara yang kewenangannya diberikan oleh UUD NRI Tahun 1945 adalah...', options: ['Mahkamah Agung', 'Mahkamah Konstitusi', 'Komisi Yudisial', 'MPR', 'DPR'], answer: 'B', explanation: 'Sesuai Pasal 24C ayat (1) UUD 1945, kewenangan tersebut dimiliki Mahkamah Konstitusi.' },
-      { id: 'D4', subtest: 'TWK', subbab: 'Bahasa Indonesia', question: 'Penulisan kata baku dan kata depan yang tepat sesuai EYD V terdapat pada kalimat...', options: ['Peserta diwajibkan membawa ijasah asli ke ruang ujian.', 'Praktik pelayanan publik di kantor itu berjalan efektif.', 'Resiko keterlambatan berkas ditanggung masing-masing.', 'Analisa data dilakukan di mana saja secara daring.', 'Para hadirin sekalian dimohon berdiri.'], answer: 'B', explanation: 'Kata baku: praktik, efektif; kata depan "di kantor" ditulis terpisah.' },
-      { id: 'D5', subtest: 'TIU', subbab: 'Verbal - Silogisme', question: 'Semua peserta SKD wajib membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang sah adalah...', options: ['Semua peserta dari luar kota tidak wajib membawa kartu ujian', 'Sebagian peserta yang berasal dari luar kota wajib membawa kartu ujian', 'Semua peserta SKD berasal dari luar kota', 'Sebagian peserta wajib membawa kartu ujian adalah panitia', 'Tidak dapat ditarik simpulan'], answer: 'B', explanation: 'Karena semua peserta SKD wajib membawa kartu ujian, maka bagian peserta yang berasal dari luar kota juga wajib membawanya.' },
-      { id: 'D6', subtest: 'TIU', subbab: 'Numerik - Deret Angka/Huruf', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Pola perkalian ×2 pada setiap suku: 48 × 2 = 96.' },
-      { id: 'D7', subtest: 'TIU', subbab: 'Numerik - Soal Cerita', question: 'Suatu pekerjaan dapat diselesaikan oleh 12 pekerja dalam 15 hari. Jika pekerjaan harus selesai dalam 10 hari, berapa tambahan pekerja yang diperlukan?', options: ['4 orang', '6 orang', '8 orang', '10 orang', '18 orang'], answer: 'B', explanation: 'Perbandingan berbalik nilai: 12 × 15 = P × 10 -> P = 18 pekerja. Tambahan = 18 - 12 = 6 orang.' },
-      { id: 'D8', subtest: 'TIU', subbab: 'Numerik - Berhitung Cepat', question: 'Nilai dari 2026² - 2024² adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: 'Gunakan a² - b² = (a+b)(a-b) = (2026+2024)(2026-2024) = 4050 × 2 = 8.100.' },
-      { id: 'D9', subtest: 'TKP', subbab: 'Pelayanan Publik', question: 'Antrean layanan membludak sementara satu loket mengalami gangguan sistem. Sikap Anda sebagai petugas adalah...', options: ['Menutup loket dan meminta warga pulang', 'Meminta maaf kepada warga, mengarahkan ke loket aktif, dan membantu verifikasi berkas secara manual terlebih dahulu', 'Membiarkan warga menunggu tanpa kepastian', 'Menyalahkan tim IT di depan pemohon', 'Tetap duduk santai menunggu sistem pulih'], scores: [1, 5, 2, 2, 1], explanation: 'Respons proaktif, empatik, dan solutif mendapat skor tertinggi (5).' },
-      { id: 'D10', subtest: 'TKP', subbab: 'Profesionalisme', question: 'Atasan memberikan tugas mendadak mendekati jam pulang kantor, padahal Anda sudah berjanji makan malam bersama keluarga. Sikap Anda...', options: ['Menolak tugas karena sudah di luar jam kerja', 'Mengerjakan tugas dengan penuh tanggung jawab dan memberi kabar kepada keluarga dengan baik', 'Menerima tugas lalu mengerjakannya asal-asalan', 'Melimpahkan tugas tersebut kepada rekan magang', 'Pulang tepat waktu dan mengerjakannya besok siang'], scores: [2, 5, 1, 2, 3], explanation: 'Mengutamakan tanggung jawab mendesak secara profesional dan berkomunikasi baik.' },
-      { id: 'D11', subtest: 'TKP', subbab: 'TIK', question: 'Instansi Anda mulai menerapkan aplikasi pelaporan digital baru yang belum dikuasai sebagian rekan senior. Langkah Anda...', options: ['Fokus mengerjakan bagian sendiri saja', 'Mempelajari aplikasi tersebut lalu membuat panduan ringkas untuk membantu rekan lain', 'Mengusulkan kembali ke cara manual', 'Menunggu pelatihan resmi bulan depan baru mau memakai', 'Meminta staf IT menginputkan laporan Anda'], scores: [3, 5, 1, 2, 1], explanation: 'Adaptif terhadap teknologi dan kolaboratif membantu tim.' },
-      { id: 'D12', subtest: 'TKP', subbab: 'Anti-Radikalisme', question: 'Di grup percakapan lingkungan tempat tinggal beredar pesan provokatif yang menyudutkan kelompok tertentu agar dikucilkan. Sikap Anda...', options: ['Ikut meneruskan pesan agar warga waspada', 'Diam saja karena bukan urusan pribadi', 'Mengklarifikasi informasi dengan data valid secara santun dan mengajak menjaga kerukunan', 'Membalas dengan kemarahan dan makian', 'Keluar dari grup tanpa memberi penjelasan'], scores: [1, 2, 5, 2, 3], explanation: 'Menangkal narasi intoleransi secara edukatif dan menjaga persatuan.' }
-    ];
-    db.questions = db.questions.concat(demos);
-    pushToCloud();
-    refreshAllViews();
-    alert('12 soal demo SKD berhasil dimuat!');
-  }
-
-  function toggleDurationInput() {
-    const mode = document.getElementById('timerMode').value;
-    document.getElementById('durationBox').classList.toggle('hidden', mode !== 'TIMED');
-  }
-
-  function startExam() {
-    const filter = document.getElementById('examFilter').value;
-    if (selectedExamSubbabs.size === 0) {
-      alert('Pilih minimal satu sub-bab pada filter sub-bab terlebih dahulu.');
-      return;
-    }
-
-    const pool = getFilteredPool();
-    if (!pool.length) {
-      alert('Tidak ada soal di bank soal yang cocok dengan subtes dan sub-bab yang dipilih.');
-      return;
-    }
-
-    const shuffle = document.getElementById('shuffleMode').value === 'YES';
-    const countMode = document.getElementById('examQuestionCount').value;
-    const sessionQuestions = buildExamQuestions(pool, filter, countMode, shuffle);
-
-    if (!sessionQuestions.length) {
-      alert('Gagal menyiapkan daftar soal sesi.');
-      return;
-    }
-
-    const mode = document.getElementById('timerMode').value;
-    const mins = parseInt(document.getElementById('examMinutes').value, 10) || 30;
-
-    examState = {
-      questions: sessionQuestions,
-      answers: new Array(sessionQuestions.length).fill(null),
-      doubts: new Array(sessionQuestions.length).fill(false),
-      currentIdx: 0,
-      mode,
-      seconds: mode === 'TIMED' ? mins * 60 : 0,
-      startedAt: new Date().toISOString()
-    };
-
-    document.getElementById('catSetup').classList.add('hidden');
-    document.getElementById('catResult').classList.add('hidden');
-    document.getElementById('catRunning').classList.remove('hidden');
-
-    startTimer();
-    renderExamQuestion();
-  }
-
-  function startTimer() {
-    clearInterval(timerInterval);
-    updateTimerText();
-    timerInterval = setInterval(() => {
-      if (examState.mode === 'TIMED') {
-        examState.seconds--;
-        updateTimerText();
-        if (examState.seconds <= 0) {
-          clearInterval(timerInterval);
-          alert('Waktu ujian habis! Jawaban otomatis dikumpulkan.');
-          finishExam();
-        }
-      } else {
-        examState.seconds++;
-        updateTimerText();
-      }
-    }, 1000);
-  }
-
-  function updateTimerText() {
-    const m = Math.floor(examState.seconds / 60);
-    const s = examState.seconds % 60;
-    const prefix = examState.mode === 'UNTIMED' ? 'Waktu Berjalan: ' : '';
-    document.getElementById('timerDisplay').textContent = prefix + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-  }
-
-  function renderExamQuestion() {
-    const idx = examState.currentIdx;
-    const q = examState.questions[idx];
-    document.getElementById('catSubInfo').textContent = `${q.subtest} • ${q.subbab}`;
-    document.getElementById('catProgressInfo').textContent = `Soal ${idx + 1} dari ${examState.questions.length}`;
-
-    const qWrap = document.getElementById('questionText');
-    qWrap.innerHTML = '';
-
-    const qTitle = document.createElement('div');
-    qTitle.style.whiteSpace = 'pre-line';
-    qTitle.textContent = `${idx + 1}. ${q.question}`;
-    qWrap.appendChild(qTitle);
-
-    if (q.image && typeof q.image === 'string' && q.image.trim()) {
-      const box = document.createElement('div');
-      box.className = 'q-image-box';
-      const img = document.createElement('img');
-      img.src = q.image.trim();
-      img.alt = `Gambar soal ${idx + 1}`;
-      img.onerror = () => {
-        box.innerHTML = `<div style="font-size:12px; color:var(--danger);">Gambar gagal dimuat: ${escapeHtml(q.image)}</div>`;
-      };
-      box.appendChild(img);
-      qWrap.appendChild(box);
-    }
-
-    const optContainer = document.getElementById('optionsContainer');
-    const useImgGrid = hasOptionImages(q);
-    optContainer.className = useImgGrid ? 'options-img-grid' : '';
-
-    const letters = ['A', 'B', 'C', 'D', 'E'];
-    optContainer.innerHTML = q.options.map((opt, i) => {
-      const selected = examState.answers[idx] === i ? 'selected' : '';
-      const optImgSrc = Array.isArray(q.optionImages) ? (q.optionImages[i] || '').trim() : '';
-
-      if (useImgGrid) {
-        const imgPart = optImgSrc
-          ? `<img src="${escapeHtml(optImgSrc)}" alt="Opsi ${letters[i]}" class="opt-img-thumb" onerror="this.style.display='none'" />`
-          : '';
-        const capPart = (opt && !/^opsi\s*[a-e]$/i.test(opt.trim()))
-          ? `<div class="opt-caption">${escapeHtml(opt)}</div>`
-          : '';
-        return `
-          <div class="opt-item ${selected}" onclick="selectOption(${i})">
-            <div><b>${letters[i]}.</b></div>
-            ${imgPart}
-            ${capPart}
-          </div>
-        `;
-      }
-
-      return `
-        <div class="opt-item ${selected}" onclick="selectOption(${i})">
-          <b>${letters[i]}.</b>
-          <div>${escapeHtml(opt)}</div>
-        </div>
-      `;
-    }).join('');
-
-    renderNavGrid();
-  }
-
-  function selectOption(optIdx) {
-    examState.answers[examState.currentIdx] = optIdx;
-    renderExamQuestion();
-  }
-
-  function toggleDoubt() {
-    const idx = examState.currentIdx;
-    examState.doubts[idx] = !examState.doubts[idx];
-    renderNavGrid();
-  }
-
-  function prevQuestion() {
-    if (examState.currentIdx > 0) {
-      examState.currentIdx--;
-      renderExamQuestion();
-    }
-  }
-
-  function nextQuestion() {
-    if (examState.currentIdx < examState.questions.length - 1) {
-      examState.currentIdx++;
-      renderExamQuestion();
-    }
-  }
-
-  function jumpToQuestion(idx) {
-    examState.currentIdx = idx;
-    renderExamQuestion();
-  }
-
-  function renderNavGrid() {
-    document.getElementById('navGrid').innerHTML = examState.questions.map((_, i) => {
-      let cls = 'q-num';
-      if (examState.doubts[i]) cls += ' doubt';
-      else if (examState.answers[i] !== null) cls += ' answered';
-      if (i === examState.currentIdx) cls += ' current';
-      return `<div class="${cls}" onclick="jumpToQuestion(${i})">${i + 1}</div>`;
-    }).join('');
-  }
-
-  function confirmFinishExam() {
-    const unanswered = examState.answers.filter(a => a === null).length;
-    const msg = unanswered > 0
-      ? `Masih ada ${unanswered} soal belum dijawab. Yakin ingin mengakhiri simulasi?`
-      : 'Yakin ingin mengakhiri dan menilai simulasi sekarang?';
-    if (confirm(msg)) finishExam();
-  }
-
-  function finishExam() {
-    clearInterval(timerInterval);
-    let scoreTWK = 0, scoreTIU = 0, scoreTKP = 0;
-    const subbabMap = {};
-    const letters = ['A', 'B', 'C', 'D', 'E'];
-
-    const details = examState.questions.map((q, i) => {
-      const userIdx = examState.answers[i];
-      let earned = 0;
-      let maxPoint = 5;
-
-      if (q.subtest === 'TKP') {
-        earned = userIdx !== null ? (q.scores[userIdx] || 0) : 0;
-        scoreTKP += earned;
-      } else {
-        const correctIdx = letters.indexOf(q.answer);
-        earned = (userIdx !== null && userIdx === correctIdx) ? 5 : 0;
-        if (q.subtest === 'TWK') scoreTWK += earned;
-        if (q.subtest === 'TIU') scoreTIU += earned;
-      }
-
-      const key = `${q.subtest} - ${q.subbab}`;
-      if (!subbabMap[key]) subbabMap[key] = { subtest: q.subtest, subbab: q.subbab, earned: 0, max: 0, count: 0 };
-      subbabMap[key].earned += earned;
-      subbabMap[key].max += maxPoint;
-      subbabMap[key].count += 1;
-
-      return { q, userIdx, earned };
-    });
-
-    const totalScore = scoreTWK + scoreTIU + scoreTKP;
-    const sessionRecord = {
-      id: 'SES_' + Date.now(),
-      date: new Date().toLocaleString('id-ID'),
-      mode: examState.mode === 'TIMED' ? 'Pakai Waktu' : 'Tanpa Waktu',
-      totalQuestions: examState.questions.length,
-      scoreTWK, scoreTIU, scoreTKP, totalScore,
-      subbabStats: subbabMap
-    };
-
-    db.history.unshift(sessionRecord);
-    pushToCloud();
-
-    document.getElementById('catRunning').classList.add('hidden');
-    const resDiv = document.getElementById('catResult');
-    resDiv.classList.remove('hidden');
-
-    resDiv.innerHTML = `
-      <div class="card">
-        <h2>Hasil Simulasi CAT</h2>
-        <div class="grid-4">
-          <div class="stat-box"><div class="lbl">Skor TWK</div><div class="val">${scoreTWK}</div></div>
-          <div class="stat-box"><div class="lbl">Skor TIU</div><div class="val">${scoreTIU}</div></div>
-          <div class="stat-box"><div class="lbl">Skor TKP</div><div class="val">${scoreTKP}</div></div>
-          <div class="stat-box"><div class="lbl">Total Nilai</div><div class="val">${totalScore}</div></div>
-        </div>
-        <div class="btn-row">
-          <button class="btn" onclick="resetToSetup()">Latihan Sesi Baru</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Review & Pembahasan Soal</h3>
-        ${details.map((d, idx) => {
-          const optImgs = Array.isArray(d.q.optionImages) ? d.q.optionImages : [];
-          const userImg = (d.userIdx !== null && optImgs[d.userIdx])
-            ? ` <img src="${escapeHtml(optImgs[d.userIdx])}" alt="Jawaban Anda" class="review-opt-img" />`
-            : '';
-          const userAns = d.userIdx !== null
-            ? `${letters[d.userIdx]}. ${escapeHtml(d.q.options[d.userIdx])}${userImg}`
-            : 'Tidak dijawab';
-
-          let correctInfo = '';
-          if (d.q.subtest === 'TKP') {
-            correctInfo = d.q.options.map((o, k) => `${letters[k]} (Skor ${d.q.scores[k]})`).join(' | ');
-          } else {
-            const cIdx = letters.indexOf(d.q.answer);
-            const cImg = (cIdx >= 0 && optImgs[cIdx])
-              ? ` <img src="${escapeHtml(optImgs[cIdx])}" alt="Kunci" class="review-opt-img" />`
-              : '';
-            correctInfo = `${d.q.answer}. ${escapeHtml(d.q.options[cIdx] || '')}${cImg}`;
-          }
-
-          const qImgHtml = d.q.image
-            ? `<img src="${escapeHtml(d.q.image)}" alt="Gambar soal" class="review-img" />`
-            : '';
-
-          return `
-            <div style="border-bottom:1px solid var(--border); padding:10px 0;">
-              <div><span class="badge">${escapeHtml(d.q.subtest)} • ${escapeHtml(d.q.subbab)}</span> <b>Poin diperoleh: ${d.earned}/5</b></div>
-              <p style="margin:6px 0;"><b>${idx + 1}.</b> ${escapeHtml(d.q.question)}</p>
-              ${qImgHtml}
-              <div style="font-size:13px; margin-top:6px;">Jawaban Anda: <b>${userAns}</b></div>
-              <div style="font-size:13px; color:var(--success); margin-top:4px;">Kunci / Bobot: <b>${correctInfo}</b></div>
-              <div style="font-size:13px; color:var(--muted); margin-top:4px;">Pembahasan: ${escapeHtml(d.q.explanation || '-')}</div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-  }
-
-  function resetToSetup() {
-    document.getElementById('catResult').classList.add('hidden');
-    document.getElementById('catSetup').classList.remove('hidden');
-    renderExamSubbabFilter();
-  }
-
-  function renderHistoryTable() {
-    const wrap = document.getElementById('historyTableWrap');
-    if (!db.history.length) {
-      wrap.innerHTML = '<p style="color:var(--muted); font-size:13px;">Belum ada riwayat sesi tryout. Selesaikan satu sesi simulasi CAT untuk melihat progres Anda.</p>';
-      return;
-    }
-    wrap.innerHTML = `
-      <table>
-        <thead>
-          <tr>
-            <th>Sesi</th>
-            <th>Waktu</th>
-            <th>Mode</th>
-            <th>Jml Soal</th>
-            <th>TWK</th>
-            <th>TIU</th>
-            <th>TKP</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${db.history.map((h, idx) => `
-            <tr>
-              <td><b>Sesi #${db.history.length - idx}</b></td>
-              <td>${h.date}</td>
-              <td>${h.mode}</td>
-              <td>${h.totalQuestions}</td>
-              <td>${h.scoreTWK}</td>
-              <td>${h.scoreTIU}</td>
-              <td>${h.scoreTKP}</td>
-              <td><b style="color:var(--primary);">${h.totalScore}</b></td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-  }
-
-  function populateSessionSelector() {
-    const sel = document.getElementById('subbabSessionSelect');
-    const opts = ['<option value="ALL">Akumulasi Semua Sesi</option>'];
-    db.history.forEach((h, idx) => {
-      opts.push(`<option value="${h.id}">Sesi #${db.history.length - idx} (${h.date}) — Total ${h.totalScore}</option>`);
-    });
-    sel.innerHTML = opts.join('');
-  }
-
-  function renderSubbabBreakdown() {
-    const wrap = document.getElementById('subbabStatsWrap');
-    if (!db.history.length) {
-      wrap.innerHTML = '<p style="color:var(--muted); font-size:13px;">Data persentase sub-bab akan muncul setelah sesi tryout pertama selesai.</p>';
-      return;
-    }
-    const selectedId = document.getElementById('subbabSessionSelect').value;
-    const agg = {};
-
-    db.history.forEach(h => {
-      if (selectedId !== 'ALL' && h.id !== selectedId) return;
-      Object.entries(h.subbabStats || {}).forEach(([key, st]) => {
-        if (!agg[key]) agg[key] = { subtest: st.subtest, subbab: st.subbab, earned: 0, max: 0, count: 0 };
-        agg[key].earned += st.earned;
-        agg[key].max += st.max;
-        agg[key].count += st.count;
-      });
-    });
-
-    const rows = Object.values(agg).sort((a, b) => (a.earned / a.max) - (b.earned / b.max));
-    wrap.innerHTML = rows.map(r => {
-      const pct = r.max > 0 ? Math.round((r.earned / r.max) * 100) : 0;
-      const status = pct >= 80 ? 'Kuat' : (pct >= 60 ? 'Cukup' : 'Perlu Latihan');
-      const color = pct >= 80 ? '#16a34a' : (pct >= 60 ? '#ca8a04' : '#dc2626');
-      return `
-        <div style="margin-bottom:12px;">
-          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
-            <span><span class="badge">${escapeHtml(r.subtest)}</span> <b>${escapeHtml(r.subbab)}</b> (${r.count} soal)</span>
-            <span style="font-weight:700; color:${color};">${pct}% (${r.earned}/${r.max} poin) • ${status}</span>
-          </div>
-          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%; background:${color};"></div></div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  loadLocalDb();
-  updateSubbabOptions();
-  onExamSubtestChange(true);
-  document.getElementById('gasUrlInput').value = getGasUrl();
-  refreshAllViews();
-  if (getGasUrl()) pullFromCloud();
-</script>
+    if (getGasUrl()) pullFromCloud();
+  </script>
 </body>
 </html>

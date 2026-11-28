@@ -234,8 +234,10 @@
     .hidden { display: none !important; }
 
     .badge {
-      display: inline-block;
-      padding: 3px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
@@ -243,7 +245,28 @@
       color: var(--primary-dark);
     }
 
-    .badge-green { background: var(--success-soft); color: #15803d; }
+    .badge-green {
+      background: var(--success-soft);
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .badge-red {
+      background: var(--danger-soft);
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .dot-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-green { background: #16a34a; }
+    .dot-red { background: #dc2626; }
 
     .stat-box {
       background: #f8fafc;
@@ -269,7 +292,7 @@
       transition: width 0.25s ease;
     }
 
-    /* Accordion Bertingkat: Sub-Tes -> Bab -> Sub-Bab */
+    /* Accordion Bertingkat: Sub-Tes -> Bab/Sub-Bab -> Poin */
     .subtest-acc-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -331,6 +354,33 @@
 
     .bab-subbab-list {
       padding: 8px 4px 2px;
+    }
+
+    .bank-point-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .bank-point-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .bank-point-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .bank-point-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+      flex: 1;
     }
 
     .subbab-row {
@@ -700,7 +750,7 @@
       <div id="importPanelSoal">
         <div class="card">
           <h2>Import Soal (JSON / CSV)</h2>
-          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code>. Mendukung soal teks maupun gambar (<code>image</code> &amp; <code>optionImages</code>).</p>
+          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code>. Soal yang teks pertanyaannya sama persis akan otomatis disaring/dihapus agar tidak duplikat.</p>
           <input type="file" id="fileImportSoal" accept=".json,.csv" />
           <div class="btn-row">
             <button class="btn" onclick="importSoalFile()">Import Soal</button>
@@ -711,43 +761,48 @@
         </div>
 
         <div class="card">
-          <h2>Tambah Soal Manual</h2>
-          <div class="grid-2">
-            <div>
-              <label>Sub-Tes</label>
-              <select id="mSubtest" onchange="updateSubbabSelect()">
-                <option value="TWK">TWK</option>
-                <option value="TIU">TIU</option>
-                <option value="TKP">TKP</option>
-              </select>
+          <button type="button" class="acc-trigger bab-btn" onclick="toggleManualSoalBox()">
+            <span>+ Tambah Soal Manual</span>
+            <span class="acc-arrow" id="manualSoalArrow">▼</span>
+          </button>
+          <div id="manualSoalCollapse" class="hidden" style="padding-top:10px;">
+            <div class="grid-2">
+              <div>
+                <label>Sub-Tes</label>
+                <select id="mSubtest" onchange="updateSubbabSelect()">
+                  <option value="TWK">TWK</option>
+                  <option value="TIU">TIU</option>
+                  <option value="TKP">TKP</option>
+                </select>
+              </div>
+              <div>
+                <label>Sub-Bab</label>
+                <select id="mSubbab"></select>
+              </div>
             </div>
-            <div>
-              <label>Sub-Bab</label>
-              <select id="mSubbab"></select>
+            <label>Pertanyaan</label>
+            <textarea id="mQuestion" rows="3" placeholder="Tulis pertanyaan atau studi kasus..."></textarea>
+            <label>URL / Path Gambar Soal (Opsional)</label>
+            <input id="mImage" placeholder="Contoh: assets/soal/matriks_01.png atau https://..." />
+            <div class="grid-2">
+              <div><label>Opsi A</label><input id="mOptA" /></div>
+              <div><label>Opsi B</label><input id="mOptB" /></div>
+              <div><label>Opsi C</label><input id="mOptC" /></div>
+              <div><label>Opsi D</label><input id="mOptD" /></div>
+              <div><label>Opsi E</label><input id="mOptE" /></div>
+              <div><label>Kunci (A-E) / Skor TKP (5,4,3,2,1)</label><input id="mAnswer" /></div>
             </div>
+            <label>Gambar Opsi A–E (Opsional)</label>
+            <div class="grid-3">
+              <input id="mOptImgA" placeholder="Gambar Opsi A" />
+              <input id="mOptImgB" placeholder="Gambar Opsi B" />
+              <input id="mOptImgC" placeholder="Gambar Opsi C" />
+              <input id="mOptImgD" placeholder="Gambar Opsi D" />
+              <input id="mOptImgE" placeholder="Gambar Opsi E" />
+            </div>
+            <label>Pembahasan</label>
+            <textarea id="mExp" rows="2" placeholder="Penjelasan singkat jawaban..."></textarea>
           </div>
-          <label>Pertanyaan</label>
-          <textarea id="mQuestion" rows="3" placeholder="Tulis pertanyaan atau studi kasus..."></textarea>
-          <label>URL / Path Gambar Soal (Opsional)</label>
-          <input id="mImage" placeholder="Contoh: assets/soal/matriks_01.png atau https://..." />
-          <div class="grid-2">
-            <div><label>Opsi A</label><input id="mOptA" /></div>
-            <div><label>Opsi B</label><input id="mOptB" /></div>
-            <div><label>Opsi C</label><input id="mOptC" /></div>
-            <div><label>Opsi D</label><input id="mOptD" /></div>
-            <div><label>Opsi E</label><input id="mOptE" /></div>
-            <div><label>Kunci (A-E) / Skor TKP (5,4,3,2,1)</label><input id="mAnswer" /></div>
-          </div>
-          <label>Gambar Opsi A–E (Opsional)</label>
-          <div class="grid-3">
-            <input id="mOptImgA" placeholder="Gambar Opsi A" />
-            <input id="mOptImgB" placeholder="Gambar Opsi B" />
-            <input id="mOptImgC" placeholder="Gambar Opsi C" />
-            <input id="mOptImgD" placeholder="Gambar Opsi D" />
-            <input id="mOptImgE" placeholder="Gambar Opsi E" />
-          </div>
-          <label>Pembahasan</label>
-          <textarea id="mExp" rows="2" placeholder="Penjelasan singkat jawaban..."></textarea>
           <div class="btn-row">
             <button class="btn" onclick="addManualQuestion()">Simpan Soal</button>
             <button class="btn btn-outline" onclick="exportBackupJSON()">Backup Semua (JSON)</button>
@@ -756,17 +811,17 @@
 
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <h2 style="margin:0;">Bank Soal (<span id="totalQCount">0</span>)</h2>
-            <div style="display:flex; gap:8px;">
-              <select id="filterBankSubtest" onchange="renderBankList()" style="width:auto;">
-                <option value="ALL">Semua</option>
-                <option value="TWK">TWK</option>
-                <option value="TIU">TIU</option>
-                <option value="TKP">TKP</option>
-              </select>
+            <div>
+              <h2 style="margin:0;">Bank Soal (<span id="totalQCount">0</span>)</h2>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Klik Sub-Tes → Sub-Bab → Poin-poin soal agar ringkas.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-soft btn-sm" onclick="deduplicateQuestions(true)">Bersihkan Duplikat</button>
               <button class="btn btn-danger btn-sm" onclick="confirmClearQuestions()">Hapus Semua</button>
             </div>
           </div>
+          <label style="margin-top:10px;">Cari Kata Kunci Soal</label>
+          <input id="bankSearchInput" placeholder="Ketik kata kunci pertanyaan..." oninput="renderBankList()" />
           <div id="bankList" style="margin-top:12px;"></div>
         </div>
       </div>
@@ -1278,6 +1333,9 @@ function jsonResponse(obj) {
     let activeReader = { subtest: null, bab: null, subbab: null, topicIndex: 0 };
     let openSubtests = new Set();
     let openBabs = new Set();
+    let openBankSubtests = new Set(['TWK', 'TIU', 'TKP']);
+    let openBankSubbabs = new Set();
+    let manualSoalOpen = false;
     let confirmCallback = null;
 
     function showToast(msg) {
@@ -1312,6 +1370,43 @@ function jsonResponse(obj) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function normalizeQuestionText(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function deduplicateQuestions(notify = false) {
+      const seen = new Set();
+      const unique = [];
+      let removed = 0;
+
+      (db.questions || []).forEach(q => {
+        const key = normalizeQuestionText(q.question);
+        if (!key) {
+          unique.push(q);
+          return;
+        }
+        if (seen.has(key)) {
+          removed++;
+        } else {
+          seen.add(key);
+          unique.push(q);
+        }
+      });
+
+      db.questions = unique;
+      if (removed > 0) {
+        pushToCloud();
+        refreshAllViews();
+        if (notify) showToast(`${removed} soal duplikat dihapus otomatis`);
+      } else if (notify) {
+        showToast('Tidak ada soal duplikat persis');
+      }
+      return removed;
     }
 
     function hasOptionImages(q) {
@@ -1364,6 +1459,7 @@ function jsonResponse(obj) {
           db.history = Array.isArray(json.data.history) ? json.data.history : [];
           if (Array.isArray(json.data.customMateri)) db.customMateri = json.data.customMateri;
           if (json.data.materiDone && typeof json.data.materiDone === 'object') db.materiDone = json.data.materiDone;
+          deduplicateQuestions(false);
           saveLocalDb();
           refreshAllViews();
           setSyncStatus('Drive Aktif', 'ok');
@@ -1450,6 +1546,12 @@ function jsonResponse(obj) {
     function switchToImportMateri() {
       switchTab('tab-import');
       switchImportMode('MATERI');
+    }
+
+    function toggleManualSoalBox() {
+      manualSoalOpen = !manualSoalOpen;
+      document.getElementById('manualSoalCollapse').classList.toggle('hidden', !manualSoalOpen);
+      document.getElementById('manualSoalArrow').classList.toggle('open', manualSoalOpen);
     }
 
     function updateSubbabSelect() {
@@ -1864,6 +1966,12 @@ function jsonResponse(obj) {
         return;
       }
 
+      const normNew = normalizeQuestionText(question);
+      if (db.questions.some(q => normalizeQuestionText(q.question) === normNew)) {
+        showToast('Soal dengan kata-kata sama persis sudah ada (dilewati)');
+        return;
+      }
+
       const qObj = { id: 'Q' + Date.now(), subtest, subbab, question, options: opts, explanation };
       if (image) qObj.image = image;
       if (hasImgOpt) qObj.optionImages = optImgs;
@@ -1884,6 +1992,8 @@ function jsonResponse(obj) {
       }
 
       db.questions.push(qObj);
+      openBankSubtests.add(subtest);
+      openBankSubbabs.add(`${subtest}::${subbab}`);
       pushToCloud();
       refreshAllViews();
       ['mQuestion','mImage','mOptA','mOptB','mOptC','mOptD','mOptE','mOptImgA','mOptImgB','mOptImgC','mOptImgD','mOptImgE','mAnswer','mExp']
@@ -1891,24 +2001,109 @@ function jsonResponse(obj) {
       showToast('Soal tersimpan');
     }
 
+    function toggleBankSubtest(code) {
+      if (openBankSubtests.has(code)) openBankSubtests.delete(code);
+      else openBankSubtests.add(code);
+      renderBankList();
+    }
+
+    function toggleBankSubbab(key) {
+      if (openBankSubbabs.has(key)) openBankSubbabs.delete(key);
+      else openBankSubbabs.add(key);
+      renderBankList();
+    }
+
     function renderBankList() {
-      const f = document.getElementById('filterBankSubtest').value;
-      const list = f === 'ALL' ? db.questions : db.questions.filter(q => q.subtest === f);
+      const kw = (document.getElementById('bankSearchInput')?.value || '').trim().toLowerCase();
+      const hasKw = kw.length > 0;
       document.getElementById('totalQCount').textContent = db.questions.length;
       const wrap = document.getElementById('bankList');
-      if (!list.length) {
+
+      if (!db.questions.length) {
         wrap.innerHTML = '<p class="desc">Belum ada soal. Klik "Isi 12 Soal Demo" atau import file JSON/CSV.</p>';
         return;
       }
-      wrap.innerHTML = list.slice(0, 40).map((q, i) => `
-        <div style="border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div><span class="badge">${escapeHtml(q.subtest)}</span> <span style="font-size:12px; color:var(--muted);">${escapeHtml(q.subbab)}</span></div>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">Hapus</button>
+
+      const subtestLabels = {
+        TWK: 'Tes Wawasan Kebangsaan (TWK)',
+        TIU: 'Tes Intelegensia Umum (TIU)',
+        TKP: 'Tes Karakteristik Pribadi (TKP)'
+      };
+
+      let html = '';
+      ['TWK', 'TIU', 'TKP'].forEach(stCode => {
+        const stQuestions = db.questions.filter(q => (q.subtest || 'TWK') === stCode);
+        const filteredStQuestions = hasKw
+          ? stQuestions.filter(q =>
+              (q.question || '').toLowerCase().includes(kw) ||
+              (q.subbab || '').toLowerCase().includes(kw)
+            )
+          : stQuestions;
+
+        if (hasKw && !filteredStQuestions.length) return;
+
+        // Urutkan sub-bab sesuai kisi-kisi lalu sub-bab lain yang muncul di soal
+        const orderedSubbabs = [];
+        const seenSb = new Set();
+        (KISI_KISI[stCode] || []).forEach(sb => {
+          if (filteredStQuestions.some(q => (q.subbab || 'Umum') === sb)) {
+            orderedSubbabs.push(sb);
+            seenSb.add(sb);
+          }
+        });
+        filteredStQuestions.forEach(q => {
+          const sb = q.subbab || 'Umum';
+          if (!seenSb.has(sb)) {
+            orderedSubbabs.push(sb);
+            seenSb.add(sb);
+          }
+        });
+
+        const isStOpen = hasKw || openBankSubtests.has(stCode);
+        const subbabAccordions = orderedSubbabs.map(sb => {
+          const items = filteredStQuestions.filter(q => (q.subbab || 'Umum') === sb);
+          const sbKey = `${stCode}::${sb}`;
+          const isSbOpen = hasKw || openBankSubbabs.has(sbKey);
+
+          const pointsHtml = isSbOpen
+            ? `<ol class="bank-point-list">${items.map((q, idx) => `
+                <li class="bank-point-item">
+                  <div class="bank-point-head">
+                    <div class="bank-point-text"><b>Poin ${idx + 1}.</b> ${escapeHtml(q.question)}</div>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">Hapus</button>
+                  </div>
+                </li>
+              `).join('')}</ol>`
+            : '';
+
+          return `
+            <div class="bab-acc-wrap">
+              <button type="button" class="acc-trigger bab-btn" onclick="toggleBankSubbab('${sbKey.replace(/'/g, "\\'")}')">
+                <span>${escapeHtml(sb)} <span class="badge" style="margin-left:6px;">${items.length} poin</span></span>
+                <span class="acc-arrow ${isSbOpen ? 'open' : ''}">▼</span>
+              </button>
+              ${pointsHtml}
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div class="subtest-acc-card">
+            <button type="button" class="acc-trigger subtest-btn" onclick="toggleBankSubtest('${stCode}')">
+              <div>
+                <span>${escapeHtml(subtestLabels[stCode])}</span>
+                <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">
+                  ${orderedSubbabs.length} Sub-Bab • ${filteredStQuestions.length} soal
+                </div>
+              </div>
+              <span class="acc-arrow ${isStOpen ? 'open' : ''}">▼</span>
+            </button>
+            ${isStOpen ? `<div class="acc-body">${subbabAccordions || '<p class="desc">Belum ada soal di sub-tes ini.</p>'}</div>` : ''}
           </div>
-          <div style="font-size:13px; margin-top:6px;"><b>${i + 1}.</b> ${escapeHtml(q.question)}</div>
-        </div>
-      `).join('') + (list.length > 40 ? `<p class="desc">Menampilkan 40 dari ${list.length} soal.</p>` : '');
+        `;
+      });
+
+      wrap.innerHTML = html || '<p class="desc">Tidak ada soal yang cocok dengan pencarian.</p>';
     }
 
     function deleteQuestion(id) {
@@ -1961,13 +2156,30 @@ function jsonResponse(obj) {
             }
           }
           if (!imported.length) { showToast('Tidak ada soal valid'); return; }
+
+          const existingNorms = new Set(db.questions.map(q => normalizeQuestionText(q.question)).filter(Boolean));
+          let added = 0;
+          let skippedDup = 0;
+
           imported.forEach((item, idx) => {
+            const norm = normalizeQuestionText(item.question);
+            if (norm && existingNorms.has(norm)) {
+              skippedDup++;
+              return;
+            }
+            if (norm) existingNorms.add(norm);
             item.id = item.id || ('IMP_' + Date.now() + '_' + idx);
             db.questions.push(item);
+            added++;
           });
+
           pushToCloud();
           refreshAllViews();
-          showToast(`${imported.length} soal diimpor`);
+          showToast(
+            skippedDup > 0
+              ? `${added} soal diimpor, ${skippedDup} duplikat otomatis dihapus`
+              : `${added} soal diimpor`
+          );
         } catch (err) {
           showToast('Gagal mengimpor file soal');
         }
@@ -2025,10 +2237,19 @@ function jsonResponse(obj) {
         { id: 'D11', subtest: 'TWK', subbab: 'Bahasa Indonesia', question: 'Penulisan kata baku yang tepat adalah...', options: ['Ijasah', 'Praktik', 'Resiko', 'Analisa', 'Nafas'], answer: 'B', explanation: 'Bentuk baku sesuai KBBI/EYD adalah "praktik".' },
         { id: 'D12', subtest: 'TIU', subbab: 'Numerik - Soal Cerita', question: '12 pekerja selesai dalam 15 hari. Jika target 10 hari, berapa tambahan pekerja?', options: ['4 orang', '6 orang', '8 orang', '10 orang', '18 orang'], answer: 'B', explanation: '12 × 15 = 18 pekerja; tambahan = 18 − 12 = 6 orang.' }
       ];
-      db.questions = db.questions.concat(demos);
+      const existingNorms = new Set(db.questions.map(q => normalizeQuestionText(q.question)).filter(Boolean));
+      let added = 0;
+      demos.forEach(d => {
+        const norm = normalizeQuestionText(d.question);
+        if (!existingNorms.has(norm)) {
+          existingNorms.add(norm);
+          db.questions.push(d);
+          added++;
+        }
+      });
       pushToCloud();
       refreshAllViews();
-      showToast('12 soal demo dimuat');
+      showToast(added ? `${added} soal demo dimuat` : 'Soal demo sudah ada');
     }
 
     function getAvailableSubbabsBySubtest(subFilter) {
@@ -2130,6 +2351,28 @@ function jsonResponse(obj) {
       return out;
     }
 
+    function formatSecondsPerQuestion(avgSec) {
+      const sec = Math.max(0, Math.round(Number(avgSec) || 0));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} / soal`;
+    }
+
+    function flushActiveQuestionTime() {
+      if (!examState) return;
+      const now = Date.now();
+      const deltaSec = Math.max(0, (now - examState.lastTickMs) / 1000);
+      examState.questionTimes[examState.currentIdx] = (examState.questionTimes[examState.currentIdx] || 0) + deltaSec;
+      examState.lastTickMs = now;
+    }
+
+    function goToQuestion(targetIdx) {
+      if (!examState || targetIdx < 0 || targetIdx >= examState.questions.length) return;
+      flushActiveQuestionTime();
+      examState.currentIdx = targetIdx;
+      renderExamQuestion();
+    }
+
     function startExam() {
       if (!selectedExamSubbabs.size) { showToast('Pilih minimal satu sub-bab'); return; }
       const pool = getFilteredPool();
@@ -2159,6 +2402,8 @@ function jsonResponse(obj) {
         questions: qs,
         answers: new Array(qs.length).fill(null),
         doubts: new Array(qs.length).fill(false),
+        questionTimes: new Array(qs.length).fill(0),
+        lastTickMs: Date.now(),
         currentIdx: 0,
         mode,
         seconds: mode === 'TIMED' ? mins * 60 : 0
@@ -2171,6 +2416,8 @@ function jsonResponse(obj) {
       clearInterval(timerInterval);
       updateTimerText();
       timerInterval = setInterval(() => {
+        if (!examState) return;
+        flushActiveQuestionTime();
         if (examState.mode === 'TIMED') {
           examState.seconds--;
           updateTimerText();
@@ -2231,7 +2478,7 @@ function jsonResponse(obj) {
         if (examState.doubts[i]) cls += ' doubt';
         else if (examState.answers[i] !== null) cls += ' answered';
         if (i === idx) cls += ' current';
-        return `<div class="${cls}" onclick="examState.currentIdx=${i}; renderExamQuestion();">${i + 1}</div>`;
+        return `<div class="${cls}" onclick="goToQuestion(${i})">${i + 1}</div>`;
       }).join('');
     }
 
@@ -2246,11 +2493,11 @@ function jsonResponse(obj) {
     }
 
     function prevQuestion() {
-      if (examState.currentIdx > 0) { examState.currentIdx--; renderExamQuestion(); }
+      if (examState.currentIdx > 0) goToQuestion(examState.currentIdx - 1);
     }
 
     function nextQuestion() {
-      if (examState.currentIdx < examState.questions.length - 1) { examState.currentIdx++; renderExamQuestion(); }
+      if (examState.currentIdx < examState.questions.length - 1) goToQuestion(examState.currentIdx + 1);
     }
 
     function confirmFinishExam() {
@@ -2263,7 +2510,9 @@ function jsonResponse(obj) {
     }
 
     function finishExam() {
+      flushActiveQuestionTime();
       clearInterval(timerInterval);
+
       let scoreTWK = 0, scoreTIU = 0, scoreTKP = 0;
       const subbabMap = {};
       const letters = ['A', 'B', 'C', 'D', 'E'];
@@ -2271,29 +2520,40 @@ function jsonResponse(obj) {
       const details = examState.questions.map((q, i) => {
         const uIdx = examState.answers[i];
         let earned = 0;
+        let isCorrect = false;
+
         if (q.subtest === 'TKP') {
-          earned = uIdx !== null ? (q.scores[uIdx] || 0) : 0;
+          const scores = Array.isArray(q.scores) ? q.scores : [];
+          earned = uIdx !== null ? (scores[uIdx] || 0) : 0;
+          const maxScore = scores.length ? Math.max(...scores) : 5;
+          isCorrect = earned === maxScore && maxScore > 0;
           scoreTKP += earned;
         } else {
           const cIdx = letters.indexOf(q.answer);
-          earned = (uIdx !== null && uIdx === cIdx) ? 5 : 0;
+          isCorrect = uIdx !== null && uIdx === cIdx;
+          earned = isCorrect ? 5 : 0;
           if (q.subtest === 'TWK') scoreTWK += earned;
           if (q.subtest === 'TIU') scoreTIU += earned;
         }
+
         const key = `${q.subtest} - ${q.subbab}`;
         if (!subbabMap[key]) subbabMap[key] = { subtest: q.subtest, subbab: q.subbab, earned: 0, max: 0, count: 0 };
         subbabMap[key].earned += earned;
         subbabMap[key].max += 5;
         subbabMap[key].count += 1;
-        return { q, uIdx, earned };
+        return { q, uIdx, earned, isCorrect, spentSec: Math.round(examState.questionTimes[i] || 0) };
       });
 
+      const totalTimeSec = examState.questionTimes.reduce((acc, s) => acc + (s || 0), 0);
+      const avgSecPerQuestion = examState.questions.length > 0 ? (totalTimeSec / examState.questions.length) : 0;
       const totalScore = scoreTWK + scoreTIU + scoreTKP;
+
       db.history.unshift({
         id: 'SES_' + Date.now(),
         date: new Date().toLocaleString('id-ID'),
         mode: examState.mode === 'TIMED' ? 'Waktu' : 'Bebas',
         totalQuestions: examState.questions.length,
+        avgSecondsPerQuestion: Number(avgSecPerQuestion.toFixed(1)),
         scoreTWK, scoreTIU, scoreTKP, totalScore,
         subbabStats: subbabMap
       });
@@ -2311,19 +2571,34 @@ function jsonResponse(obj) {
             <div class="stat-box"><div class="lbl">TKP</div><div class="val">${scoreTKP}</div></div>
             <div class="stat-box"><div class="lbl">Total</div><div class="val">${totalScore}</div></div>
           </div>
+          <p class="desc" style="margin-top:10px; margin-bottom:0;">
+            Rata-rata waktu jawab: <b>${formatSecondsPerQuestion(avgSecPerQuestion)}</b>
+          </p>
           <div class="btn-row">
             <button class="btn" onclick="document.getElementById('catResult').classList.add('hidden'); document.getElementById('catSetup').classList.remove('hidden');">Sesi Baru</button>
           </div>
         </div>
         <div class="card">
           <h3>Pembahasan</h3>
-          ${details.map((d, idx) => `
-            <div style="border-bottom:1px solid var(--border); padding:10px 0; font-size:13px;">
-              <span class="badge">${escapeHtml(d.q.subtest)}</span> <b>${d.earned}/5 poin</b>
-              <div style="margin-top:4px;"><b>${idx + 1}.</b> ${escapeHtml(d.q.question)}</div>
-              <div style="color:var(--muted); margin-top:4px;">Pembahasan: ${escapeHtml(d.q.explanation || '-')}</div>
-            </div>
-          `).join('')}
+          ${details.map((d, idx) => {
+            const badgeCls = d.isCorrect ? 'badge-green' : 'badge-red';
+            const dotCls = d.isCorrect ? 'dot-green' : 'dot-red';
+            const statusText = d.isCorrect ? 'Benar' : 'Salah';
+            return `
+              <div style="border-bottom:1px solid var(--border); padding:10px 0; font-size:13px;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="badge">${escapeHtml(d.q.subtest)}</span>
+                  <span class="badge ${badgeCls}">
+                    <span class="dot-indicator ${dotCls}"></span>
+                    ${d.earned}/5 poin (${statusText})
+                  </span>
+                  <span style="font-size:11px; color:var(--muted);">${d.spentSec} dtk</span>
+                </div>
+                <div style="margin-top:5px;"><b>${idx + 1}.</b> ${escapeHtml(d.q.question)}</div>
+                <div style="color:var(--muted); margin-top:4px;">Pembahasan: ${escapeHtml(d.q.explanation || '-')}</div>
+              </div>
+            `;
+          }).join('')}
         </div>
       `;
     }
@@ -2336,13 +2611,14 @@ function jsonResponse(obj) {
       }
       wrap.innerHTML = `
         <table>
-          <thead><tr><th>Sesi</th><th>Tanggal</th><th>Soal</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th></tr></thead>
+          <thead><tr><th>Sesi</th><th>Tanggal</th><th>Soal</th><th>Rata² Waktu</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th></tr></thead>
           <tbody>
             ${db.history.map((h, i) => `
               <tr>
                 <td>#${db.history.length - i}</td>
                 <td>${escapeHtml(h.date)}</td>
                 <td>${h.totalQuestions}</td>
+                <td><b>${escapeHtml(formatSecondsPerQuestion(h.avgSecondsPerQuestion))}</b></td>
                 <td>${h.scoreTWK}</td>
                 <td>${h.scoreTIU}</td>
                 <td>${h.scoreTKP}</td>
@@ -2404,6 +2680,7 @@ function jsonResponse(obj) {
     }
 
     loadLocalDb();
+    deduplicateQuestions(false);
     updateSubbabSelect();
     updateMatBabSelect();
     onExamSubtestChange(true);

@@ -244,7 +244,6 @@
     }
 
     .badge-green { background: var(--success-soft); color: #15803d; }
-    .badge-amber { background: var(--warning-soft); color: #b45309; }
 
     .stat-box {
       background: #f8fafc;
@@ -270,29 +269,68 @@
       transition: width 0.25s ease;
     }
 
-    .bab-card {
+    /* Accordion Bertingkat: Sub-Tes -> Bab -> Sub-Bab */
+    .subtest-acc-card {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      background: #fafbff;
-      margin-bottom: 10px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
     }
 
-    .bab-head {
+    .acc-trigger {
+      width: 100%;
+      border: none;
+      background: #fff;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 800;
+      color: var(--text);
     }
 
-    .bab-title {
-      font-size: 14px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .acc-trigger.subtest-btn {
+      background: linear-gradient(135deg, #f8fafc, #eef2ff);
+      color: var(--primary-dark);
+      font-size: 15px;
+    }
+
+    .acc-trigger.bab-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+    }
+
+    .acc-arrow {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .acc-arrow.open {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+
+    .acc-body {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .bab-acc-wrap {
+      margin-bottom: 8px;
+    }
+
+    .bab-subbab-list {
+      padding: 8px 4px 2px;
     }
 
     .subbab-row {
@@ -652,14 +690,13 @@
     <section id="tab-import" class="tab-panel">
       <div class="seg-bar">
         <button type="button" class="seg-btn active" id="segBtnSoal" onclick="switchImportMode('SOAL')">
-          Import & Bank Soal
+          Import &amp; Bank Soal
         </button>
         <button type="button" class="seg-btn" id="segBtnMateri" onclick="switchImportMode('MATERI')">
-          Import & Tambah Materi
+          Import &amp; Tambah Materi
         </button>
       </div>
 
-      <!-- SUB-PANEL IMPORT SOAL -->
       <div id="importPanelSoal">
         <div class="card">
           <h2>Import Soal (JSON / CSV)</h2>
@@ -734,7 +771,6 @@
         </div>
       </div>
 
-      <!-- SUB-PANEL IMPORT MATERI -->
       <div id="importPanelMateri" class="hidden">
         <div class="card">
           <h2>Import Materi Belajar (JSON / CSV)</h2>
@@ -787,11 +823,11 @@
       </div>
     </section>
 
-    <!-- 2. MENU MATERI + PILIH & BACA MATERI PER SUB-BAB -->
+    <!-- 2. MENU MATERI KLIK BERTINGKAT -->
     <section id="tab-materi" class="tab-panel hidden">
       <div class="card">
         <h2>Materi &amp; Kisi-Kisi SKD</h2>
-        <p class="desc">Centang sub-bab yang sudah dikuasai, atau ketuk <b>Belajar</b> untuk memilih topik materi dari sub-bab tersebut.</p>
+        <p class="desc">Klik sub-tes lalu klik bab untuk membuka sub-bab, atau ketuk <b>Belajar</b> untuk memilih materi yang ingin dipelajari.</p>
         <div class="grid-2">
           <div>
             <label>Filter Sub-Tes</label>
@@ -820,7 +856,6 @@
         </div>
       </div>
 
-      <!-- PANEL PEMILIH & PEMBACA MATERI SUB-BAB -->
       <div id="materiReaderPanel" class="reader-box hidden">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
           <div>
@@ -1037,7 +1072,6 @@ function jsonResponse(obj) {
     </section>
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR ALA APLIKASI -->
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" data-tab="tab-import" onclick="switchTab('tab-import', this)">
       <span class="ico">📥</span>
@@ -1242,6 +1276,8 @@ function jsonResponse(obj) {
     let timerInterval = null;
     let selectedExamSubbabs = new Set();
     let activeReader = { subtest: null, bab: null, subbab: null, topicIndex: 0 };
+    let openSubtests = new Set();
+    let openBabs = new Set();
     let confirmCallback = null;
 
     function showToast(msg) {
@@ -1564,10 +1600,23 @@ function jsonResponse(obj) {
       });
     }
 
+    function toggleSubtestAccordion(code) {
+      if (openSubtests.has(code)) openSubtests.delete(code);
+      else openSubtests.add(code);
+      renderMateri();
+    }
+
+    function toggleBabAccordion(babKey) {
+      if (openBabs.has(babKey)) openBabs.delete(babKey);
+      else openBabs.add(babKey);
+      renderMateri();
+    }
+
     function renderMateri() {
       const wrap = document.getElementById('materiContainer');
       const subFilter = document.getElementById('materiSubtestFilter').value;
       const kw = (document.getElementById('materiSearch').value || '').trim().toLowerCase();
+      const hasSearch = kw.length > 0;
 
       let total = 0, done = 0;
       MATERI_KISI_KISI.forEach(st => {
@@ -1587,16 +1636,30 @@ function jsonResponse(obj) {
       let out = '';
 
       subtests.forEach(st => {
-        const babHtml = [];
+        const babBlocks = [];
+        let stSubbabCount = 0;
+        let stDoneCount = 0;
+
         st.bab.forEach(b => {
-          const babHit = !kw || b.name.toLowerCase().includes(kw);
+          stSubbabCount += b.subbab.length;
+          b.subbab.forEach(sb => {
+            if (db.materiDone[getMateriKey(st.code, b.name, sb)]) stDoneCount++;
+          });
+
+          const babHit = kw && b.name.toLowerCase().includes(kw);
           const matchedSub = b.subbab.filter(sb => {
-            if (babHit || sb.toLowerCase().includes(kw)) return true;
-            return (db.customMateri || []).some(m => m.subtest === st.code && m.subbab === sb && (m.title || '').toLowerCase().includes(kw));
+            if (!kw || babHit || sb.toLowerCase().includes(kw)) return true;
+            return (db.customMateri || []).some(
+              m => m.subtest === st.code && m.subbab === sb && (m.title || '').toLowerCase().includes(kw)
+            );
           });
 
           if (matchedSub.length) {
-            const rows = matchedSub.map(sb => {
+            const babKey = `${st.code}::${b.name}`;
+            const isBabOpen = hasSearch || openBabs.has(babKey);
+            const babDone = b.subbab.filter(sb => db.materiDone[getMateriKey(st.code, b.name, sb)]).length;
+
+            const rowsHtml = matchedSub.map(sb => {
               const key = getMateriKey(st.code, b.name, sb);
               const isDone = !!db.materiDone[key];
               const topicCount = getTopicsForSubbab(st.code, b.name, sb).length;
@@ -1613,20 +1676,34 @@ function jsonResponse(obj) {
               `;
             }).join('');
 
-            babHtml.push(`
-              <div class="bab-card">
-                <div class="bab-head">
-                  <div class="bab-title"><span class="badge">${st.code}</span> ${escapeHtml(b.name)}</div>
-                  <span style="font-size:11px; color:var(--muted);">${matchedSub.length} sub-bab</span>
-                </div>
-                ${rows}
+            babBlocks.push(`
+              <div class="bab-acc-wrap">
+                <button type="button" class="acc-trigger bab-btn" onclick="toggleBabAccordion('${babKey.replace(/'/g, "\\'")}')">
+                  <span>${escapeHtml(b.name)} <span class="badge" style="margin-left:6px;">${babDone}/${b.subbab.length}</span></span>
+                  <span class="acc-arrow ${isBabOpen ? 'open' : ''}">▼</span>
+                </button>
+                ${isBabOpen ? `<div class="bab-subbab-list">${rowsHtml}</div>` : ''}
               </div>
             `);
           }
         });
 
-        if (babHtml.length) {
-          out += `<div class="card"><h2>${escapeHtml(st.title)}</h2>${babHtml.join('')}</div>`;
+        if (babBlocks.length) {
+          const isSubOpen = hasSearch || subFilter !== 'ALL' || openSubtests.has(st.code);
+          out += `
+            <div class="subtest-acc-card">
+              <button type="button" class="acc-trigger subtest-btn" onclick="toggleSubtestAccordion('${st.code}')">
+                <div>
+                  <span>${escapeHtml(st.title)}</span>
+                  <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">
+                    ${st.bab.length} Bab • ${stDoneCount}/${stSubbabCount} sub-bab selesai
+                  </div>
+                </div>
+                <span class="acc-arrow ${isSubOpen ? 'open' : ''}">▼</span>
+              </button>
+              ${isSubOpen ? `<div class="acc-body">${babBlocks.join('')}</div>` : ''}
+            </div>
+          `;
         }
       });
 

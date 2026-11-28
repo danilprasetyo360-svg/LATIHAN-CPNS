@@ -46,6 +46,7 @@
     h2 { margin-top: 0; font-size: 17px; color: var(--primary); }
     h3 { margin-top: 0; font-size: 15px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .stat-box {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
@@ -78,11 +79,48 @@
     .timer-box { font-size: 20px; font-weight: 800; font-family: monospace; color: #fde047; }
     .cat-layout { display: grid; grid-template-columns: 1fr 270px; gap: 14px; }
     @media (max-width: 820px) { .cat-layout { grid-template-columns: 1fr; } }
+
+    .q-image-box {
+      margin-top: 12px; padding: 10px; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 10px; text-align: center;
+    }
+    .q-image-box img {
+      max-width: 100%; max-height: 360px; border-radius: 8px; display: inline-block; object-fit: contain;
+    }
+
     .opt-item {
       display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
       border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer;
+      background: #fff; transition: border-color 0.15s, background 0.15s;
     }
+    .opt-item:hover { border-color: #93c5fd; }
     .opt-item.selected { border-color: var(--primary-light); background: #eff6ff; font-weight: 600; }
+
+    .options-img-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)); gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .options-img-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .options-img-grid .opt-item {
+      flex-direction: column; align-items: center; text-align: center;
+      margin-bottom: 0; padding: 10px 8px;
+    }
+    .opt-img-thumb {
+      max-width: 100%; max-height: 110px; border-radius: 6px; margin-top: 6px; object-fit: contain; display: block;
+    }
+    .opt-caption {
+      font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.3;
+    }
+    .review-img {
+      max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid var(--border);
+      margin-top: 8px; display: block; object-fit: contain;
+    }
+    .review-opt-img {
+      max-height: 75px; border-radius: 6px; border: 1px solid var(--border);
+      margin-top: 4px; display: inline-block; vertical-align: middle;
+    }
+
     .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .q-num {
       padding: 8px 0; text-align: center; border-radius: 6px; font-weight: 700; font-size: 13px;
@@ -159,7 +197,7 @@
 <header>
   <div>
     <h1>Simulasi CAT SKD CPNS</h1>
-    <div style="font-size:12px; opacity:0.85;">Latihan Soal • Materi Kisi-Kisi • Simulasi CAT • Analisis Sub-Bab • Sync Google Drive</div>
+    <div style="font-size:12px; opacity:0.85;">Latihan Soal • Materi Kisi-Kisi • Simulasi CAT • Soal Gambar & Matriks • Sync Google Drive</div>
   </div>
   <div class="sync-badge" id="syncStatus">Mode Lokal (Belum Sync Drive)</div>
 </header>
@@ -177,7 +215,7 @@
     <div class="card">
       <h2>Import File Soal Latihan (JSON / CSV)</h2>
       <p style="font-size:13px; color:var(--muted); margin-top:0;">
-        Unggah file soal berformat <b>.json</b> atau <b>.csv</b>. Soal yang diimpor otomatis disimpan di browser dan disinkronkan ke Google Drive jika sudah terhubung.
+        Unggah file soal berformat <b>.json</b> atau <b>.csv</b>. Mendukung soal teks maupun soal bergambar (<code>image</code> dan <code>optionImages</code>).
       </p>
       <div class="btn-row">
         <input type="file" id="fileImport" accept=".json,.csv" style="max-width:300px;" />
@@ -206,17 +244,31 @@
       </div>
       <label>Pertanyaan / Studi Kasus</label>
       <textarea id="mQuestion" rows="3" placeholder="Tulis narasi soal di sini..."></textarea>
+
+      <label>URL / Path Gambar Soal Utama / Matriks (Opsional)</label>
+      <input id="mImage" placeholder="Contoh: assets/soal/matriks_01.png atau https://..." />
+
       <div class="grid-2">
-        <div><label>Opsi A</label><input id="mOptA" /></div>
-        <div><label>Opsi B</label><input id="mOptB" /></div>
-        <div><label>Opsi C</label><input id="mOptC" /></div>
-        <div><label>Opsi D</label><input id="mOptD" /></div>
-        <div><label>Opsi E</label><input id="mOptE" /></div>
+        <div><label>Opsi A (Teks / Label)</label><input id="mOptA" placeholder="Misal: Pilihan A atau deskripsi singkat" /></div>
+        <div><label>Opsi B (Teks / Label)</label><input id="mOptB" /></div>
+        <div><label>Opsi C (Teks / Label)</label><input id="mOptC" /></div>
+        <div><label>Opsi D (Teks / Label)</label><input id="mOptD" /></div>
+        <div><label>Opsi E (Teks / Label)</label><input id="mOptE" /></div>
         <div>
           <label>Kunci (TWK/TIU: A-E) atau Bobot TKP (misal: 5,4,3,2,1)</label>
           <input id="mAnswer" placeholder="Contoh: B  atau  5,4,3,2,1" />
         </div>
       </div>
+
+      <label style="margin-top:10px;">URL / Path Gambar Opsi A–E (Opsional — untuk soal pilihan gambar)</label>
+      <div class="grid-3">
+        <div><input id="mOptImgA" placeholder="URL/Path Gambar Opsi A" /></div>
+        <div><input id="mOptImgB" placeholder="URL/Path Gambar Opsi B" /></div>
+        <div><input id="mOptImgC" placeholder="URL/Path Gambar Opsi C" /></div>
+        <div><input id="mOptImgD" placeholder="URL/Path Gambar Opsi D" /></div>
+        <div><input id="mOptImgE" placeholder="URL/Path Gambar Opsi E" /></div>
+      </div>
+
       <label>Pembahasan</label>
       <textarea id="mExp" rows="2" placeholder="Penjelasan jawaban benar..."></textarea>
       <div class="btn-row">
@@ -260,7 +312,7 @@
         </div>
         <div>
           <label>Cari Bab / Sub-Subbab</label>
-          <input id="materiSearch" placeholder="Ketik kata kunci, misal: Deret, UUD, Pelayanan..." oninput="renderMateri()" />
+          <input id="materiSearch" placeholder="Ketik kata kunci, misal: Deret, Matriks, UUD..." oninput="renderMateri()" />
         </div>
       </div>
       <div style="margin-top:12px;">
@@ -364,7 +416,7 @@
 
       <div class="cat-layout">
         <div class="card">
-          <div id="questionText" style="font-size:15px; line-height:1.6; margin-bottom:14px; white-space:pre-line;"></div>
+          <div id="questionText" style="font-size:15px; line-height:1.6; margin-bottom:14px;"></div>
           <div id="optionsContainer"></div>
           <div class="btn-row" style="margin-top:16px;">
             <button class="btn btn-outline" onclick="prevQuestion()">← Sebelumnya</button>
@@ -631,7 +683,7 @@ function jsonResponse(obj) {
 
   const KISI_KISI = {
     TWK: ['Nasionalisme', 'Integritas', 'Bela Negara', 'Pilar Negara - Pancasila', 'Pilar Negara - UUD 1945', 'Pilar Negara - NKRI & Bhinneka', 'Bahasa Indonesia'],
-    TIU: ['Verbal - Analogi', 'Verbal - Silogisme', 'Verbal - Analitis', 'Numerik - Berhitung Cepat', 'Numerik - Deret Angka/Huruf', 'Numerik - Perbandingan Kuantitatif', 'Numerik - Soal Cerita', 'Figural'],
+    TIU: ['Verbal - Analogi', 'Verbal - Silogisme', 'Verbal - Analitis', 'Numerik - Berhitung Cepat', 'Numerik - Deret Angka/Huruf', 'Numerik - Perbandingan Kuantitatif', 'Numerik - Soal Cerita', 'Figural', 'Penalaran Matriks'],
     TKP: ['Pelayanan Publik', 'Jejaring Kerja', 'Sosial Budaya', 'TIK', 'Profesionalisme', 'Anti-Radikalisme']
   };
 
@@ -639,6 +691,18 @@ function jsonResponse(obj) {
   let examState = null;
   let timerInterval = null;
   let selectedExamSubbabs = new Set();
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function hasOptionImages(q) {
+    return Array.isArray(q.optionImages) && q.optionImages.some(u => typeof u === 'string' && u.trim().length > 0);
+  }
 
   function getAvailableSubbabsBySubtest(subtestFilter) {
     const set = new Set();
@@ -719,7 +783,7 @@ function jsonResponse(obj) {
         <label class="filter-chip">
           <span style="display:flex; align-items:center; gap:8px;">
             <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleExamSubbab('${safeKey}')" />
-            <span>${sb}</span>
+            <span>${escapeHtml(sb)}</span>
           </span>
           <span class="q-count-pill ${qCount > 0 ? 'has-q' : ''}">${qCount} soal</span>
         </label>
@@ -981,7 +1045,7 @@ function jsonResponse(obj) {
             return `
               <label class="subbab-item ${isDone ? 'done' : ''}">
                 <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleMateriItem('${key.replace(/'/g, "\\'")}')" />
-                <span>${sb}</span>
+                <span>${escapeHtml(sb)}</span>
               </label>
             `;
           }).join('');
@@ -990,7 +1054,7 @@ function jsonResponse(obj) {
             <div class="bab-card">
               <div class="bab-title">
                 <span class="badge">${st.code} • Bab ${bIdx + 1}</span>
-                <span>${b.name}</span>
+                <span>${escapeHtml(b.name)}</span>
               </div>
               <ul class="subbab-list">${itemsHtml}</ul>
             </div>
@@ -1002,7 +1066,7 @@ function jsonResponse(obj) {
         html += `
           <div class="card">
             <div class="materi-subtest-header">
-              <h3 style="margin:0; color:var(--primary);">${st.title}</h3>
+              <h3 style="margin:0; color:var(--primary);">${escapeHtml(st.title)}</h3>
               <span class="badge">${st.bab.length} Bab</span>
             </div>
             ${babBlocks.join('')}
@@ -1018,22 +1082,35 @@ function jsonResponse(obj) {
     const subtest = document.getElementById('mSubtest').value;
     const subbab = document.getElementById('mSubbab').value;
     const question = document.getElementById('mQuestion').value.trim();
+    const image = document.getElementById('mImage').value.trim();
+    const optImgs = [
+      document.getElementById('mOptImgA').value.trim(),
+      document.getElementById('mOptImgB').value.trim(),
+      document.getElementById('mOptImgC').value.trim(),
+      document.getElementById('mOptImgD').value.trim(),
+      document.getElementById('mOptImgE').value.trim()
+    ];
+    const hasOptImg = optImgs.some(u => u.length > 0);
+    const defaultLabels = ['Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Opsi E'];
     const opts = [
-      document.getElementById('mOptA').value.trim(),
-      document.getElementById('mOptB').value.trim(),
-      document.getElementById('mOptC').value.trim(),
-      document.getElementById('mOptD').value.trim(),
-      document.getElementById('mOptE').value.trim()
+      document.getElementById('mOptA').value.trim() || (hasOptImg ? defaultLabels[0] : ''),
+      document.getElementById('mOptB').value.trim() || (hasOptImg ? defaultLabels[1] : ''),
+      document.getElementById('mOptC').value.trim() || (hasOptImg ? defaultLabels[2] : ''),
+      document.getElementById('mOptD').value.trim() || (hasOptImg ? defaultLabels[3] : ''),
+      document.getElementById('mOptE').value.trim() || (hasOptImg ? defaultLabels[4] : '')
     ];
     const ansRaw = document.getElementById('mAnswer').value.trim().toUpperCase();
     const explanation = document.getElementById('mExp').value.trim();
 
     if (!question || opts.some(o => !o) || !ansRaw) {
-      alert('Lengkapi pertanyaan, kelima opsi (A-E), dan kunci jawaban.');
+      alert('Lengkapi pertanyaan, kelima opsi (A-E) atau gambar opsi, dan kunci jawaban.');
       return;
     }
 
     let qObj = { id: 'Q' + Date.now(), subtest, subbab, question, options: opts, explanation };
+    if (image) qObj.image = image;
+    if (hasOptImg) qObj.optionImages = optImgs;
+
     if (subtest === 'TKP') {
       const scores = ansRaw.split(',').map(n => parseInt(n.trim(), 10));
       if (scores.length !== 5 || scores.some(isNaN)) {
@@ -1052,7 +1129,8 @@ function jsonResponse(obj) {
     db.questions.push(qObj);
     pushToCloud();
     refreshAllViews();
-    ['mQuestion','mOptA','mOptB','mOptC','mOptD','mOptE','mAnswer','mExp'].forEach(id => document.getElementById(id).value = '');
+    ['mQuestion','mImage','mOptA','mOptB','mOptC','mOptD','mOptE','mOptImgA','mOptImgB','mOptImgC','mOptImgD','mOptImgE','mAnswer','mExp']
+      .forEach(id => document.getElementById(id).value = '');
     alert('Soal berhasil ditambahkan!');
   }
 
@@ -1065,18 +1143,28 @@ function jsonResponse(obj) {
       wrap.innerHTML = '<p style="color:var(--muted); font-size:13px;">Belum ada soal. Silakan import file JSON/CSV atau klik "Isi 12 Soal Demo".</p>';
       return;
     }
-    wrap.innerHTML = list.map((q, idx) => `
-      <div style="border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px;">
-        <div style="display:flex; justify-content:space-between; gap:8px;">
-          <div><span class="badge">${q.subtest}</span> <span class="badge" style="background:#e2e8f0; color:#334155;">${q.subbab}</span></div>
-          <button class="btn btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteQuestion('${q.id}')">Hapus</button>
+    wrap.innerHTML = list.map((q, idx) => {
+      const imgBadge = (q.image || hasOptionImages(q))
+        ? ' <span class="badge" style="background:#dcfce7; color:#166534;">Ada Gambar</span>'
+        : '';
+      return `
+        <div style="border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <div>
+              <span class="badge">${escapeHtml(q.subtest)}</span>
+              <span class="badge" style="background:#e2e8f0; color:#334155;">${escapeHtml(q.subbab)}</span>
+              ${imgBadge}
+            </div>
+            <button class="btn btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteQuestion('${q.id}')">Hapus</button>
+          </div>
+          <div style="margin-top:6px; font-size:13px;"><b>${idx + 1}.</b> ${escapeHtml(q.question)}</div>
+          ${q.image ? `<img src="${escapeHtml(q.image)}" alt="Preview soal" class="review-img" />` : ''}
+          <div style="margin-top:4px; font-size:12px; color:var(--muted);">
+            Kunci: <b>${q.subtest === 'TKP' ? q.scores.join('-') : q.answer}</b>
+          </div>
         </div>
-        <div style="margin-top:6px; font-size:13px;"><b>${idx + 1}.</b> ${q.question}</div>
-        <div style="margin-top:4px; font-size:12px; color:var(--muted);">
-          Kunci: <b>${q.subtest === 'TKP' ? q.scores.join('-') : q.answer}</b>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function deleteQuestion(id) {
@@ -1109,6 +1197,10 @@ function jsonResponse(obj) {
         if (!imported.length) { alert('Tidak ada soal valid ditemukan di file.'); return; }
         imported.forEach((item, i) => {
           item.id = item.id || ('IMP_' + Date.now() + '_' + i);
+          if (item.image && typeof item.image === 'string') item.image = item.image.trim();
+          if (Array.isArray(item.optionImages)) {
+            item.optionImages = item.optionImages.map(u => (typeof u === 'string' ? u.trim() : ''));
+          }
           db.questions.push(item);
         });
         pushToCloud();
@@ -1135,6 +1227,11 @@ function jsonResponse(obj) {
         options: [cols[3].trim(), cols[4].trim(), cols[5].trim(), cols[6].trim(), cols[7].trim()],
         explanation: (cols[9] || '').trim()
       };
+      if (cols[10] && cols[10].trim()) obj.image = cols[10].trim();
+      if (cols.length >= 16) {
+        const optImgs = [11, 12, 13, 14, 15].map(idx => (cols[idx] || '').trim());
+        if (optImgs.some(Boolean)) obj.optionImages = optImgs;
+      }
       if (subtest === 'TKP') {
         obj.scores = cols[8].trim().split(',').map(n => parseInt(n, 10));
       } else {
@@ -1147,9 +1244,9 @@ function jsonResponse(obj) {
 
   function downloadTemplateCSV() {
     const sample = [
-      'subtest;subbab;question;optA;optB;optC;optD;optE;answer_or_scores;explanation',
-      'TWK;Integritas;Seorang rekan menawarkan bagian komisi dari vendor pengadaan agar proses pencairan dipercepat. Sikap Anda?;Menerima diam-diam;Menolak tegas dan melaporkan potensi gratifikasi;Menerima untuk kas kantor;Meminta bagian lebih besar;Mengalihkan ke atasan;B;Gratifikasi terkait jabatan wajib ditolak dan dilaporkan.',
-      'TKP;Pelayanan Publik;Pemohon layanan marah karena berkasnya kurang lengkap. Tindakan Anda?;Membalas dengan nada tinggi;Menjelaskan kekurangan berkas dengan ramah serta memberi solusi;Menyuruh pulang tanpa penjelasan;Mengabaikan pemohon;Menyalahkan pemohon;2,5,1,1,1;Pelayanan publik menuntut sikap ramah, sabar, dan solutif.'
+      'subtest;subbab;question;optA;optB;optC;optD;optE;answer_or_scores;explanation;image;optImgA;optImgB;optImgC;optImgD;optImgE',
+      'TWK;Integritas;Seorang rekan menawarkan bagian komisi dari vendor pengadaan agar proses pencairan dipercepat. Sikap Anda?;Menerima diam-diam;Menolak tegas dan melaporkan potensi gratifikasi;Menerima untuk kas kantor;Meminta bagian lebih besar;Mengalihkan ke atasan;B;Gratifikasi terkait jabatan wajib ditolak dan dilaporkan;;;;;',
+      'TIU;Penalaran Matriks;Perhatikan pola matriks 3x3 berikut. Gambar manakah yang tepat untuk mengisi kotak bertanda tanya (?);Opsi A;Opsi B;Opsi C;Opsi D;Opsi E;B;Pola garis mengikuti susunan baris dan kolom matriks.;assets/soal/matriks_01_grid.png;assets/soal/matriks_01_a.png;assets/soal/matriks_01_b.png;assets/soal/matriks_01_c.png;assets/soal/matriks_01_d.png;assets/soal/matriks_01_e.png'
     ].join('\n');
     triggerDownload('template_soal_skd.csv', sample, 'text/csv');
   }
@@ -1157,12 +1254,21 @@ function jsonResponse(obj) {
   function downloadTemplateJSON() {
     const sample = JSON.stringify([
       {
+        id: "TIU_MAT_01",
         subtest: "TIU",
-        subbab: "Numerik - Deret Angka/Huruf",
-        question: "2, 5, 10, 17, 26, ...",
-        options: ["35", "36", "37", "38", "39"],
-        answer: "C",
-        explanation: "Pola selisih bilangan ganjil berurutan: +3, +5, +7, +9, +11 -> 26 + 11 = 37."
+        subbab: "Penalaran Matriks",
+        question: "Perhatikan pola garis pada matriks 3x3 berikut. Gambar manakah yang tepat untuk mengisi kotak bertanda tanya (?) pada baris ke-3 kolom ke-3?",
+        image: "assets/soal/matriks_01_grid.png",
+        options: ["Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E"],
+        optionImages: [
+          "assets/soal/matriks_01_a.png",
+          "assets/soal/matriks_01_b.png",
+          "assets/soal/matriks_01_c.png",
+          "assets/soal/matriks_01_d.png",
+          "assets/soal/matriks_01_e.png"
+        ],
+        answer: "B",
+        explanation: "Berdasarkan pola susunan segmen garis pada tiap baris dan kolom matriks, pelengkap yang sesuai pada kotak tanda tanya adalah pilihan B."
       }
     ], null, 2);
     triggerDownload('template_soal_skd.json', sample, 'application/json');
@@ -1279,15 +1385,57 @@ function jsonResponse(obj) {
     const q = examState.questions[idx];
     document.getElementById('catSubInfo').textContent = `${q.subtest} • ${q.subbab}`;
     document.getElementById('catProgressInfo').textContent = `Soal ${idx + 1} dari ${examState.questions.length}`;
-    document.getElementById('questionText').textContent = `${idx + 1}. ${q.question}`;
+
+    const qWrap = document.getElementById('questionText');
+    qWrap.innerHTML = '';
+
+    const qTitle = document.createElement('div');
+    qTitle.style.whiteSpace = 'pre-line';
+    qTitle.textContent = `${idx + 1}. ${q.question}`;
+    qWrap.appendChild(qTitle);
+
+    if (q.image && typeof q.image === 'string' && q.image.trim()) {
+      const box = document.createElement('div');
+      box.className = 'q-image-box';
+      const img = document.createElement('img');
+      img.src = q.image.trim();
+      img.alt = `Gambar soal ${idx + 1}`;
+      img.onerror = () => {
+        box.innerHTML = `<div style="font-size:12px; color:var(--danger);">Gambar gagal dimuat: ${escapeHtml(q.image)}</div>`;
+      };
+      box.appendChild(img);
+      qWrap.appendChild(box);
+    }
+
+    const optContainer = document.getElementById('optionsContainer');
+    const useImgGrid = hasOptionImages(q);
+    optContainer.className = useImgGrid ? 'options-img-grid' : '';
 
     const letters = ['A', 'B', 'C', 'D', 'E'];
-    document.getElementById('optionsContainer').innerHTML = q.options.map((opt, i) => {
+    optContainer.innerHTML = q.options.map((opt, i) => {
       const selected = examState.answers[idx] === i ? 'selected' : '';
+      const optImgSrc = Array.isArray(q.optionImages) ? (q.optionImages[i] || '').trim() : '';
+
+      if (useImgGrid) {
+        const imgPart = optImgSrc
+          ? `<img src="${escapeHtml(optImgSrc)}" alt="Opsi ${letters[i]}" class="opt-img-thumb" onerror="this.style.display='none'" />`
+          : '';
+        const capPart = (opt && !/^opsi\s*[a-e]$/i.test(opt.trim()))
+          ? `<div class="opt-caption">${escapeHtml(opt)}</div>`
+          : '';
+        return `
+          <div class="opt-item ${selected}" onclick="selectOption(${i})">
+            <div><b>${letters[i]}.</b></div>
+            ${imgPart}
+            ${capPart}
+          </div>
+        `;
+      }
+
       return `
         <div class="opt-item ${selected}" onclick="selectOption(${i})">
           <b>${letters[i]}.</b>
-          <div>${opt}</div>
+          <div>${escapeHtml(opt)}</div>
         </div>
       `;
     }).join('');
@@ -1406,17 +1554,37 @@ function jsonResponse(obj) {
       <div class="card">
         <h3>Review & Pembahasan Soal</h3>
         ${details.map((d, idx) => {
-          const userAns = d.userIdx !== null ? `${letters[d.userIdx]}. ${d.q.options[d.userIdx]}` : 'Tidak dijawab';
-          const correctInfo = d.q.subtest === 'TKP'
-            ? d.q.options.map((o, k) => `${letters[k]} (Skor ${d.q.scores[k]})`).join(' | ')
-            : `${d.q.answer}. ${d.q.options[letters.indexOf(d.q.answer)]}`;
+          const optImgs = Array.isArray(d.q.optionImages) ? d.q.optionImages : [];
+          const userImg = (d.userIdx !== null && optImgs[d.userIdx])
+            ? ` <img src="${escapeHtml(optImgs[d.userIdx])}" alt="Jawaban Anda" class="review-opt-img" />`
+            : '';
+          const userAns = d.userIdx !== null
+            ? `${letters[d.userIdx]}. ${escapeHtml(d.q.options[d.userIdx])}${userImg}`
+            : 'Tidak dijawab';
+
+          let correctInfo = '';
+          if (d.q.subtest === 'TKP') {
+            correctInfo = d.q.options.map((o, k) => `${letters[k]} (Skor ${d.q.scores[k]})`).join(' | ');
+          } else {
+            const cIdx = letters.indexOf(d.q.answer);
+            const cImg = (cIdx >= 0 && optImgs[cIdx])
+              ? ` <img src="${escapeHtml(optImgs[cIdx])}" alt="Kunci" class="review-opt-img" />`
+              : '';
+            correctInfo = `${d.q.answer}. ${escapeHtml(d.q.options[cIdx] || '')}${cImg}`;
+          }
+
+          const qImgHtml = d.q.image
+            ? `<img src="${escapeHtml(d.q.image)}" alt="Gambar soal" class="review-img" />`
+            : '';
+
           return `
             <div style="border-bottom:1px solid var(--border); padding:10px 0;">
-              <div><span class="badge">${d.q.subtest} • ${d.q.subbab}</span> <b>Poin diperoleh: ${d.earned}/5</b></div>
-              <p style="margin:6px 0;"><b>${idx + 1}.</b> ${d.q.question}</p>
-              <div style="font-size:13px;">Jawaban Anda: <b>${userAns}</b></div>
-              <div style="font-size:13px; color:var(--success);">Kunci / Bobot: <b>${correctInfo}</b></div>
-              <div style="font-size:13px; color:var(--muted); margin-top:4px;">Pembahasan: ${d.q.explanation || '-'}</div>
+              <div><span class="badge">${escapeHtml(d.q.subtest)} • ${escapeHtml(d.q.subbab)}</span> <b>Poin diperoleh: ${d.earned}/5</b></div>
+              <p style="margin:6px 0;"><b>${idx + 1}.</b> ${escapeHtml(d.q.question)}</p>
+              ${qImgHtml}
+              <div style="font-size:13px; margin-top:6px;">Jawaban Anda: <b>${userAns}</b></div>
+              <div style="font-size:13px; color:var(--success); margin-top:4px;">Kunci / Bobot: <b>${correctInfo}</b></div>
+              <div style="font-size:13px; color:var(--muted); margin-top:4px;">Pembahasan: ${escapeHtml(d.q.explanation || '-')}</div>
             </div>
           `;
         }).join('')}
@@ -1504,7 +1672,7 @@ function jsonResponse(obj) {
       return `
         <div style="margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
-            <span><span class="badge">${r.subtest}</span> <b>${r.subbab}</b> (${r.count} soal)</span>
+            <span><span class="badge">${escapeHtml(r.subtest)}</span> <b>${escapeHtml(r.subbab)}</b> (${r.count} soal)</span>
             <span style="font-weight:700; color:${color};">${pct}% (${r.earned}/${r.max} poin) • ${status}</span>
           </div>
           <div class="prog-bar"><div class="prog-fill" style="width:${pct}%; background:${color};"></div></div>

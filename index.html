@@ -297,7 +297,6 @@
       transition: width 0.25s ease;
     }
 
-    /* Accordion Bertingkat: Sub-Tes -> Bab -> Sub-Bab -> Poin */
     .subtest-acc-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -492,7 +491,6 @@
       line-height: 1.5;
     }
 
-    /* Filter Sub-Bab Terstruktur per Sub-Tes & Bab */
     .filter-group-box {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -613,14 +611,14 @@
       text-align: center;
     }
 
-    .q-image-box img, .review-img {
+    .q-image-box img {
       max-width: 100%;
       max-height: 280px;
       border-radius: 10px;
       object-fit: contain;
     }
 
-    .opt-img-thumb, .review-opt-img {
+    .opt-img-thumb {
       max-width: 100%;
       max-height: 95px;
       border-radius: 8px;
@@ -769,7 +767,7 @@
   </div>
 
   <main>
-    <!-- 1. MENU TERPADU: IMPORT SOAL & IMPORT MATERI -->
+    <!-- 1. IMPORT SOAL & IMPORT MATERI -->
     <section id="tab-import" class="tab-panel">
       <div class="seg-bar">
         <button type="button" class="seg-btn active" id="segBtnSoal" onclick="switchImportMode('SOAL')">
@@ -942,7 +940,7 @@
       </div>
     </section>
 
-    <!-- 2. MENU MATERI KLIK BERTINGKAT -->
+    <!-- 2. MATERI KLIK BERTINGKAT -->
     <section id="tab-materi" class="tab-panel hidden">
       <div class="card">
         <h2>Materi &amp; Kisi-Kisi SKD</h2>
@@ -994,7 +992,7 @@
       <div id="materiContainer"></div>
     </section>
 
-    <!-- 3. MENU SIMULASI CAT -->
+    <!-- 3. SIMULASI CAT -->
     <section id="tab-cat" class="tab-panel hidden">
       <div id="catSetup" class="card">
         <h2>Simulasi CAT</h2>
@@ -1099,7 +1097,7 @@
       <div id="catResult" class="hidden"></div>
     </section>
 
-    <!-- 4. MENU RIWAYAT -->
+    <!-- 4. RIWAYAT -->
     <section id="tab-history" class="tab-panel hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1120,7 +1118,7 @@
       </div>
     </section>
 
-    <!-- 5. MENU DRIVE -->
+    <!-- 5. DRIVE -->
     <section id="tab-drive" class="tab-panel hidden">
       <div class="card">
         <h2>Sinkronisasi Google Drive</h2>
@@ -1136,7 +1134,7 @@
       </div>
 
       <div class="card">
-        <h3>Kode Google Apps Script (Mendukung Materi)</h3>
+        <h3>Kode Google Apps Script (Mendukung Materi &amp; Catatan)</h3>
         <button class="btn btn-outline btn-sm" onclick="copyGasCode()">Salin Kode Apps Script</button>
         <pre class="code-box" id="gasCodeSample" style="margin-top:10px;">const DB_FILE_NAME = 'cat_skd_cpns_database.json';
 
@@ -1159,6 +1157,7 @@ function handleRequest(e) {
           history: Array.isArray(parsed.history) ? parsed.history : [],
           customMateri: Array.isArray(parsed.customMateri) ? parsed.customMateri : [],
           materiDone: (parsed.materiDone && typeof parsed.materiDone === 'object') ? parsed.materiDone : {},
+          materiNotes: (parsed.materiNotes && typeof parsed.materiNotes === 'object') ? parsed.materiNotes : {},
           updatedAt: parsed.updatedAt || null
         }
       });
@@ -1173,6 +1172,7 @@ function handleRequest(e) {
         history: Array.isArray(incoming.history) ? incoming.history : [],
         customMateri: Array.isArray(incoming.customMateri) ? incoming.customMateri : [],
         materiDone: (incoming.materiDone && typeof incoming.materiDone === 'object') ? incoming.materiDone : {},
+        materiNotes: (incoming.materiNotes && typeof incoming.materiNotes === 'object') ? incoming.materiNotes : {},
         updatedAt: new Date().toISOString()
       };
       file.setContent(JSON.stringify(payload, null, 2));
@@ -1189,7 +1189,7 @@ function getOrCreateDbFile() {
   if (files.hasNext()) return files.next();
   return DriveApp.createFile(
     DB_FILE_NAME,
-    JSON.stringify({ questions: [], history: [], customMateri: [], materiDone: {}, updatedAt: new Date().toISOString() }, null, 2),
+    JSON.stringify({ questions: [], history: [], customMateri: [], materiDone: {}, materiNotes: {}, updatedAt: new Date().toISOString() }, null, 2),
     MimeType.PLAIN_TEXT
   );
 }
@@ -1225,7 +1225,6 @@ function jsonResponse(obj) {
   </nav>
 
   <script>
-    // SATU SUMBER HIERARKI KISI-KISI: Sub-Tes -> Bab -> Sub-Bab
     const HIERARKI_KISI_KISI = [
       {
         code: 'TWK',
@@ -1282,11 +1281,7 @@ function jsonResponse(obj) {
         bab: [
           {
             name: 'Kemampuan Verbal',
-            subbab: [
-              'Analogi',
-              'Silogisme',
-              'Analitis'
-            ]
+            subbab: ['Analogi', 'Silogisme', 'Analitis']
           },
           {
             name: 'Kemampuan Numerik',
@@ -1345,7 +1340,6 @@ function jsonResponse(obj) {
       }
     ];
 
-    // Peta alias agar soal lama / hasil import dengan penamaan lama tetap masuk ke Bab & Sub-Bab yang tepat
     const SUBBAB_ALIASES = {
       'pilar negara - pancasila': 'Pancasila: Sejarah, kedudukan, & pengamalan sila ke-1 s.d. ke-5',
       'pilar negara - uud 1945': 'UUD NRI 1945: Pembukaan, batang tubuh, amandemen, & kelembagaan',
@@ -1473,12 +1467,10 @@ function jsonResponse(obj) {
     let manualSoalOpen = false;
     let confirmCallback = null;
 
-    // ==================== HELPER HIERARKI TUNGGAL ====================
     function canonicalSubbabName(rawSubbab) {
       const clean = String(rawSubbab || '').trim();
       if (!clean) return '';
-      const alias = SUBBAB_ALIASES[clean.toLowerCase()];
-      return alias || clean;
+      return SUBBAB_ALIASES[clean.toLowerCase()] || clean;
     }
 
     function resolveQuestionHierarchy(q) {
@@ -1489,23 +1481,15 @@ function jsonResponse(obj) {
       if (stObj) {
         for (const b of stObj.bab) {
           const exact = b.subbab.find(sb => sb.toLowerCase() === targetSubbab.toLowerCase());
-          if (exact) {
-            return { subtest, bab: b.name, subbab: exact };
-          }
+          if (exact) return { subtest, bab: b.name, subbab: exact };
         }
         if (q.bab) {
           const babMatch = stObj.bab.find(b => b.name.toLowerCase() === String(q.bab).trim().toLowerCase());
-          if (babMatch) {
-            return { subtest, bab: babMatch.name, subbab: targetSubbab || babMatch.subbab[0] };
-          }
+          if (babMatch) return { subtest, bab: babMatch.name, subbab: targetSubbab || babMatch.subbab[0] };
         }
       }
 
-      return {
-        subtest,
-        bab: q.bab || 'Lainnya',
-        subbab: targetSubbab || 'Umum'
-      };
+      return { subtest, bab: q.bab || 'Lainnya', subbab: targetSubbab || 'Umum' };
     }
 
     function getHierarchyRank(q) {
@@ -1553,6 +1537,30 @@ function jsonResponse(obj) {
         .replace(/"/g, '&quot;');
     }
 
+    function parseDelimitedLine(line, sep = ';') {
+      const out = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === sep && !inQuotes) {
+          out.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
     function levelBadgeHtml(level) {
       if (!level) return '';
       const cls = 'badge-lvl-' + String(level).replace(/\s+/g, '-');
@@ -1560,10 +1568,7 @@ function jsonResponse(obj) {
     }
 
     function normalizeQuestionText(text) {
-      return String(text || '')
-        .toLowerCase()
-        .replace(/\s+/g, ' ')
-        .trim();
+      return String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
     }
 
     function normalizeAllStoredQuestions() {
@@ -1586,9 +1591,8 @@ function jsonResponse(obj) {
           unique.push(q);
           return;
         }
-        if (seen.has(key)) {
-          removed++;
-        } else {
+        if (seen.has(key)) removed++;
+        else {
           seen.add(key);
           unique.push(q);
         }
@@ -1655,6 +1659,7 @@ function jsonResponse(obj) {
           db.history = Array.isArray(json.data.history) ? json.data.history : [];
           if (Array.isArray(json.data.customMateri)) db.customMateri = json.data.customMateri;
           if (json.data.materiDone && typeof json.data.materiDone === 'object') db.materiDone = json.data.materiDone;
+          if (json.data.materiNotes && typeof json.data.materiNotes === 'object') db.materiNotes = json.data.materiNotes;
           normalizeAllStoredQuestions();
           deduplicateQuestions(false);
           saveLocalDb();
@@ -1867,7 +1872,7 @@ function jsonResponse(obj) {
     function saveReaderNote() {
       const mKey = getMateriKey(activeReader.subtest, activeReader.bab, activeReader.subbab);
       db.materiNotes[mKey] = document.getElementById('readerNoteInput').value;
-      saveLocalDb();
+      pushToCloud();
       showToast('Catatan tersimpan');
     }
 
@@ -1921,7 +1926,6 @@ function jsonResponse(obj) {
       renderMateri();
     }
 
-    // ==================== 2. RENDER MATERI (SUB-TES -> BAB -> SUB-BAB -> ANAK TOPIK) ====================
     function renderMateri() {
       const wrap = document.getElementById('materiContainer');
       const subFilter = document.getElementById('materiSubtestFilter').value;
@@ -2033,10 +2037,7 @@ function jsonResponse(obj) {
         return;
       }
 
-      db.customMateri.push({
-        id: 'MAT_' + Date.now(),
-        subtest, bab, subbab, title, body, tips
-      });
+      db.customMateri.push({ id: 'MAT_' + Date.now(), subtest, bab, subbab, title, body, tips });
       pushToCloud();
       renderCustomMateriList();
       renderMateri();
@@ -2074,7 +2075,7 @@ function jsonResponse(obj) {
           } else {
             const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
             for (let i = 1; i < lines.length; i++) {
-              const c = lines[i].split(';');
+              const c = parseDelimitedLine(lines[i], ';');
               if (c.length < 4) continue;
               items.push({
                 subtest: (c[0] || 'TWK').trim().toUpperCase(),
@@ -2230,7 +2231,6 @@ function jsonResponse(obj) {
       renderBankList();
     }
 
-    // ==================== 1B. RENDER BANK SOAL (SUB-TES -> BAB -> SUB-BAB -> POIN SOAL) ====================
     function renderBankList() {
       const kw = (document.getElementById('bankSearchInput')?.value || '').trim().toLowerCase();
       const lvlFilter = document.getElementById('bankLevelFilter')?.value || 'ALL';
@@ -2261,7 +2261,6 @@ function jsonResponse(obj) {
 
         if (hasKw && !stQuestions.length) return;
 
-        // Kumpulkan daftar Bab (sesuai urutan kisi-kisi + Bab 'Lainnya' jika ada)
         const babList = stObj.bab.map(b => ({ name: b.name, subbabs: [...b.subbab] }));
         stQuestions.forEach(q => {
           const res = resolveQuestionHierarchy(q);
@@ -2270,9 +2269,7 @@ function jsonResponse(obj) {
             bEntry = { name: res.bab, subbabs: [] };
             babList.push(bEntry);
           }
-          if (!bEntry.subbabs.includes(res.subbab)) {
-            bEntry.subbabs.push(res.subbab);
-          }
+          if (!bEntry.subbabs.includes(res.subbab)) bEntry.subbabs.push(res.subbab);
         });
 
         const isStOpen = hasKw || openBankSubtests.has(stCode);
@@ -2376,7 +2373,7 @@ function jsonResponse(obj) {
           } else {
             const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
             for (let i = 1; i < lines.length; i++) {
-              const c = lines[i].split(';');
+              const c = parseDelimitedLine(lines[i], ';');
               if (c.length < 9) continue;
               const st = c[0].trim().toUpperCase();
               const obj = {
@@ -2502,7 +2499,6 @@ function jsonResponse(obj) {
       showToast(added ? `${added} soal demo dimuat` : 'Soal demo sudah ada');
     }
 
-    // ==================== 3. SIMULASI CAT (BERURUTAN SESUAI HIERARKI) ====================
     function getSelectedExamLevel() {
       const el = document.getElementById('examLevelFilter');
       return el ? el.value : 'ALL';
@@ -2671,7 +2667,7 @@ function jsonResponse(obj) {
     }
 
     function flushActiveQuestionTime() {
-      if (!examState) return;
+      if (!examState || examState.isFinished) return;
       const now = Date.now();
       const deltaSec = Math.max(0, (now - examState.lastTickMs) / 1000);
       examState.questionTimes[examState.currentIdx] = (examState.questionTimes[examState.currentIdx] || 0) + deltaSec;
@@ -2679,7 +2675,7 @@ function jsonResponse(obj) {
     }
 
     function goToQuestion(targetIdx) {
-      if (!examState || targetIdx < 0 || targetIdx >= examState.questions.length) return;
+      if (!examState || examState.isFinished || targetIdx < 0 || targetIdx >= examState.questions.length) return;
       flushActiveQuestionTime();
       examState.currentIdx = targetIdx;
       renderExamQuestion();
@@ -2720,7 +2716,8 @@ function jsonResponse(obj) {
         currentIdx: 0,
         mode,
         levelFilter: lvl,
-        seconds: mode === 'TIMED' ? mins * 60 : 0
+        seconds: mode === 'TIMED' ? mins * 60 : 0,
+        isFinished: false
       };
 
       document.getElementById('catSetup').classList.add('hidden');
@@ -2730,7 +2727,7 @@ function jsonResponse(obj) {
       clearInterval(timerInterval);
       updateTimerText();
       timerInterval = setInterval(() => {
-        if (!examState) return;
+        if (!examState || examState.isFinished) return;
         flushActiveQuestionTime();
         if (examState.mode === 'TIMED') {
           examState.seconds--;
@@ -2766,7 +2763,7 @@ function jsonResponse(obj) {
       const qBox = document.getElementById('questionText');
       qBox.innerHTML = `<div><b>${idx + 1}.</b> ${escapeHtml(q.question)}</div>`;
       if (q.image) {
-        qBox.innerHTML += `<div class="q-image-box"><img src="${escapeHtml(q.image)}" alt="Gambar soal" /></div>`;
+        qBox.innerHTML += `<div class="q-image-box"><img src="${escapeHtml(q.image)}" alt="Gambar soal" onerror="this.parentElement.style.display='none'" /></div>`;
       }
 
       const optWrap = document.getElementById('optionsContainer');
@@ -2781,7 +2778,7 @@ function jsonResponse(obj) {
           return `
             <div class="opt-item ${sel}" onclick="selectOption(${i})">
               <b>${letters[i]}</b>
-              ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="Opsi ${letters[i]}" class="opt-img-thumb" />` : ''}
+              ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="Opsi ${letters[i]}" class="opt-img-thumb" onerror="this.style.display='none'" />` : ''}
               <span style="font-size:12px; margin-top:4px;">${escapeHtml(opt)}</span>
             </div>
           `;
@@ -2799,24 +2796,27 @@ function jsonResponse(obj) {
     }
 
     function selectOption(i) {
+      if (!examState || examState.isFinished) return;
       examState.answers[examState.currentIdx] = i;
       renderExamQuestion();
     }
 
     function toggleDoubt() {
+      if (!examState || examState.isFinished) return;
       examState.doubts[examState.currentIdx] = !examState.doubts[examState.currentIdx];
       renderExamQuestion();
     }
 
     function prevQuestion() {
-      if (examState.currentIdx > 0) goToQuestion(examState.currentIdx - 1);
+      if (examState && examState.currentIdx > 0) goToQuestion(examState.currentIdx - 1);
     }
 
     function nextQuestion() {
-      if (examState.currentIdx < examState.questions.length - 1) goToQuestion(examState.currentIdx + 1);
+      if (examState && examState.currentIdx < examState.questions.length - 1) goToQuestion(examState.currentIdx + 1);
     }
 
     function confirmFinishExam() {
+      if (!examState || examState.isFinished) return;
       const blank = examState.answers.filter(a => a === null).length;
       openConfirm(
         'Kumpulkan Jawaban',
@@ -2826,7 +2826,9 @@ function jsonResponse(obj) {
     }
 
     function finishExam() {
+      if (!examState || examState.isFinished) return;
       flushActiveQuestionTime();
+      examState.isFinished = true;
       clearInterval(timerInterval);
 
       let scoreTWK = 0, scoreTIU = 0, scoreTKP = 0;
@@ -2837,13 +2839,14 @@ function jsonResponse(obj) {
         const res = resolveQuestionHierarchy(q);
         const uIdx = examState.answers[i];
         let earned = 0;
+        let maxPts = 5;
         let isCorrect = false;
 
         if (res.subtest === 'TKP') {
           const scores = Array.isArray(q.scores) ? q.scores : [];
+          maxPts = scores.length ? Math.max(...scores) : 5;
           earned = uIdx !== null ? (scores[uIdx] || 0) : 0;
-          const maxScore = scores.length ? Math.max(...scores) : 5;
-          isCorrect = earned === maxScore && maxScore > 0;
+          isCorrect = earned === maxPts && maxPts > 0;
           scoreTKP += earned;
         } else {
           const cIdx = letters.indexOf(q.answer);
@@ -2856,9 +2859,9 @@ function jsonResponse(obj) {
         const key = `${res.subtest} - ${res.subbab}`;
         if (!subbabMap[key]) subbabMap[key] = { subtest: res.subtest, bab: res.bab, subbab: res.subbab, earned: 0, max: 0, count: 0 };
         subbabMap[key].earned += earned;
-        subbabMap[key].max += 5;
+        subbabMap[key].max += maxPts;
         subbabMap[key].count += 1;
-        return { q, res, uIdx, earned, isCorrect, spentSec: Math.round(examState.questionTimes[i] || 0) };
+        return { q, res, uIdx, earned, maxPts, isCorrect, spentSec: Math.round(examState.questionTimes[i] || 0) };
       });
 
       const totalTimeSec = examState.questionTimes.reduce((acc, s) => acc + (s || 0), 0);
@@ -2909,7 +2912,7 @@ function jsonResponse(obj) {
                   ${levelBadgeHtml(d.q.level)}
                   <span class="badge ${badgeCls}">
                     <span class="dot-indicator ${dotCls}"></span>
-                    ${d.earned}/5 poin (${statusText})
+                    ${d.earned}/${d.maxPts} poin (${statusText})
                   </span>
                   <span style="font-size:11px; color:var(--muted);">${d.spentSec} dtk</span>
                 </div>
@@ -2973,7 +2976,7 @@ function jsonResponse(obj) {
           agg[k].max += st.max;
         });
       });
-      const rows = Object.values(agg).sort((a, b) => (a.earned / a.max) - (b.earned / b.max));
+      const rows = Object.values(agg).sort((a, b) => (a.earned / Math.max(1, a.max)) - (b.earned / Math.max(1, b.max)));
       wrap.innerHTML = rows.map(r => {
         const pct = r.max ? Math.round((r.earned / r.max) * 100) : 0;
         const color = pct >= 80 ? '#16a34a' : (pct >= 60 ? '#d97706' : '#dc2626');

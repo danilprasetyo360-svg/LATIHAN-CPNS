@@ -257,6 +257,11 @@
       border: 1px solid #fca5a5;
     }
 
+    .badge-lvl-Mudah { background: #dcfce7; color: #166534; }
+    .badge-lvl-Sedang { background: #fef3c7; color: #92400e; }
+    .badge-lvl-Sulit { background: #ffedd5; color: #9a3412; }
+    .badge-lvl-Sangat-Sulit { background: #fee2e2; color: #991b1b; }
+
     .dot-indicator {
       width: 8px;
       height: 8px;
@@ -292,7 +297,7 @@
       transition: width 0.25s ease;
     }
 
-    /* Accordion Bertingkat: Sub-Tes -> Bab/Sub-Bab -> Poin */
+    /* Accordion Bertingkat: Sub-Tes -> Bab -> Sub-Bab -> Poin */
     .subtest-acc-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -331,6 +336,15 @@
       font-size: 13px;
     }
 
+    .acc-trigger.subbab-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
     .acc-arrow {
       font-size: 12px;
       color: var(--muted);
@@ -353,12 +367,12 @@
     }
 
     .bab-subbab-list {
-      padding: 8px 4px 2px;
+      padding: 8px 4px 2px 10px;
     }
 
     .bank-point-list {
       margin: 8px 0 0;
-      padding-left: 20px;
+      padding-left: 18px;
     }
 
     .bank-point-item {
@@ -478,11 +492,30 @@
       line-height: 1.5;
     }
 
+    /* Filter Sub-Bab Terstruktur per Sub-Tes & Bab */
+    .filter-group-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      background: #fafbff;
+    }
+
+    .filter-group-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
     .filter-subbab-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 8px;
-      margin-top: 10px;
     }
 
     .filter-chip {
@@ -490,7 +523,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: #f8fafc;
+      background: #fff;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
@@ -750,11 +783,11 @@
       <div id="importPanelSoal">
         <div class="card">
           <h2>Import Soal (JSON / CSV)</h2>
-          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code>. Soal yang teks pertanyaannya sama persis akan otomatis disaring/dihapus agar tidak duplikat.</p>
+          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code>. Soal dengan pertanyaan sama persis otomatis disaring agar tidak duplikat.</p>
           <input type="file" id="fileImportSoal" accept=".json,.csv" />
           <div class="btn-row">
             <button class="btn" onclick="importSoalFile()">Import Soal</button>
-            <button class="btn btn-success" onclick="loadDemoQuestions()">Isi 12 Soal Demo</button>
+            <button class="btn btn-success" onclick="loadDemoQuestions()">Isi 15 Soal Demo</button>
             <button class="btn btn-outline btn-sm" onclick="downloadTemplateJSON('SOAL')">Template JSON</button>
             <button class="btn btn-outline btn-sm" onclick="downloadTemplateCSV('SOAL')">Template CSV</button>
           </div>
@@ -769,16 +802,22 @@
             <div class="grid-3">
               <div>
                 <label>Sub-Tes</label>
-                <select id="mSubtest" onchange="updateSubbabSelect()">
+                <select id="mSubtest" onchange="updateManualBabSelect()">
                   <option value="TWK">TWK</option>
                   <option value="TIU">TIU</option>
                   <option value="TKP">TKP</option>
                 </select>
               </div>
               <div>
+                <label>Bab</label>
+                <select id="mBab" onchange="updateManualSubbabSelect()"></select>
+              </div>
+              <div>
                 <label>Sub-Bab</label>
                 <select id="mSubbab"></select>
               </div>
+            </div>
+            <div class="grid-2">
               <div>
                 <label>Level Kesulitan</label>
                 <select id="mLevel">
@@ -788,11 +827,13 @@
                   <option value="Sangat Sulit">Sangat Sulit</option>
                 </select>
               </div>
+              <div>
+                <label>URL / Path Gambar Soal (Opsional)</label>
+                <input id="mImage" placeholder="Contoh: assets/figural/01.png atau https://..." />
+              </div>
             </div>
             <label>Pertanyaan</label>
             <textarea id="mQuestion" rows="3" placeholder="Tulis pertanyaan atau studi kasus..."></textarea>
-            <label>URL / Path Gambar Soal (Opsional)</label>
-            <input id="mImage" placeholder="Contoh: assets/soal/matriks_01.png atau https://..." />
             <div class="grid-2">
               <div><label>Opsi A</label><input id="mOptA" /></div>
               <div><label>Opsi B</label><input id="mOptB" /></div>
@@ -822,15 +863,29 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div>
               <h2 style="margin:0;">Bank Soal (<span id="totalQCount">0</span>)</h2>
-              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Klik Sub-Tes → Sub-Bab → Poin-poin soal agar ringkas.</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Urutan hierarki: Sub-Tes → Bab → Sub-Bab → Poin Soal.</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-soft btn-sm" onclick="deduplicateQuestions(true)">Bersihkan Duplikat</button>
               <button class="btn btn-danger btn-sm" onclick="confirmClearQuestions()">Hapus Semua</button>
             </div>
           </div>
-          <label style="margin-top:10px;">Cari Kata Kunci Soal</label>
-          <input id="bankSearchInput" placeholder="Ketik kata kunci pertanyaan..." oninput="renderBankList()" />
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>Filter Level Bank Soal</label>
+              <select id="bankLevelFilter" onchange="renderBankList()">
+                <option value="ALL">Semua Level</option>
+                <option value="Mudah">Mudah</option>
+                <option value="Sedang">Sedang</option>
+                <option value="Sulit">Sulit</option>
+                <option value="Sangat Sulit">Sangat Sulit</option>
+              </select>
+            </div>
+            <div>
+              <label>Cari Kata Kunci Soal</label>
+              <input id="bankSearchInput" placeholder="Ketik kata kunci pertanyaan..." oninput="renderBankList()" />
+            </div>
+          </div>
           <div id="bankList" style="margin-top:12px;"></div>
         </div>
       </div>
@@ -867,11 +922,11 @@
           <label>Sub-Bab Kisi-Kisi</label>
           <select id="matSubbab"></select>
           <label>Judul Topik Materi</label>
-          <input id="matTitle" placeholder="Contoh: Pola Deret Bertingkat & Fibonacci" />
+          <input id="matTitle" placeholder="Contoh: Pola Rotasi 90° vs Pencerminan Horizontal" />
           <label>Isi Ringkasan / Penjelasan Materi</label>
           <textarea id="matBody" rows="4" placeholder="Tulis poin utama, rumus, aturan, atau contoh ringkas..."></textarea>
           <label>Tips Cepat Mengerjakan Soal (Opsional)</label>
-          <input id="matTips" placeholder="Contoh: Cek selisih tingkat 1 dan 2 terlebih dahulu" />
+          <input id="matTips" placeholder="Contoh: Tandai satu titik sudut asimetris lalu lacak arah putarnya" />
           <div class="btn-row">
             <button class="btn" onclick="addManualMateri()">Simpan Topik Materi</button>
           </div>
@@ -891,7 +946,7 @@
     <section id="tab-materi" class="tab-panel hidden">
       <div class="card">
         <h2>Materi &amp; Kisi-Kisi SKD</h2>
-        <p class="desc">Klik sub-tes lalu klik bab untuk membuka sub-bab, atau ketuk <b>Belajar</b> untuk memilih materi yang ingin dipelajari.</p>
+        <p class="desc">Urutan hierarki: Sub-Tes → Bab → Sub-Bab → Anak Topik Materi. Ketuk <b>Belajar</b> untuk membuka materi.</p>
         <div class="grid-2">
           <div>
             <label>Filter Sub-Tes</label>
@@ -904,7 +959,7 @@
           </div>
           <div>
             <label>Cari Sub-Bab / Topik</label>
-            <input id="materiSearch" placeholder="Ketik kata kunci, misal: Deret, UUD, Pelayanan..." oninput="renderMateri()" />
+            <input id="materiSearch" placeholder="Ketik kata kunci, misal: Figural, Deret, UUD..." oninput="renderMateri()" />
           </div>
         </div>
         <div style="margin-top:12px;">
@@ -994,7 +1049,7 @@
           <div>
             <label>Urutan Soal</label>
             <select id="shuffleMode">
-              <option value="NO">Berurutan</option>
+              <option value="NO">Berurutan (Sesuai Hierarki)</option>
               <option value="YES">Acak</option>
             </select>
           </div>
@@ -1006,7 +1061,7 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="selectAllExamSubbabs(false)">Kosongkan</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="selectAvailableSubbabs()">Ada Soalnya</button>
         </div>
-        <div id="examSubbabList" class="filter-subbab-grid"></div>
+        <div id="examSubbabList"></div>
 
         <div class="btn-row" style="margin-top:14px;">
           <button class="btn btn-success" onclick="startExam()">Mulai Simulasi</button>
@@ -1170,7 +1225,8 @@ function jsonResponse(obj) {
   </nav>
 
   <script>
-    const MATERI_KISI_KISI = [
+    // SATU SUMBER HIERARKI KISI-KISI: Sub-Tes -> Bab -> Sub-Bab
+    const HIERARKI_KISI_KISI = [
       {
         code: 'TWK',
         title: 'Tes Wawasan Kebangsaan (TWK)',
@@ -1226,7 +1282,11 @@ function jsonResponse(obj) {
         bab: [
           {
             name: 'Kemampuan Verbal',
-            subbab: ['Analogi', 'Silogisme', 'Analitis']
+            subbab: [
+              'Analogi',
+              'Silogisme',
+              'Analitis'
+            ]
           },
           {
             name: 'Kemampuan Numerik',
@@ -1242,12 +1302,13 @@ function jsonResponse(obj) {
             ]
           },
           {
-            name: 'Kemampuan Figural',
+            name: 'Figural',
             subbab: [
-              'Analogi Gambar',
-              'Ketidaksamaan Gambar',
-              'Serial Gambar',
-              'Penalaran Matriks'
+              'Ketidaksamaan gambar',
+              'Analogi figural',
+              'Serial figural',
+              'Rotasi dan pencerminan',
+              'Matriks figural'
             ]
           }
         ]
@@ -1284,6 +1345,30 @@ function jsonResponse(obj) {
       }
     ];
 
+    // Peta alias agar soal lama / hasil import dengan penamaan lama tetap masuk ke Bab & Sub-Bab yang tepat
+    const SUBBAB_ALIASES = {
+      'pilar negara - pancasila': 'Pancasila: Sejarah, kedudukan, & pengamalan sila ke-1 s.d. ke-5',
+      'pilar negara - uud 1945': 'UUD NRI 1945: Pembukaan, batang tubuh, amandemen, & kelembagaan',
+      'pilar negara - nkri & bhinneka': 'NKRI: Negara kesatuan, otonomi daerah, & kedaulatan',
+      'verbal - analogi': 'Analogi',
+      'verbal - silogisme': 'Silogisme',
+      'verbal - analitis': 'Analitis',
+      'numerik - berhitung cepat': 'Operasi Bilangan & Berhitung Cepat',
+      'numerik - deret angka/huruf': 'Deret Angka',
+      'numerik - perbandingan kuantitatif': 'Kuantitatif Perbandingan',
+      'numerik - soal cerita': 'Aritmatika Sosial',
+      'ketidaksamaan gambar': 'Ketidaksamaan gambar',
+      'analogi gambar': 'Analogi figural',
+      'analogi figural': 'Analogi figural',
+      'serial gambar': 'Serial figural',
+      'serial figural': 'Serial figural',
+      'rotasi dan pencerminan': 'Rotasi dan pencerminan',
+      'rotasi & pencerminan': 'Rotasi dan pencerminan',
+      'penalaran matriks': 'Matriks figural',
+      'matriks figural': 'Matriks figural',
+      'figural': 'Ketidaksamaan gambar'
+    };
+
     const STARTER_MATERI = [
       {
         id: 'M_STARTER_1',
@@ -1315,14 +1400,50 @@ function jsonResponse(obj) {
       {
         id: 'M_STARTER_4',
         subtest: 'TIU',
-        bab: 'Kemampuan Numerik',
-        subbab: 'Deret Angka',
-        title: 'Pola Deret Tunggal, Bertingkat, & Larik',
-        body: '• Cek selisih antar-suku (aritmetika) atau rasio pembagian/perkalian (geometri).\n• Jika tidak teratur, cek selisih tingkat kedua atau deret selang-seling (larik 1 dan larik 2).\n• Pola campuran sering memadukan perkalian/pembagian dengan penjumlahan/pengurangan tetap.',
-        tips: 'Catat pola perubahan di 3–4 suku pertama sebelum menebak suku berikutnya.'
+        bab: 'Figural',
+        subbab: 'Ketidaksamaan gambar',
+        title: 'Cara Menemukan 1 Gambar yang Berbeda',
+        body: '• Bandingkan 5 gambar menggunakan indikator yang sama: jumlah sisi bangun utama, jumlah titik/garis dalam, warna arsiran (hitam/putih), dan arah hadap.\n• Waspadai pengecoh rotasi: 4 gambar bisa merupakan bangun sama yang diputar, sedangkan 1 gambar hasil pencerminan (terbalik).',
+        tips: 'Mulai dari ciri yang paling mudah dihitung (jumlah sudut/titik), baru cek arah rotasi atau cermin.'
       },
       {
         id: 'M_STARTER_5',
+        subtest: 'TIU',
+        bab: 'Figural',
+        subbab: 'Analogi figural',
+        title: 'Menemukan Hubungan Pasangan Gambar (A : B = C : ?)',
+        body: '• Amati perubahan dari gambar pertama ke kedua: apakah terjadi penambahan/pengurangan elemen, perubahan warna (hitam ↔ putih), perubahan ukuran (besar ↔ kecil), atau perputaran sudut.\n• Terapkan aturan yang persis sama ke gambar ketiga untuk menentukan gambar keempat.',
+        tips: 'Uraikan perubahan tiap elemen satu per satu (bentuk luar dulu, lalu isi di dalamnya).'
+      },
+      {
+        id: 'M_STARTER_6',
+        subtest: 'TIU',
+        bab: 'Figural',
+        subbab: 'Serial figural',
+        title: 'Melacak Pola Pergerakan Berurutan Antar-Kotak',
+        body: '• Serial figural menguji kelanjutan langkah dari kotak 1 → 2 → 3 → 4 → ?.\n• Perhatikan pergeseran posisi elemen searah/berlawanan jarum jam (misal berpindah 1 sudut per langkah) dan pertambahan jumlah komponen secara konsisten.',
+        tips: 'Lacak satu elemen kecil (seperti titik hitam atau panah) dari kotak ke kotak untuk langsung mengeliminasi opsi salah.'
+      },
+      {
+        id: 'M_STARTER_7',
+        subtest: 'TIU',
+        bab: 'Figural',
+        subbab: 'Rotasi dan pencerminan',
+        title: 'Membedakan Hasil Putaran (Rotasi) vs Pencerminan (Refleksi)',
+        body: '• Rotasi (45°, 90°, 135°, 180°): posisi relatif bagian kiri dan kanan gambar tetap konsisten saat diputar searah atau berlawanan jarum jam.\n• Pencerminan (horizontal/vertikal): arah hadap kiri-kanan atau atas-bawah saling bertukar seperti bayangan cermin.',
+        tips: 'Bayangkan satu bagian menonjol sebagai jarum jam untuk mengecek besar sudut putarnya.'
+      },
+      {
+        id: 'M_STARTER_8',
+        subtest: 'TIU',
+        bab: 'Figural',
+        subbab: 'Matriks figural',
+        title: 'Membaca Pola Baris dan Kolom pada Grid 3×3',
+        body: '• Pola matriks figural dapat berjalan mendatar (baris 1, 2, 3), menurun (kolom 1, 2, 3), atau diagonal.\n• Jenis operasi yang sering muncul: penjumlahan elemen (kotak 1 + kotak 2 = kotak 3), pengurangan/irisan elemen sama yang hilang, atau distribusi 3 bentuk berbeda di setiap baris & kolom.',
+        tips: 'Cek apakah setiap baris memiliki 3 variasi bentuk/arsiran yang lengkap; cara ini paling cepat untuk grid 3×3.'
+      },
+      {
+        id: 'M_STARTER_9',
         subtest: 'TKP',
         bab: 'Pelayanan Publik',
         subbab: 'Cepat tanggap & solutif',
@@ -1331,12 +1452,6 @@ function jsonResponse(obj) {
         tips: 'Hindari opsi pasif, defensif, atau melempar tanggung jawab.'
       }
     ];
-
-    const KISI_KISI = {
-      TWK: ['Nasionalisme', 'Integritas', 'Bela Negara', 'Pilar Negara - Pancasila', 'Pilar Negara - UUD 1945', 'Pilar Negara - NKRI & Bhinneka', 'Bahasa Indonesia'],
-      TIU: ['Verbal - Analogi', 'Verbal - Silogisme', 'Verbal - Analitis', 'Numerik - Berhitung Cepat', 'Numerik - Deret Angka/Huruf', 'Numerik - Perbandingan Kuantitatif', 'Numerik - Soal Cerita', 'Figural', 'Penalaran Matriks'],
-      TKP: ['Pelayanan Publik', 'Jejaring Kerja', 'Sosial Budaya', 'TIK', 'Profesionalisme', 'Anti-Radikalisme']
-    };
 
     let db = {
       questions: [],
@@ -1353,9 +1468,56 @@ function jsonResponse(obj) {
     let openSubtests = new Set();
     let openBabs = new Set();
     let openBankSubtests = new Set(['TWK', 'TIU', 'TKP']);
+    let openBankBabs = new Set(['TIU::Figural']);
     let openBankSubbabs = new Set();
     let manualSoalOpen = false;
     let confirmCallback = null;
+
+    // ==================== HELPER HIERARKI TUNGGAL ====================
+    function canonicalSubbabName(rawSubbab) {
+      const clean = String(rawSubbab || '').trim();
+      if (!clean) return '';
+      const alias = SUBBAB_ALIASES[clean.toLowerCase()];
+      return alias || clean;
+    }
+
+    function resolveQuestionHierarchy(q) {
+      const subtest = (q.subtest || 'TWK').toUpperCase();
+      const targetSubbab = canonicalSubbabName(q.subbab);
+      const stObj = HIERARKI_KISI_KISI.find(x => x.code === subtest);
+
+      if (stObj) {
+        for (const b of stObj.bab) {
+          const exact = b.subbab.find(sb => sb.toLowerCase() === targetSubbab.toLowerCase());
+          if (exact) {
+            return { subtest, bab: b.name, subbab: exact };
+          }
+        }
+        if (q.bab) {
+          const babMatch = stObj.bab.find(b => b.name.toLowerCase() === String(q.bab).trim().toLowerCase());
+          if (babMatch) {
+            return { subtest, bab: babMatch.name, subbab: targetSubbab || babMatch.subbab[0] };
+          }
+        }
+      }
+
+      return {
+        subtest,
+        bab: q.bab || 'Lainnya',
+        subbab: targetSubbab || 'Umum'
+      };
+    }
+
+    function getHierarchyRank(q) {
+      const resolved = resolveQuestionHierarchy(q);
+      const stIdx = HIERARKI_KISI_KISI.findIndex(x => x.code === resolved.subtest);
+      if (stIdx === -1) return 999999;
+      const stObj = HIERARKI_KISI_KISI[stIdx];
+      const babIdx = stObj.bab.findIndex(b => b.name === resolved.bab);
+      if (babIdx === -1) return stIdx * 10000 + 9000;
+      const sbIdx = stObj.bab[babIdx].subbab.findIndex(sb => sb === resolved.subbab);
+      return stIdx * 10000 + babIdx * 100 + (sbIdx === -1 ? 90 : sbIdx);
+    }
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
@@ -1391,11 +1553,26 @@ function jsonResponse(obj) {
         .replace(/"/g, '&quot;');
     }
 
+    function levelBadgeHtml(level) {
+      if (!level) return '';
+      const cls = 'badge-lvl-' + String(level).replace(/\s+/g, '-');
+      return `<span class="badge ${cls}">${escapeHtml(level)}</span>`;
+    }
+
     function normalizeQuestionText(text) {
       return String(text || '')
         .toLowerCase()
         .replace(/\s+/g, ' ')
         .trim();
+    }
+
+    function normalizeAllStoredQuestions() {
+      (db.questions || []).forEach(q => {
+        const res = resolveQuestionHierarchy(q);
+        q.subtest = res.subtest;
+        q.bab = res.bab;
+        q.subbab = res.subbab;
+      });
     }
 
     function deduplicateQuestions(notify = false) {
@@ -1478,6 +1655,7 @@ function jsonResponse(obj) {
           db.history = Array.isArray(json.data.history) ? json.data.history : [];
           if (Array.isArray(json.data.customMateri)) db.customMateri = json.data.customMateri;
           if (json.data.materiDone && typeof json.data.materiDone === 'object') db.materiDone = json.data.materiDone;
+          normalizeAllStoredQuestions();
           deduplicateQuestions(false);
           saveLocalDb();
           refreshAllViews();
@@ -1573,14 +1751,24 @@ function jsonResponse(obj) {
       document.getElementById('manualSoalArrow').classList.toggle('open', manualSoalOpen);
     }
 
-    function updateSubbabSelect() {
-      const st = document.getElementById('mSubtest').value;
-      document.getElementById('mSubbab').innerHTML = KISI_KISI[st].map(s => `<option value="${s}">${s}</option>`).join('');
+    function getBabListBySubtest(st) {
+      const found = HIERARKI_KISI_KISI.find(x => x.code === st);
+      return found ? found.bab : [];
     }
 
-    function getBabListBySubtest(st) {
-      const found = MATERI_KISI_KISI.find(x => x.code === st);
-      return found ? found.bab : [];
+    function updateManualBabSelect() {
+      const st = document.getElementById('mSubtest').value;
+      const babs = getBabListBySubtest(st);
+      document.getElementById('mBab').innerHTML = babs.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
+      updateManualSubbabSelect();
+    }
+
+    function updateManualSubbabSelect() {
+      const st = document.getElementById('mSubtest').value;
+      const babName = document.getElementById('mBab').value;
+      const babObj = getBabListBySubtest(st).find(b => b.name === babName);
+      const list = babObj ? babObj.subbab : [];
+      document.getElementById('mSubbab').innerHTML = list.map(sb => `<option value="${escapeHtml(sb)}">${escapeHtml(sb)}</option>`).join('');
     }
 
     function updateMatBabSelect() {
@@ -1605,7 +1793,7 @@ function jsonResponse(obj) {
     function getTopicsForSubbab(subtest, babName, subbabName) {
       const customMatches = (db.customMateri || []).filter(m =>
         m.subtest === subtest &&
-        (m.subbab === subbabName || (!m.subbab && m.bab === babName))
+        (canonicalSubbabName(m.subbab) === subbabName || (!m.subbab && m.bab === babName))
       );
       if (customMatches.length > 0) return customMatches;
 
@@ -1733,6 +1921,7 @@ function jsonResponse(obj) {
       renderMateri();
     }
 
+    // ==================== 2. RENDER MATERI (SUB-TES -> BAB -> SUB-BAB -> ANAK TOPIK) ====================
     function renderMateri() {
       const wrap = document.getElementById('materiContainer');
       const subFilter = document.getElementById('materiSubtestFilter').value;
@@ -1740,7 +1929,7 @@ function jsonResponse(obj) {
       const hasSearch = kw.length > 0;
 
       let total = 0, done = 0;
-      MATERI_KISI_KISI.forEach(st => {
+      HIERARKI_KISI_KISI.forEach(st => {
         st.bab.forEach(b => {
           b.subbab.forEach(sb => {
             total++;
@@ -1753,7 +1942,7 @@ function jsonResponse(obj) {
       document.getElementById('materiProgressText').textContent = `${done} / ${total} (${pct}%)`;
       document.getElementById('materiProgressBar').style.width = `${pct}%`;
 
-      const subtests = MATERI_KISI_KISI.filter(st => subFilter === 'ALL' || st.code === subFilter);
+      const subtests = HIERARKI_KISI_KISI.filter(st => subFilter === 'ALL' || st.code === subFilter);
       let out = '';
 
       subtests.forEach(st => {
@@ -1761,7 +1950,7 @@ function jsonResponse(obj) {
         let stSubbabCount = 0;
         let stDoneCount = 0;
 
-        st.bab.forEach(b => {
+        st.bab.forEach((b, bIdx) => {
           stSubbabCount += b.subbab.length;
           b.subbab.forEach(sb => {
             if (db.materiDone[getMateriKey(st.code, b.name, sb)]) stDoneCount++;
@@ -1771,7 +1960,7 @@ function jsonResponse(obj) {
           const matchedSub = b.subbab.filter(sb => {
             if (!kw || babHit || sb.toLowerCase().includes(kw)) return true;
             return (db.customMateri || []).some(
-              m => m.subtest === st.code && m.subbab === sb && (m.title || '').toLowerCase().includes(kw)
+              m => m.subtest === st.code && canonicalSubbabName(m.subbab) === sb && (m.title || '').toLowerCase().includes(kw)
             );
           });
 
@@ -1780,7 +1969,7 @@ function jsonResponse(obj) {
             const isBabOpen = hasSearch || openBabs.has(babKey);
             const babDone = b.subbab.filter(sb => db.materiDone[getMateriKey(st.code, b.name, sb)]).length;
 
-            const rowsHtml = matchedSub.map(sb => {
+            const rowsHtml = matchedSub.map((sb, sbIdx) => {
               const key = getMateriKey(st.code, b.name, sb);
               const isDone = !!db.materiDone[key];
               const topicCount = getTopicsForSubbab(st.code, b.name, sb).length;
@@ -1788,7 +1977,7 @@ function jsonResponse(obj) {
                 <div class="subbab-row">
                   <label class="subbab-check-label ${isDone ? 'done' : ''}">
                     <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleMateriItem('${key.replace(/'/g, "\\'")}')" />
-                    <span>${escapeHtml(sb)}</span>
+                    <span>${bIdx + 1}.${sbIdx + 1} ${escapeHtml(sb)}</span>
                   </label>
                   <button type="button" class="btn btn-soft btn-sm" onclick="openMateriReader('${st.code}', '${escapeHtml(b.name).replace(/'/g, "\\'")}', '${escapeHtml(sb).replace(/'/g, "\\'")}', 0)">
                     Belajar (${topicCount})
@@ -1800,7 +1989,7 @@ function jsonResponse(obj) {
             babBlocks.push(`
               <div class="bab-acc-wrap">
                 <button type="button" class="acc-trigger bab-btn" onclick="toggleBabAccordion('${babKey.replace(/'/g, "\\'")}')">
-                  <span>${escapeHtml(b.name)} <span class="badge" style="margin-left:6px;">${babDone}/${b.subbab.length}</span></span>
+                  <span>${bIdx + 1}. ${escapeHtml(b.name)} <span class="badge" style="margin-left:6px;">${babDone}/${b.subbab.length}</span></span>
                   <span class="acc-arrow ${isBabOpen ? 'open' : ''}">▼</span>
                 </button>
                 ${isBabOpen ? `<div class="bab-subbab-list">${rowsHtml}</div>` : ''}
@@ -1903,7 +2092,7 @@ function jsonResponse(obj) {
               id: m.id || ('MAT_IMP_' + Date.now() + '_' + idx),
               subtest: (m.subtest || 'TWK').toUpperCase(),
               bab: m.bab || '',
-              subbab: m.subbab || '',
+              subbab: canonicalSubbabName(m.subbab || ''),
               title: m.title || 'Topik Materi',
               body: m.body || '',
               tips: m.tips || ''
@@ -1932,7 +2121,7 @@ function jsonResponse(obj) {
         <div style="border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
             <span class="badge">${escapeHtml(m.subtest)}</span>
-            <span style="font-size:12px; color:var(--muted); margin-left:4px;">${escapeHtml(m.subbab || m.bab)}</span>
+            <span style="font-size:12px; color:var(--muted); margin-left:4px;">${escapeHtml(m.bab ? `${m.bab} › ${m.subbab}` : m.subbab)}</span>
             <div style="font-size:13px; font-weight:700; margin-top:3px;">${escapeHtml(m.title)}</div>
           </div>
           <button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomMateri('${m.id}')">Hapus</button>
@@ -1959,6 +2148,7 @@ function jsonResponse(obj) {
 
     function addManualQuestion() {
       const subtest = document.getElementById('mSubtest').value;
+      const bab = document.getElementById('mBab').value;
       const subbab = document.getElementById('mSubbab').value;
       const level = document.getElementById('mLevel').value;
       const question = document.getElementById('mQuestion').value.trim();
@@ -1992,7 +2182,7 @@ function jsonResponse(obj) {
         return;
       }
 
-      const qObj = { id: 'Q' + Date.now(), subtest, subbab, level, question, options: opts, explanation };
+      const qObj = { id: 'Q' + Date.now(), subtest, bab, subbab, level, question, options: opts, explanation };
       if (image) qObj.image = image;
       if (hasImgOpt) qObj.optionImages = optImgs;
 
@@ -2013,7 +2203,8 @@ function jsonResponse(obj) {
 
       db.questions.push(qObj);
       openBankSubtests.add(subtest);
-      openBankSubbabs.add(`${subtest}::${subbab}`);
+      openBankBabs.add(`${subtest}::${bab}`);
+      openBankSubbabs.add(`${subtest}::${bab}::${subbab}`);
       pushToCloud();
       refreshAllViews();
       ['mQuestion','mImage','mOptA','mOptB','mOptC','mOptD','mOptE','mOptImgA','mOptImgB','mOptImgC','mOptImgD','mOptImgE','mAnswer','mExp']
@@ -2027,85 +2218,112 @@ function jsonResponse(obj) {
       renderBankList();
     }
 
+    function toggleBankBab(key) {
+      if (openBankBabs.has(key)) openBankBabs.delete(key);
+      else openBankBabs.add(key);
+      renderBankList();
+    }
+
     function toggleBankSubbab(key) {
       if (openBankSubbabs.has(key)) openBankSubbabs.delete(key);
       else openBankSubbabs.add(key);
       renderBankList();
     }
 
+    // ==================== 1B. RENDER BANK SOAL (SUB-TES -> BAB -> SUB-BAB -> POIN SOAL) ====================
     function renderBankList() {
       const kw = (document.getElementById('bankSearchInput')?.value || '').trim().toLowerCase();
-      const hasKw = kw.length > 0;
+      const lvlFilter = document.getElementById('bankLevelFilter')?.value || 'ALL';
+      const hasKw = kw.length > 0 || lvlFilter !== 'ALL';
+
       document.getElementById('totalQCount').textContent = db.questions.length;
       const wrap = document.getElementById('bankList');
 
       if (!db.questions.length) {
-        wrap.innerHTML = '<p class="desc">Belum ada soal. Klik "Isi 12 Soal Demo" atau import file JSON/CSV.</p>';
+        wrap.innerHTML = '<p class="desc">Belum ada soal. Klik "Isi 15 Soal Demo" atau import file JSON/CSV.</p>';
         return;
       }
 
-      const subtestLabels = {
-        TWK: 'Tes Wawasan Kebangsaan (TWK)',
-        TIU: 'Tes Intelegensia Umum (TIU)',
-        TKP: 'Tes Karakteristik Pribadi (TKP)'
-      };
-
       let html = '';
-      ['TWK', 'TIU', 'TKP'].forEach(stCode => {
-        const stQuestions = db.questions.filter(q => (q.subtest || 'TWK') === stCode);
-        const filteredStQuestions = hasKw
-          ? stQuestions.filter(q =>
-              (q.question || '').toLowerCase().includes(kw) ||
-              (q.subbab || '').toLowerCase().includes(kw) ||
-              (q.level || '').toLowerCase().includes(kw)
-            )
-          : stQuestions;
-
-        if (hasKw && !filteredStQuestions.length) return;
-
-        const orderedSubbabs = [];
-        const seenSb = new Set();
-        (KISI_KISI[stCode] || []).forEach(sb => {
-          if (filteredStQuestions.some(q => (q.subbab || 'Umum') === sb)) {
-            orderedSubbabs.push(sb);
-            seenSb.add(sb);
+      HIERARKI_KISI_KISI.forEach(stObj => {
+        const stCode = stObj.code;
+        const stQuestions = db.questions.filter(q => {
+          const resolved = resolveQuestionHierarchy(q);
+          if (resolved.subtest !== stCode) return false;
+          if (lvlFilter !== 'ALL' && (q.level || '') !== lvlFilter) return false;
+          if (kw) {
+            return (q.question || '').toLowerCase().includes(kw) ||
+              resolved.bab.toLowerCase().includes(kw) ||
+              resolved.subbab.toLowerCase().includes(kw);
           }
+          return true;
         });
-        filteredStQuestions.forEach(q => {
-          const sb = q.subbab || 'Umum';
-          if (!seenSb.has(sb)) {
-            orderedSubbabs.push(sb);
-            seenSb.add(sb);
+
+        if (hasKw && !stQuestions.length) return;
+
+        // Kumpulkan daftar Bab (sesuai urutan kisi-kisi + Bab 'Lainnya' jika ada)
+        const babList = stObj.bab.map(b => ({ name: b.name, subbabs: [...b.subbab] }));
+        stQuestions.forEach(q => {
+          const res = resolveQuestionHierarchy(q);
+          let bEntry = babList.find(b => b.name === res.bab);
+          if (!bEntry) {
+            bEntry = { name: res.bab, subbabs: [] };
+            babList.push(bEntry);
+          }
+          if (!bEntry.subbabs.includes(res.subbab)) {
+            bEntry.subbabs.push(res.subbab);
           }
         });
 
         const isStOpen = hasKw || openBankSubtests.has(stCode);
-        const subbabAccordions = orderedSubbabs.map(sb => {
-          const items = filteredStQuestions.filter(q => (q.subbab || 'Umum') === sb);
-          const sbKey = `${stCode}::${sb}`;
-          const isSbOpen = hasKw || openBankSubbabs.has(sbKey);
+        const babAccordions = babList.map((bItem, bIdx) => {
+          const babQuestions = stQuestions.filter(q => resolveQuestionHierarchy(q).bab === bItem.name);
+          if (hasKw && !babQuestions.length) return '';
 
-          const pointsHtml = isSbOpen
-            ? `<ol class="bank-point-list">${items.map((q, idx) => `
-                <li class="bank-point-item">
-                  <div class="bank-point-head">
-                    <div class="bank-point-text">
-                      <b>Poin ${idx + 1}.</b> ${escapeHtml(q.question)}
-                      ${q.level ? `<span class="badge" style="margin-left:6px;">${escapeHtml(q.level)}</span>` : ''}
-                    </div>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">Hapus</button>
-                  </div>
-                </li>
-              `).join('')}</ol>`
-            : '';
+          const babKey = `${stCode}::${bItem.name}`;
+          const isBabOpen = hasKw || openBankBabs.has(babKey);
+
+          const subbabAccordions = bItem.subbabs.map((sbName, sbIdx) => {
+            const items = babQuestions.filter(q => resolveQuestionHierarchy(q).subbab === sbName);
+            if (hasKw && !items.length) return '';
+
+            const sbKey = `${stCode}::${bItem.name}::${sbName}`;
+            const isSbOpen = hasKw || openBankSubbabs.has(sbKey);
+
+            const pointsHtml = isSbOpen
+              ? (items.length
+                  ? `<ol class="bank-point-list">${items.map((q, idx) => `
+                      <li class="bank-point-item">
+                        <div class="bank-point-head">
+                          <div class="bank-point-text">
+                            <b>Poin ${idx + 1}.</b> ${escapeHtml(q.question)}
+                            ${levelBadgeHtml(q.level)}
+                          </div>
+                          <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.id}')">Hapus</button>
+                        </div>
+                      </li>
+                    `).join('')}</ol>`
+                  : `<div style="font-size:12px; color:var(--muted); padding:6px 4px;">Belum ada soal di sub-bab ini.</div>`)
+              : '';
+
+            return `
+              <div class="bab-acc-wrap">
+                <button type="button" class="acc-trigger subbab-btn" onclick="toggleBankSubbab('${sbKey.replace(/'/g, "\\'")}')">
+                  <span>${bIdx + 1}.${sbIdx + 1} ${escapeHtml(sbName)} <span class="badge ${items.length > 0 ? 'badge-green' : ''}" style="margin-left:6px;">${items.length} poin</span></span>
+                  <span class="acc-arrow ${isSbOpen ? 'open' : ''}">▼</span>
+                </button>
+                ${pointsHtml}
+              </div>
+            `;
+          }).join('');
 
           return `
             <div class="bab-acc-wrap">
-              <button type="button" class="acc-trigger bab-btn" onclick="toggleBankSubbab('${sbKey.replace(/'/g, "\\'")}')">
-                <span>${escapeHtml(sb)} <span class="badge" style="margin-left:6px;">${items.length} poin</span></span>
-                <span class="acc-arrow ${isSbOpen ? 'open' : ''}">▼</span>
+              <button type="button" class="acc-trigger bab-btn" onclick="toggleBankBab('${babKey.replace(/'/g, "\\'")}')">
+                <span>${bIdx + 1}. ${escapeHtml(bItem.name)} <span class="badge" style="margin-left:6px;">${babQuestions.length} soal</span></span>
+                <span class="acc-arrow ${isBabOpen ? 'open' : ''}">▼</span>
               </button>
-              ${pointsHtml}
+              ${isBabOpen ? `<div class="bab-subbab-list">${subbabAccordions}</div>` : ''}
             </div>
           `;
         }).join('');
@@ -2114,19 +2332,19 @@ function jsonResponse(obj) {
           <div class="subtest-acc-card">
             <button type="button" class="acc-trigger subtest-btn" onclick="toggleBankSubtest('${stCode}')">
               <div>
-                <span>${escapeHtml(subtestLabels[stCode])}</span>
+                <span>${escapeHtml(stObj.title)}</span>
                 <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">
-                  ${orderedSubbabs.length} Sub-Bab • ${filteredStQuestions.length} soal
+                  ${babList.length} Bab • ${stQuestions.length} soal
                 </div>
               </div>
               <span class="acc-arrow ${isStOpen ? 'open' : ''}">▼</span>
             </button>
-            ${isStOpen ? `<div class="acc-body">${subbabAccordions || '<p class="desc">Belum ada soal di sub-tes ini.</p>'}</div>` : ''}
+            ${isStOpen ? `<div class="acc-body">${babAccordions}</div>` : ''}
           </div>
         `;
       });
 
-      wrap.innerHTML = html || '<p class="desc">Tidak ada soal yang cocok dengan pencarian.</p>';
+      wrap.innerHTML = html || '<p class="desc">Tidak ada soal yang cocok dengan filter.</p>';
     }
 
     function deleteQuestion(id) {
@@ -2191,7 +2409,11 @@ function jsonResponse(obj) {
               return;
             }
             if (norm) existingNorms.add(norm);
+            const resolved = resolveQuestionHierarchy(item);
             item.id = item.id || ('IMP_' + Date.now() + '_' + idx);
+            item.subtest = resolved.subtest;
+            item.bab = resolved.bab;
+            item.subbab = resolved.subbab;
             db.questions.push(item);
             added++;
           });
@@ -2212,13 +2434,14 @@ function jsonResponse(obj) {
 
     function downloadTemplateJSON(kind) {
       const data = kind === 'MATERI'
-        ? JSON.stringify([STARTER_MATERI[0]], null, 2)
+        ? JSON.stringify([STARTER_MATERI[3]], null, 2)
         : JSON.stringify([{
-            id: 'SOAL_01',
-            subtest: 'TWK',
-            subbab: 'Integritas',
+            id: 'FIG_01',
+            subtest: 'TIU',
+            bab: 'Figural',
+            subbab: 'Ketidaksamaan gambar',
             level: 'Sedang',
-            question: 'Contoh pertanyaan SKD...',
+            question: 'Contoh pertanyaan figural...',
             options: ['Pilihan A', 'Pilihan B', 'Pilihan C', 'Pilihan D', 'Pilihan E'],
             answer: 'B',
             explanation: 'Penjelasan singkat.'
@@ -2231,8 +2454,8 @@ function jsonResponse(obj) {
 
     function downloadTemplateCSV(kind) {
       const data = kind === 'MATERI'
-        ? 'subtest;bab;subbab;title;body;tips\nTIU;Kemampuan Numerik;Deret Angka;Deret Geometri;Pola perkalian rasio tetap.;Cek rasio antar suku.'
-        : 'subtest;subbab;question;optA;optB;optC;optD;optE;answer_or_scores;explanation\nTWK;Nasionalisme;Contoh soal?;A;B;C;D;E;B;Pembahasan.';
+        ? 'subtest;bab;subbab;title;body;tips\nTIU;Figural;Rotasi dan pencerminan;Rotasi 90° Searah Jarum Jam;Putar setiap titik 90° searah jarum jam tanpa membalik sisi.;Tandai satu titik asimetris.'
+        : 'subtest;subbab;question;optA;optB;optC;optD;optE;answer_or_scores;explanation\nTWK;Persatuan dan kesatuan bangsa;Contoh soal?;A;B;C;D;E;B;Pembahasan.';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv' }));
       a.download = kind === 'MATERI' ? 'template_materi_skd.csv' : 'template_soal_skd.csv';
@@ -2248,18 +2471,21 @@ function jsonResponse(obj) {
 
     function loadDemoQuestions() {
       const demos = [
-        { id: 'D1', subtest: 'TWK', subbab: 'Nasionalisme', level: 'Mudah', question: 'Dalam musyawarah warga yang beragam latar belakang, sikap yang paling mencerminkan nasionalisme adalah...', options: ['Memaksakan kehendak mayoritas', 'Mengutamakan mufakat demi kepentingan bersama', 'Menyerahkan ke satu tokoh saja', 'Membatalkan kegiatan', 'Memisah tiap kelompok'], answer: 'B', explanation: 'Musyawarah mufakat memperkuat persatuan.' },
-        { id: 'D2', subtest: 'TWK', subbab: 'Integritas', level: 'Sedang', question: 'Ditemukan selisih kecil pada laporan pertanggungjawaban sebelum dicetak. Sikap berintegritas adalah...', options: ['Membiarkan karena kecil', 'Menutupinya dengan pos lain', 'Memperbaiki sesuai bukti riil meski menunda cetak', 'Meminta rekan menandatangani', 'Menghapus rincian'], answer: 'C', explanation: 'Kejujuran dan akurasi data diutamakan.' },
-        { id: 'D3', subtest: 'TWK', subbab: 'Pilar Negara - UUD 1945', level: 'Sulit', question: 'Lembaga yang berwenang memutus sengketa kewenangan lembaga negara menurut UUD NRI 1945 adalah...', options: ['MA', 'MK', 'KY', 'MPR', 'BPK'], answer: 'B', explanation: 'Kewenangan Mahkamah Konstitusi (Pasal 24C UUD 1945).' },
-        { id: 'D4', subtest: 'TIU', subbab: 'Numerik - Deret Angka/Huruf', level: 'Mudah', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Setiap suku dikali 2: 48 × 2 = 96.' },
-        { id: 'D5', subtest: 'TIU', subbab: 'Numerik - Berhitung Cepat', level: 'Sedang', question: 'Nilai dari 2026² − 2024² adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: '(2026+2024)(2026−2024) = 4050 × 2 = 8.100.' },
-        { id: 'D6', subtest: 'TIU', subbab: 'Verbal - Silogisme', level: 'Sedang', question: 'Semua peserta SKD membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang tepat adalah...', options: ['Semua dari luar kota tidak bawa kartu', 'Sebagian dari luar kota wajib membawa kartu ujian', 'Semua peserta dari luar kota', 'Sebagian pembawa kartu adalah panitia', 'Tidak ada simpulan'], answer: 'B', explanation: 'Sifat umum berlaku pula pada sebagian anggota himpunan.' },
-        { id: 'D7', subtest: 'TKP', subbab: 'Pelayanan Publik', level: 'Mudah', question: 'Loket layanan mengalami gangguan saat antrean padat. Sikap Anda...', options: ['Menutup loket', 'Minta maaf, arahkan ke loket aktif & bantu manual seperlunya', 'Diam saja', 'Menyalahkan bagian lain', 'Pulang tepat jam'], scores: [1, 5, 2, 2, 1], explanation: 'Sigap, empatik, dan solutif bernilai 5.' },
-        { id: 'D8', subtest: 'TKP', subbab: 'Profesionalisme', level: 'Sedang', question: 'Tugas mendadak muncul menjelang jam pulang. Sikap Anda...', options: ['Menolak mentah-mentah', 'Menyelesaikan dengan tanggung jawab & kabari keluarga baik-baik', 'Mengerjakan asal-asalan', 'Melempar ke orang lain', 'Menunda besok tanpa kabar'], scores: [2, 5, 1, 2, 3], explanation: 'Tanggung jawab kerja dan komunikasi yang baik.' },
-        { id: 'D9', subtest: 'TKP', subbab: 'TIK', level: 'Sulit', question: 'Aplikasi pelaporan baru diterapkan dan sebagian rekan kesulitan. Langkah Anda...', options: ['Fokus sendiri', 'Mempelajari & membuat panduan singkat bagi tim', 'Kembali ke kertas', 'Menunggu pelatihan bulan depan', 'Menyuruh orang lain input'], scores: [3, 5, 1, 2, 1], explanation: 'Adaptif dan membantu rekan kerja.' },
-        { id: 'D10', subtest: 'TKP', subbab: 'Anti-Radikalisme', level: 'Sangat Sulit', question: 'Beredar pesan provokatif bernada intoleran di grup warga. Sikap Anda...', options: ['Ikut meneruskan', 'Mengabaikan', 'Klarifikasi santun berbasis fakta & ajak jaga kerukunan', 'Membalas kasar', 'Keluar grup tanpa kata'], scores: [1, 2, 5, 2, 3], explanation: 'Menangkal provokasi secara konstruktif.' },
-        { id: 'D11', subtest: 'TWK', subbab: 'Bahasa Indonesia', level: 'Mudah', question: 'Penulisan kata baku yang tepat adalah...', options: ['Ijasah', 'Praktik', 'Resiko', 'Analisa', 'Nafas'], answer: 'B', explanation: 'Bentuk baku sesuai KBBI/EYD adalah "praktik".' },
-        { id: 'D12', subtest: 'TIU', subbab: 'Numerik - Soal Cerita', level: 'Sulit', question: '12 pekerja selesai dalam 15 hari. Jika target 10 hari, berapa tambahan pekerja?', options: ['4 orang', '6 orang', '8 orang', '10 orang', '18 orang'], answer: 'B', explanation: '12 × 15 = 18 pekerja; tambahan = 18 − 12 = 6 orang.' }
+        { id: 'D1', subtest: 'TWK', bab: 'Nasionalisme', subbab: 'Persatuan dan kesatuan bangsa', level: 'Mudah', question: 'Dalam musyawarah warga yang beragam latar belakang, sikap yang paling mencerminkan nasionalisme adalah...', options: ['Memaksakan kehendak mayoritas', 'Mengutamakan mufakat demi kepentingan bersama', 'Menyerahkan ke satu tokoh saja', 'Membatalkan kegiatan', 'Memisah tiap kelompok'], answer: 'B', explanation: 'Musyawarah mufakat memperkuat persatuan.' },
+        { id: 'D2', subtest: 'TWK', bab: 'Integritas', subbab: 'Kejujuran, konsistensi, dan tanggung jawab moral', level: 'Sedang', question: 'Ditemukan selisih kecil pada laporan pertanggungjawaban sebelum dicetak. Sikap berintegritas adalah...', options: ['Membiarkan karena kecil', 'Menutupinya dengan pos lain', 'Memperbaiki sesuai bukti riil meski menunda cetak', 'Meminta rekan menandatangani', 'Menghapus rincian'], answer: 'C', explanation: 'Kejujuran dan akurasi data diutamakan.' },
+        { id: 'D3', subtest: 'TWK', bab: 'Pilar Negara', subbab: 'UUD NRI 1945: Pembukaan, batang tubuh, amandemen, & kelembagaan', level: 'Sulit', question: 'Lembaga yang berwenang memutus sengketa kewenangan lembaga negara menurut UUD NRI 1945 adalah...', options: ['MA', 'MK', 'KY', 'MPR', 'BPK'], answer: 'B', explanation: 'Kewenangan Mahkamah Konstitusi (Pasal 24C UUD 1945).' },
+        { id: 'D4', subtest: 'TIU', bab: 'Kemampuan Verbal', subbab: 'Silogisme', level: 'Sedang', question: 'Semua peserta SKD membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang tepat adalah...', options: ['Semua dari luar kota tidak bawa kartu', 'Sebagian dari luar kota wajib membawa kartu ujian', 'Semua peserta dari luar kota', 'Sebagian pembawa kartu adalah panitia', 'Tidak ada simpulan'], answer: 'B', explanation: 'Sifat umum berlaku pula pada sebagian anggota himpunan.' },
+        { id: 'D5', subtest: 'TIU', bab: 'Kemampuan Numerik', subbab: 'Operasi Bilangan & Berhitung Cepat', level: 'Sedang', question: 'Nilai dari 2026² − 2024² adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: '(2026+2024)(2026−2024) = 4050 × 2 = 8.100.' },
+        { id: 'D6', subtest: 'TIU', bab: 'Kemampuan Numerik', subbab: 'Deret Angka', level: 'Mudah', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Setiap suku dikali 2: 48 × 2 = 96.' },
+        { id: 'D7', subtest: 'TIU', bab: 'Figural', subbab: 'Ketidaksamaan gambar', level: 'Mudah', question: '[Figural - Ketidaksamaan gambar] Empat bangun berikut memiliki jumlah sisi genap (persegi, segi enam, segi delapan, belah ketupat), manakah yang berbeda?', options: ['Persegi (4 sisi)', 'Segi lima beraturan (5 sisi)', 'Segi enam (6 sisi)', 'Belah ketupat (4 sisi)', 'Segi delapan (8 sisi)'], answer: 'B', explanation: 'Segi lima memiliki 5 sisi (ganjil), sedangkan keempat bangun lainnya bersisi genap.' },
+        { id: 'D8', subtest: 'TIU', bab: 'Figural', subbab: 'Analogi figural', level: 'Sedang', question: '[Figural - Analogi figural] Segitiga putih besar berubah menjadi segitiga hitam kecil. Maka lingkaran putih besar akan berubah menjadi...', options: ['Lingkaran putih besar', 'Persegi hitam kecil', 'Lingkaran hitam kecil', 'Lingkaran hitam besar', 'Segitiga putih kecil'], answer: 'C', explanation: 'Bentuk tetap, warna berubah putih → hitam, ukuran berubah besar → kecil.' },
+        { id: 'D9', subtest: 'TIU', bab: 'Figural', subbab: 'Serial figural', level: 'Sedang', question: '[Figural - Serial figural] Titik hitam berada di sudut kiri atas (1), kanan atas (2), kanan bawah (3). Posisi titik pada kotak ke-4 adalah...', options: ['Sudut kiri bawah', 'Tengah kotak', 'Sudut kiri atas', 'Sudut kanan atas', 'Hilang'], answer: 'A', explanation: 'Titik bergerak searah jarum jam ke tiap sudut: kiri atas → kanan atas → kanan bawah → kiri bawah.' },
+        { id: 'D10', subtest: 'TIU', bab: 'Figural', subbab: 'Rotasi dan pencerminan', level: 'Sulit', question: '[Figural - Rotasi dan pencerminan] Huruf "F" diputar 90° searah jarum jam lalu dicerminkan terhadap sumbu vertikal. Hasil akhirnya mengarah ke...', options: ['Garis punggung di atas, lengan menghadap kiri bawah', 'Garis punggung di atas, lengan menghadap kanan bawah', 'Garis punggung di bawah, lengan menghadap kanan atas', 'Tetap seperti huruf F tegak', 'Garis punggung di kiri'], answer: 'A', explanation: 'Rotasi 90° searah jarum jam menempatkan punggung F di atas dan lengan ke kanan bawah; cermin vertikal membalik lengan ke kiri bawah.' },
+        { id: 'D11', subtest: 'TIU', bab: 'Figural', subbab: 'Matriks figural', level: 'Sangat Sulit', question: '[Figural - Matriks figural] Pada grid 3×3, kolom 1 berisi 1 garis, kolom 2 berisi 2 garis, kolom 3 berisi 3 garis. Baris 1 lingkaran, baris 2 persegi, baris 3 segitiga. Isi sel (baris 3, kolom 3) adalah...', options: ['Lingkaran dengan 3 garis', 'Segitiga dengan 2 garis', 'Segitiga dengan 3 garis', 'Persegi dengan 3 garis', 'Segitiga dengan 1 garis'], answer: 'C', explanation: 'Baris ke-3 menentukan bentuk (segitiga) dan kolom ke-3 menentukan jumlah garis (3).' },
+        { id: 'D12', subtest: 'TKP', bab: 'Pelayanan Publik', subbab: 'Cepat tanggap & solutif', level: 'Mudah', question: 'Loket layanan mengalami gangguan saat antrean padat. Sikap Anda...', options: ['Menutup loket', 'Minta maaf, arahkan ke loket aktif & bantu manual seperlunya', 'Diam saja', 'Menyalahkan bagian lain', 'Pulang tepat jam'], scores: [1, 5, 2, 2, 1], explanation: 'Sigap, empatik, dan solutif bernilai 5.' },
+        { id: 'D13', subtest: 'TKP', bab: 'Profesionalisme', subbab: 'Akuntabilitas hasil kerja', level: 'Sedang', question: 'Tugas mendadak muncul menjelang jam pulang. Sikap Anda...', options: ['Menolak mentah-mentah', 'Menyelesaikan dengan tanggung jawab & kabari keluarga baik-baik', 'Mengerjakan asal-asalan', 'Melempar ke orang lain', 'Menunda besok tanpa kabar'], scores: [2, 5, 1, 2, 3], explanation: 'Tanggung jawab kerja dan komunikasi yang baik.' },
+        { id: 'D14', subtest: 'TKP', bab: 'TIK', subbab: 'Pemanfaatan sistem digital', level: 'Sulit', question: 'Aplikasi pelaporan baru diterapkan dan sebagian rekan kesulitan. Langkah Anda...', options: ['Fokus sendiri', 'Mempelajari & membuat panduan singkat bagi tim', 'Kembali ke kertas', 'Menunggu pelatihan bulan depan', 'Menyuruh orang lain input'], scores: [3, 5, 1, 2, 1], explanation: 'Adaptif dan membantu rekan kerja.' },
+        { id: 'D15', subtest: 'TKP', bab: 'Anti-Radikalisme', subbab: 'Penolakan intoleransi & kekerasan', level: 'Sangat Sulit', question: 'Beredar pesan provokatif bernada intoleran di grup warga. Sikap Anda...', options: ['Ikut meneruskan', 'Mengabaikan', 'Klarifikasi santun berbasis fakta & ajak jaga kerukunan', 'Membalas kasar', 'Keluar grup tanpa kata'], scores: [1, 2, 5, 2, 3], explanation: 'Menangkal provokasi secara konstruktif.' }
       ];
       const existingNorms = new Set(db.questions.map(q => normalizeQuestionText(q.question)).filter(Boolean));
       let added = 0;
@@ -2276,6 +2502,7 @@ function jsonResponse(obj) {
       showToast(added ? `${added} soal demo dimuat` : 'Soal demo sudah ada');
     }
 
+    // ==================== 3. SIMULASI CAT (BERURUTAN SESUAI HIERARKI) ====================
     function getSelectedExamLevel() {
       const el = document.getElementById('examLevelFilter');
       return el ? el.value : 'ALL';
@@ -2286,36 +2513,51 @@ function jsonResponse(obj) {
       return (q.level || '') === levelFilter;
     }
 
-    function getAvailableSubbabsBySubtest(subFilter) {
-      const set = new Set();
-      MATERI_KISI_KISI.forEach(st => {
+    function getOrderedSubbabsBySubtest(subFilter) {
+      const list = [];
+      const seen = new Set();
+      HIERARKI_KISI_KISI.forEach(st => {
         if (subFilter !== 'ALL' && st.code !== subFilter) return;
-        st.bab.forEach(b => b.subbab.forEach(sb => set.add(sb)));
+        st.bab.forEach(b => {
+          b.subbab.forEach(sb => {
+            if (!seen.has(sb)) {
+              seen.add(sb);
+              list.push(sb);
+            }
+          });
+        });
       });
-      (KISI_KISI[subFilter] || (subFilter === 'ALL' ? Object.values(KISI_KISI).flat() : [])).forEach(sb => set.add(sb));
       db.questions.forEach(q => {
-        if (subFilter !== 'ALL' && q.subtest !== subFilter) return;
-        if (q.subbab) set.add(q.subbab);
+        const res = resolveQuestionHierarchy(q);
+        if (subFilter !== 'ALL' && res.subtest !== subFilter) return;
+        if (res.subbab && !seen.has(res.subbab)) {
+          seen.add(res.subbab);
+          list.push(res.subbab);
+        }
       });
-      return Array.from(set);
+      return list;
     }
 
     function countQuestionsForSubbab(sbName, subFilter, levelFilter = getSelectedExamLevel()) {
-      return db.questions.filter(q =>
-        (subFilter === 'ALL' || q.subtest === subFilter) &&
-        matchesExamLevel(q, levelFilter) &&
-        q.subbab === sbName
-      ).length;
+      return db.questions.filter(q => {
+        const res = resolveQuestionHierarchy(q);
+        return (subFilter === 'ALL' || res.subtest === subFilter) &&
+          matchesExamLevel(q, levelFilter) &&
+          res.subbab === sbName;
+      }).length;
     }
 
     function getFilteredPool() {
       const f = document.getElementById('examFilter').value;
       const lvl = getSelectedExamLevel();
-      return db.questions.filter(q =>
-        (f === 'ALL' || q.subtest === f) &&
-        matchesExamLevel(q, lvl) &&
-        selectedExamSubbabs.has(q.subbab)
-      );
+      return db.questions
+        .filter(q => {
+          const res = resolveQuestionHierarchy(q);
+          return (f === 'ALL' || res.subtest === f) &&
+            matchesExamLevel(q, lvl) &&
+            selectedExamSubbabs.has(res.subbab);
+        })
+        .sort((a, b) => getHierarchyRank(a) - getHierarchyRank(b));
     }
 
     function updateQuestionCountHint() {
@@ -2336,7 +2578,7 @@ function jsonResponse(obj) {
 
     function onExamSubtestChange(selectAll = true) {
       const f = document.getElementById('examFilter').value;
-      const avail = getAvailableSubbabsBySubtest(f);
+      const avail = getOrderedSubbabsBySubtest(f);
       if (selectAll) selectedExamSubbabs = new Set(avail);
       else {
         const valid = new Set(avail);
@@ -2348,21 +2590,40 @@ function jsonResponse(obj) {
     function renderExamSubbabFilter() {
       const f = document.getElementById('examFilter').value;
       const lvl = getSelectedExamLevel();
-      const list = getAvailableSubbabsBySubtest(f);
+      const allOrdered = getOrderedSubbabsBySubtest(f);
       const wrap = document.getElementById('examSubbabList');
-      document.getElementById('subbabSelectionSummary').textContent = `${selectedExamSubbabs.size}/${list.length} terpilih`;
-      wrap.innerHTML = list.map(sb => {
-        const qCnt = countQuestionsForSubbab(sb, f, lvl);
-        return `
-          <label class="filter-chip">
-            <span style="display:flex; align-items:center; gap:6px;">
-              <input type="checkbox" ${selectedExamSubbabs.has(sb) ? 'checked' : ''} onchange="toggleExamSubbab('${encodeURIComponent(sb)}')" />
-              <span>${escapeHtml(sb)}</span>
-            </span>
-            <span class="badge ${qCnt > 0 ? 'badge-green' : ''}">${qCnt}</span>
-          </label>
-        `;
-      }).join('');
+
+      document.getElementById('subbabSelectionSummary').textContent = `${selectedExamSubbabs.size}/${allOrdered.length} terpilih`;
+
+      const groupsHtml = HIERARKI_KISI_KISI
+        .filter(st => f === 'ALL' || st.code === f)
+        .map(st => {
+          return st.bab.map((b, bIdx) => {
+            const chipsHtml = b.subbab.map((sb, sbIdx) => {
+              const qCnt = countQuestionsForSubbab(sb, st.code, lvl);
+              return `
+                <label class="filter-chip">
+                  <span style="display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" ${selectedExamSubbabs.has(sb) ? 'checked' : ''} onchange="toggleExamSubbab('${encodeURIComponent(sb)}')" />
+                    <span>${bIdx + 1}.${sbIdx + 1} ${escapeHtml(sb)}</span>
+                  </span>
+                  <span class="badge ${qCnt > 0 ? 'badge-green' : ''}">${qCnt}</span>
+                </label>
+              `;
+            }).join('');
+
+            return `
+              <div class="filter-group-box">
+                <div class="filter-group-title">
+                  <span>${st.code} › ${bIdx + 1}. ${escapeHtml(b.name)}</span>
+                </div>
+                <div class="filter-subbab-grid">${chipsHtml}</div>
+              </div>
+            `;
+          }).join('');
+        }).join('');
+
+      wrap.innerHTML = groupsHtml;
       updateQuestionCountHint();
     }
 
@@ -2374,7 +2635,7 @@ function jsonResponse(obj) {
     }
 
     function selectAllExamSubbabs(state) {
-      const list = getAvailableSubbabsBySubtest(document.getElementById('examFilter').value);
+      const list = getOrderedSubbabsBySubtest(document.getElementById('examFilter').value);
       selectedExamSubbabs = state ? new Set(list) : new Set();
       renderExamSubbabFilter();
     }
@@ -2382,7 +2643,7 @@ function jsonResponse(obj) {
     function selectAvailableSubbabs() {
       const f = document.getElementById('examFilter').value;
       const lvl = getSelectedExamLevel();
-      const list = getAvailableSubbabsBySubtest(f);
+      const list = getOrderedSubbabsBySubtest(f);
       selectedExamSubbabs = new Set(list.filter(sb => countQuestionsForSubbab(sb, f, lvl) > 0));
       renderExamSubbabFilter();
     }
@@ -2438,8 +2699,8 @@ function jsonResponse(obj) {
       if (countMode === 'REAL_SKD' && f === 'ALL') {
         const quotas = { TWK: 30, TIU: 35, TKP: 45 };
         ['TWK', 'TIU', 'TKP'].forEach(st => {
-          const sp = pool.filter(q => q.subtest === st);
-          qs = qs.concat(repeatToTarget(sp.length ? sp : pool, quotas[st], true));
+          const sp = pool.filter(q => resolveQuestionHierarchy(q).subtest === st);
+          qs = qs.concat(repeatToTarget(sp.length ? sp : pool, quotas[st], shuffle));
         });
         if (shuffle) qs.sort(() => Math.random() - 0.5);
       } else {
@@ -2497,8 +2758,9 @@ function jsonResponse(obj) {
     function renderExamQuestion() {
       const idx = examState.currentIdx;
       const q = examState.questions[idx];
+      const res = resolveQuestionHierarchy(q);
       const lvlText = q.level ? ` • ${q.level}` : '';
-      document.getElementById('catSubInfo').textContent = `${q.subtest} • ${q.subbab}${lvlText}`;
+      document.getElementById('catSubInfo').textContent = `${res.subtest} › ${res.bab} › ${res.subbab}${lvlText}`;
       document.getElementById('catProgressInfo').textContent = `Soal ${idx + 1} / ${examState.questions.length}`;
 
       const qBox = document.getElementById('questionText');
@@ -2572,11 +2834,12 @@ function jsonResponse(obj) {
       const letters = ['A', 'B', 'C', 'D', 'E'];
 
       const details = examState.questions.map((q, i) => {
+        const res = resolveQuestionHierarchy(q);
         const uIdx = examState.answers[i];
         let earned = 0;
         let isCorrect = false;
 
-        if (q.subtest === 'TKP') {
+        if (res.subtest === 'TKP') {
           const scores = Array.isArray(q.scores) ? q.scores : [];
           earned = uIdx !== null ? (scores[uIdx] || 0) : 0;
           const maxScore = scores.length ? Math.max(...scores) : 5;
@@ -2586,16 +2849,16 @@ function jsonResponse(obj) {
           const cIdx = letters.indexOf(q.answer);
           isCorrect = uIdx !== null && uIdx === cIdx;
           earned = isCorrect ? 5 : 0;
-          if (q.subtest === 'TWK') scoreTWK += earned;
-          if (q.subtest === 'TIU') scoreTIU += earned;
+          if (res.subtest === 'TWK') scoreTWK += earned;
+          if (res.subtest === 'TIU') scoreTIU += earned;
         }
 
-        const key = `${q.subtest} - ${q.subbab}`;
-        if (!subbabMap[key]) subbabMap[key] = { subtest: q.subtest, subbab: q.subbab, earned: 0, max: 0, count: 0 };
+        const key = `${res.subtest} - ${res.subbab}`;
+        if (!subbabMap[key]) subbabMap[key] = { subtest: res.subtest, bab: res.bab, subbab: res.subbab, earned: 0, max: 0, count: 0 };
         subbabMap[key].earned += earned;
         subbabMap[key].max += 5;
         subbabMap[key].count += 1;
-        return { q, uIdx, earned, isCorrect, spentSec: Math.round(examState.questionTimes[i] || 0) };
+        return { q, res, uIdx, earned, isCorrect, spentSec: Math.round(examState.questionTimes[i] || 0) };
       });
 
       const totalTimeSec = examState.questionTimes.reduce((acc, s) => acc + (s || 0), 0);
@@ -2642,8 +2905,8 @@ function jsonResponse(obj) {
             return `
               <div style="border-bottom:1px solid var(--border); padding:10px 0; font-size:13px;">
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <span class="badge">${escapeHtml(d.q.subtest)}</span>
-                  ${d.q.level ? `<span class="badge">${escapeHtml(d.q.level)}</span>` : ''}
+                  <span class="badge">${escapeHtml(d.res.subtest)} › ${escapeHtml(d.res.bab)}</span>
+                  ${levelBadgeHtml(d.q.level)}
                   <span class="badge ${badgeCls}">
                     <span class="dot-indicator ${dotCls}"></span>
                     ${d.earned}/5 poin (${statusText})
@@ -2705,7 +2968,7 @@ function jsonResponse(obj) {
       db.history.forEach(h => {
         if (selId !== 'ALL' && h.id !== selId) return;
         Object.entries(h.subbabStats || {}).forEach(([k, st]) => {
-          if (!agg[k]) agg[k] = { subtest: st.subtest, subbab: st.subbab, earned: 0, max: 0 };
+          if (!agg[k]) agg[k] = { subtest: st.subtest, bab: st.bab || '', subbab: st.subbab, earned: 0, max: 0 };
           agg[k].earned += st.earned;
           agg[k].max += st.max;
         });
@@ -2714,10 +2977,11 @@ function jsonResponse(obj) {
       wrap.innerHTML = rows.map(r => {
         const pct = r.max ? Math.round((r.earned / r.max) * 100) : 0;
         const color = pct >= 80 ? '#16a34a' : (pct >= 60 ? '#d97706' : '#dc2626');
+        const labelPrefix = r.bab ? `${r.subtest} › ${r.bab}` : r.subtest;
         return `
           <div style="margin-bottom:10px;">
             <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
-              <span><span class="badge">${escapeHtml(r.subtest)}</span> <b>${escapeHtml(r.subbab)}</b></span>
+              <span><span class="badge">${escapeHtml(labelPrefix)}</span> <b>${escapeHtml(r.subbab)}</b></span>
               <b style="color:${color};">${pct}%</b>
             </div>
             <div class="prog-bar"><div class="prog-fill" style="width:${pct}%; background:${color};"></div></div>
@@ -2737,8 +3001,9 @@ function jsonResponse(obj) {
     }
 
     loadLocalDb();
+    normalizeAllStoredQuestions();
     deduplicateQuestions(false);
-    updateSubbabSelect();
+    updateManualBabSelect();
     updateMatBabSelect();
     onExamSubtestChange(true);
     document.getElementById('gasUrlInput').value = getGasUrl();

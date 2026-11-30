@@ -870,6 +870,12 @@
       object-fit: contain;
       transition: transform 0.2s ease;
     }
+
+    sup.math-sup {
+      font-size: 0.72em;
+      line-height: 0;
+      vertical-align: super;
+    }
   </style>
 </head>
 <body>
@@ -933,7 +939,7 @@
       <div id="importPanelSoal">
         <div class="card">
           <h2>Import Soal (JSON / CSV)</h2>
-          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code> sesuai format kisi-kisi terbaru (<b>Materi → Submateri → Poin</b>). Soal duplikat otomatis disaring.</p>
+          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code> sesuai format kisi-kisi terbaru (<b>Materi → Submateri → Poin</b>). Soal duplikat, awalan opsi ganda (<code>A.–E.</code>), dan notasi pangkat/pecahan otomatis dirapikan.</p>
           <input type="file" id="fileImportSoal" accept=".json,.csv" />
           <div class="btn-row">
             <button type="button" class="btn" onclick="importSoalFile()">Import Soal</button>
@@ -1977,6 +1983,28 @@ function jsonResponse(obj) {
         .replace(/'/g, '&#39;');
     }
 
+    // Menghapus awalan huruf opsi seperti "A. ", "B) ", "c. " agar tidak dobel saat dirender
+    function stripOptionPrefix(optText, idx = -1) {
+      let clean = String(optText || '').trim();
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      if (idx >= 0 && idx < letters.length) {
+        const specificRe = new RegExp(`^\\(?${letters[idx]}\\)?[\\.:\\)\\-]\\s+`, 'i');
+        if (specificRe.test(clean)) return clean.replace(specificRe, '').trim();
+      }
+      return clean.replace(/^\(?[A-Ea-e]\)?[\.:\)\-]\s+/, '').trim();
+    }
+
+    // Merapikan notasi pangkat (^2, ^3, ^{n}) dan pecahan LaTeX (\frac{a}{b}) secara aman
+    function formatMathText(str) {
+      let safe = escapeHtml(str);
+      // Ubah \frac{pembilang}{penyebut} menjadi pembilang/penyebut
+      safe = safe.replace(/\\+frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2');
+      // Ubah pangkat ^{...} atau ^angka/^huruf menjadi <sup>
+      safe = safe.replace(/\^\{([^{}]+)\}/g, '<sup class="math-sup">$1</sup>');
+      safe = safe.replace(/\^([0-9A-Za-z+\-]+)/g, '<sup class="math-sup">$1</sup>');
+      return safe;
+    }
+
     function detectCsvDelimiter(text) {
       const firstLine = (text.split(/\r?\n/).find(l => l.trim()) || '');
       const semiCount = (firstLine.match(/;/g) || []).length;
@@ -2025,6 +2053,12 @@ function jsonResponse(obj) {
         q.subtest = res.materi;
         q.submateri = res.submateri;
         q.poin = res.poin;
+        if (Array.isArray(q.options)) {
+          q.options = q.options.map((opt, idx) => stripOptionPrefix(opt, idx));
+        }
+        if (typeof q.answer === 'string') {
+          q.answer = q.answer.trim().toUpperCase();
+        }
       });
     }
 
@@ -2774,13 +2808,17 @@ function jsonResponse(obj) {
         document.getElementById('mOptImgE').value.trim()
       ];
       const hasImgOpt = optImgs.some(Boolean);
-      const opts = [
-        document.getElementById('mOptA').value.trim() || (hasImgOpt ? 'Opsi A' : ''),
-        document.getElementById('mOptB').value.trim() || (hasImgOpt ? 'Opsi B' : ''),
-        document.getElementById('mOptC').value.trim() || (hasImgOpt ? 'Opsi C' : ''),
-        document.getElementById('mOptD').value.trim() || (hasImgOpt ? 'Opsi D' : ''),
-        document.getElementById('mOptE').value.trim() || (hasImgOpt ? 'Opsi E' : '')
+      const rawOpts = [
+        document.getElementById('mOptA').value.trim(),
+        document.getElementById('mOptB').value.trim(),
+        document.getElementById('mOptC').value.trim(),
+        document.getElementById('mOptD').value.trim(),
+        document.getElementById('mOptE').value.trim()
       ];
+      const opts = rawOpts.map((val, idx) => {
+        const cleanVal = stripOptionPrefix(val, idx);
+        return cleanVal || (hasImgOpt ? `Opsi ${['A','B','C','D','E'][idx]}` : '');
+      });
       const ansRaw = document.getElementById('mAnswer').value.trim().toUpperCase();
       const explanation = document.getElementById('mExp').value.trim();
 
@@ -2883,6 +2921,7 @@ function jsonResponse(obj) {
       let optsHtml = '';
       if (hasOImg) {
         optsHtml = `<div class="detail-opt-grid">` + (q.options || []).map((opt, idx) => {
+          const cleanOpt = stripOptionPrefix(opt, idx);
           const isKey = !isTKP && q.answer === letters[idx];
           const sc = isTKP && Array.isArray(q.scores) ? q.scores[idx] : null;
           const oImg = Array.isArray(q.optionImages) ? q.optionImages[idx] : '';
@@ -2890,17 +2929,18 @@ function jsonResponse(obj) {
             <div class="detail-opt-card ${isKey ? 'correct-key' : ''}">
               <div><b>${letters[idx]}</b> ${isKey ? '<span class="badge badge-green">Kunci</span>' : ''} ${sc !== null && !Number.isNaN(sc) ? `<span class="badge">${sc} pts</span>` : ''}</div>
               ${isSafeImageUrl(oImg) ? `<img src="${escapeHtml(oImg)}" alt="Opsi ${letters[idx]}" class="opt-img-thumb zoomable-img" onclick="openImageZoom(this.src, 'Opsi ${letters[idx]}')" onerror="this.style.display='none'" />` : ''}
-              <div style="margin-top:4px;">${escapeHtml(opt)}</div>
+              <div style="margin-top:4px;">${formatMathText(cleanOpt)}</div>
             </div>
           `;
         }).join('') + `</div>`;
       } else {
         optsHtml = `<div style="margin-top:6px;">` + (q.options || []).map((opt, idx) => {
+          const cleanOpt = stripOptionPrefix(opt, idx);
           const isKey = !isTKP && q.answer === letters[idx];
           const sc = isTKP && Array.isArray(q.scores) ? q.scores[idx] : null;
           return `
             <div class="detail-opt-row ${isKey ? 'correct-key' : ''}">
-              <span><b>${letters[idx]}.</b> ${escapeHtml(opt)}</span>
+              <span><b>${letters[idx]}.</b> ${formatMathText(cleanOpt)}</span>
               <span>
                 ${isKey ? '<span class="badge badge-green">Jawaban Benar</span>' : ''}
                 ${sc !== null && !Number.isNaN(sc) ? `<span class="badge">${sc} poin</span>` : ''}
@@ -2916,12 +2956,12 @@ function jsonResponse(obj) {
             <b>Hierarki:</b> ${escapeHtml(res.materi)} → ${escapeHtml(res.submateri)}<br/>
             <b>Poin Indikator:</b> ${escapeHtml(res.poin)}
           </div>
-          <div><b>Soal Lengkap:</b> ${escapeHtml(q.question)}</div>
+          <div><b>Soal Lengkap:</b> ${formatMathText(q.question)}</div>
           ${imgHtml}
           <div style="margin-top:8px;"><b>Pilihan Jawaban:</b></div>
           ${optsHtml}
           <div style="margin-top:8px; padding:8px 10px; background:#fff; border-radius:8px; border:1px solid var(--border);">
-            <b>Pembahasan:</b> ${escapeHtml(q.explanation || 'Belum ada pembahasan.')}
+            <b>Pembahasan:</b> ${formatMathText(q.explanation || 'Belum ada pembahasan.')}
           </div>
         </div>
       `;
@@ -2989,7 +3029,7 @@ function jsonResponse(obj) {
                           <div class="bank-point-head">
                             <div class="bank-point-click" onclick="toggleBankQuestionDetailByEncoded('${encodeURIComponent(q.id)}')">
                               <div class="bank-point-text">
-                                <b>Soal ${qIdx + 1}.</b> ${escapeHtml(q.question)}
+                                <b>Soal ${qIdx + 1}.</b> ${formatMathText(q.question)}
                               </div>
                               <div class="bank-point-meta">
                                 ${levelBadgeHtml(q.level)}
@@ -3099,7 +3139,13 @@ function jsonResponse(obj) {
                   submateri: (c[1] || '').trim(),
                   poin: (c[2] || '').trim(),
                   question: (c[3] || '').trim(),
-                  options: [(c[4] || '').trim(), (c[5] || '').trim(), (c[6] || '').trim(), (c[7] || '').trim(), (c[8] || '').trim()],
+                  options: [
+                    stripOptionPrefix(c[4] || '', 0),
+                    stripOptionPrefix(c[5] || '', 1),
+                    stripOptionPrefix(c[6] || '', 2),
+                    stripOptionPrefix(c[7] || '', 3),
+                    stripOptionPrefix(c[8] || '', 4)
+                  ],
                   explanation: (c[10] || '').trim()
                 };
                 if (c[11] && isSafeImageUrl(c[11].trim())) obj.image = c[11].trim();
@@ -3115,7 +3161,13 @@ function jsonResponse(obj) {
                   subtest: mat,
                   submateri: (c[1] || '').trim(),
                   question: (c[2] || '').trim(),
-                  options: [(c[3] || '').trim(), (c[4] || '').trim(), (c[5] || '').trim(), (c[6] || '').trim(), (c[7] || '').trim()],
+                  options: [
+                    stripOptionPrefix(c[3] || '', 0),
+                    stripOptionPrefix(c[4] || '', 1),
+                    stripOptionPrefix(c[5] || '', 2),
+                    stripOptionPrefix(c[6] || '', 3),
+                    stripOptionPrefix(c[7] || '', 4)
+                  ],
                   explanation: (c[9] || '').trim()
                 };
                 if (c[10] && isSafeImageUrl(c[10].trim())) obj.image = c[10].trim();
@@ -3148,6 +3200,12 @@ function jsonResponse(obj) {
             item.subtest = resolved.materi;
             item.submateri = resolved.submateri;
             item.poin = resolved.poin;
+            if (Array.isArray(item.options)) {
+              item.options = item.options.map((opt, oIdx) => stripOptionPrefix(opt, oIdx));
+            }
+            if (typeof item.answer === 'string') {
+              item.answer = item.answer.trim().toUpperCase();
+            }
             if (item.image && !isSafeImageUrl(item.image)) delete item.image;
             if (Array.isArray(item.optionImages)) {
               item.optionImages = item.optionImages.map(u => isSafeImageUrl(u) ? String(u).trim() : '');
@@ -3226,7 +3284,7 @@ function jsonResponse(obj) {
         { id: 'D26_6', materi: 'TIU', submateri: 'Verbal - Silogisme', poin: 'Penarikan kesimpulan: tentukan hal yang pasti benar berdasarkan seluruh premis.', level: 'Sedang', question: 'Semua peserta SKD wajib membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang pasti benar adalah...', options: ['Semua peserta dari luar kota tidak membawa kartu ujian', 'Sebagian peserta dari luar kota wajib membawa kartu ujian', 'Semua peserta SKD berasal dari luar kota', 'Sebagian pembawa kartu adalah panitia', 'Tidak dapat ditarik kesimpulan'], answer: 'B', explanation: 'Kewajiban membawa kartu berlaku bagi seluruh anggota himpunan peserta SKD, termasuk sebagian yang dari luar kota.' },
         { id: 'D26_7', materi: 'TIU', submateri: 'Verbal - Penalaran Induktif', poin: 'Membuat generalisasi yang paling didukung oleh data.', level: 'Sedang', question: 'Dalam 4 tahun terakhir, unit layanan yang menerapkan antrean daring mengalami penurunan waktu tunggu rata-rata dari 45 menit menjadi 12 menit. Generalisasi yang paling didukung data adalah...', options: ['Antrean daring menghapus seluruh keluhan masyarakat', 'Penerapan antrean daring berkorelasi dengan berkurangnya waktu tunggu layanan', 'Semua unit layanan pasti tanpa antrean', 'Layanan tatap muka tidak lagi dibutuhkan', 'Waktu tunggu tahun depan pasti 0 menit'], answer: 'B', explanation: 'Generalisasi harus proporsional dan tidak mutlak melampaui data.' },
         { id: 'D26_8', materi: 'TIU', submateri: 'Verbal - Analitis', poin: 'Menyusun urutan berdasarkan syarat: sebelum-sesudah, lebih tinggi-rendah, atau posisi.', level: 'Sulit', question: 'Lima peserta (A, B, C, D, E) selesai ujian berurutan. A selesai sebelum B, C selesai setelah D tetapi sebelum A, dan E selesai paling akhir. Peserta yang selesai paling awal adalah...', options: ['A', 'B', 'C', 'D', 'E'], answer: 'D', explanation: 'Urutan dari paling awal: D → C → A → B → E.' },
-        { id: 'D26_9', materi: 'TIU', submateri: 'Numerik - Berhitung', poin: 'Operasi dasar: penjumlahan, pengurangan, perkalian, dan pembagian.', level: 'Mudah', question: 'Nilai dari 2026² − 2024² adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: '(2026 + 2024)(2026 − 2024) = 4050 × 2 = 8.100.' },
+        { id: 'D26_9', materi: 'TIU', submateri: 'Numerik - Berhitung', poin: 'Operasi dasar: penjumlahan, pengurangan, perkalian, dan pembagian.', level: 'Mudah', question: 'Nilai dari 2026^2 − 2024^2 adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: '(2026 + 2024)(2026 − 2024) = 4050 × 2 = 8.100.' },
         { id: 'D26_10', materi: 'TIU', submateri: 'Numerik - Deret Angka', poin: 'Rasio/perkalian atau pembagian dengan bilangan tertentu.', level: 'Mudah', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Pola rasio ×2: 48 × 2 = 96.' },
         { id: 'D26_11', materi: 'TIU', submateri: 'Numerik - Perbandingan Kuantitatif', poin: 'Membandingkan dua nilai atau dua ekspresi kuantitatif.', level: 'Sedang', question: 'Jika P = 37,5% dari 80 dan Q = 3/5 dari 50, maka hubungan P dan Q adalah...', options: ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', 'Informasi tidak cukup'], answer: 'C', explanation: 'P = (3/8) × 80 = 30 dan Q = (3/5) × 50 = 30, sehingga P = Q.' },
         { id: 'D26_12', materi: 'TIU', submateri: 'Numerik - Soal Cerita', poin: 'Pekerjaan bersama, waktu, kecepatan, jarak, dan debit sederhana.', level: 'Sulit', question: 'Sebuah pekerjaan dapat diselesaikan oleh Ani dalam 12 hari dan oleh Budi dalam 6 hari. Jika mereka bekerja bersama, pekerjaan selesai dalam...', options: ['3 hari', '4 hari', '5 hari', '6 hari', '9 hari'], answer: 'B', explanation: '1/t = 1/12 + 1/6 = 3/12 = 1/4 → t = 4 hari.' },
@@ -3609,7 +3667,7 @@ function jsonResponse(obj) {
       document.getElementById('catProgressInfo').textContent = `Soal ${idx + 1} / ${examState.questions.length}`;
 
       const qBox = document.getElementById('questionText');
-      qBox.innerHTML = `<div><b>${idx + 1}.</b> ${escapeHtml(q.question)}</div>`;
+      qBox.innerHTML = `<div><b>${idx + 1}.</b> ${formatMathText(q.question)}</div>`;
       if (hasQuestionImage(q)) {
         qBox.innerHTML += `<div class="q-image-box"><img src="${escapeHtml(q.image)}" alt="Gambar soal" class="zoomable-img" onclick="openImageZoom(this.src, 'Gambar Soal')" onerror="this.parentElement.style.display='none'" /><div style="font-size:11px; color:var(--muted); margin-top:4px;">Ketuk gambar untuk memperbesar</div></div>`;
       }
@@ -3620,6 +3678,7 @@ function jsonResponse(obj) {
       const letters = ['A', 'B', 'C', 'D', 'E'];
 
       optWrap.innerHTML = q.options.map((opt, i) => {
+        const cleanOpt = stripOptionPrefix(opt, i);
         const sel = examState.answers[idx] === i ? 'selected' : '';
         const imgUrl = Array.isArray(q.optionImages) ? (q.optionImages[i] || '').trim() : '';
         if (useImg) {
@@ -3627,11 +3686,11 @@ function jsonResponse(obj) {
             <div class="opt-item ${sel}" onclick="selectOption(${i})">
               <b>${letters[i]}</b>
               ${isSafeImageUrl(imgUrl) ? `<img src="${escapeHtml(imgUrl)}" alt="Opsi ${letters[i]}" class="opt-img-thumb" onerror="this.style.display='none'" />` : ''}
-              <span style="font-size:12px; margin-top:4px;">${escapeHtml(opt)}</span>
+              <span style="font-size:12px; margin-top:4px;">${formatMathText(cleanOpt)}</span>
             </div>
           `;
         }
-        return `<div class="opt-item ${sel}" onclick="selectOption(${i})"><b>${letters[i]}.</b> <span>${escapeHtml(opt)}</span></div>`;
+        return `<div class="opt-item ${sel}" onclick="selectOption(${i})"><b>${letters[i]}.</b> <span>${formatMathText(cleanOpt)}</span></div>`;
       }).join('');
 
       document.getElementById('navGrid').innerHTML = examState.questions.map((_, i) => {
@@ -3716,7 +3775,7 @@ function jsonResponse(obj) {
         let maxPts = 5;
         let isCorrect = false;
         let keyLabel = '';
-        let userLabel = uIdx !== null ? `${letters[uIdx]}. ${q.options[uIdx] || ''}` : 'Tidak dijawab';
+        let userLabel = uIdx !== null ? `${letters[uIdx]}. ${stripOptionPrefix(q.options[uIdx] || '', uIdx)}` : 'Tidak dijawab';
 
         if (res.materi === 'TKP') {
           const scores = Array.isArray(q.scores) ? q.scores : [];
@@ -3727,7 +3786,7 @@ function jsonResponse(obj) {
           const bestIdx = scores.indexOf(maxPts);
           keyLabel = bestIdx >= 0 ? `${letters[bestIdx]} (skor ${maxPts})` : `Skor maks ${maxPts}`;
           if (uIdx !== null && Array.isArray(q.scores)) {
-            userLabel = `${letters[uIdx]}. ${q.options[uIdx] || ''} (${q.scores[uIdx] || 0} poin)`;
+            userLabel = `${letters[uIdx]}. ${stripOptionPrefix(q.options[uIdx] || '', uIdx)} (${q.scores[uIdx] || 0} poin)`;
           }
         } else {
           const cIdx = letters.indexOf(q.answer);
@@ -3735,7 +3794,7 @@ function jsonResponse(obj) {
           earned = isCorrect ? 5 : 0;
           if (res.materi === 'TWK') scoreTWK += earned;
           if (res.materi === 'TIU') scoreTIU += earned;
-          keyLabel = cIdx >= 0 ? `${letters[cIdx]}. ${q.options[cIdx] || ''}` : (q.answer || '-');
+          keyLabel = cIdx >= 0 ? `${letters[cIdx]}. ${stripOptionPrefix(q.options[cIdx] || '', cIdx)}` : (q.answer || '-');
         }
 
         if (q.id) {
@@ -3840,13 +3899,13 @@ function jsonResponse(obj) {
                   <span style="font-size:11px; color:var(--muted);">${d.spentSec} dtk</span>
                 </div>
                 <div style="font-size:11.5px; color:var(--muted); margin-top:4px;"><b>Poin Kisi-Kisi:</b> ${escapeHtml(d.res.poin)}</div>
-                <div style="margin-top:6px;"><b>${idx + 1}.</b> ${escapeHtml(d.q.question)}</div>
+                <div style="margin-top:6px;"><b>${idx + 1}.</b> ${formatMathText(d.q.question)}</div>
                 ${hasQuestionImage(d.q) ? `<div class="q-image-box" style="margin-top:6px;"><img src="${escapeHtml(d.q.image)}" alt="Gambar soal" class="zoomable-img" onclick="openImageZoom(this.src, 'Gambar Soal')" onerror="this.parentElement.style.display='none'" /></div>` : ''}
                 <div style="margin-top:6px; font-size:12.5px;">
-                  <div><b>Jawaban Anda:</b> <span style="color:${d.isCorrect ? '#15803d' : '#b91c1c'}; font-weight:700;">${escapeHtml(d.userLabel)}</span></div>
-                  <div><b>Kunci / Terbaik:</b> <span style="color:#15803d; font-weight:700;">${escapeHtml(d.keyLabel)}</span></div>
+                  <div><b>Jawaban Anda:</b> <span style="color:${d.isCorrect ? '#15803d' : '#b91c1c'}; font-weight:700;">${formatMathText(d.userLabel)}</span></div>
+                  <div><b>Kunci / Terbaik:</b> <span style="color:#15803d; font-weight:700;">${formatMathText(d.keyLabel)}</span></div>
                 </div>
-                <div style="color:var(--muted); margin-top:4px;">Pembahasan: ${escapeHtml(d.q.explanation || '-')}</div>
+                <div style="color:var(--muted); margin-top:4px;">Pembahasan: ${formatMathText(d.q.explanation || '-')}</div>
               </div>
             `;
           }).join('')}

@@ -1287,6 +1287,7 @@
             <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearHistory()">Hapus Semua Riwayat</button>
           </div>
         </div>
+        <div id="historySummaryStats" style="margin-top:10px;"></div>
         <div id="historyTableWrap" style="margin-top:10px; overflow-x:auto;"></div>
       </div>
 
@@ -1413,8 +1414,6 @@ function jsonResponse(obj) {
   </nav>
 
   <script>
-    // HIERARKI KISI-KISI SKD PNS 2026 (KEPMENPANRB 674 TAHUN 2026)
-    // Urutan: MATERI -> SUBMATERI -> POIN PEMBELAJARAN (+ TIPS CEPAT)
     const HIERARKI_KISI_KISI = [
       {
         code: 'TWK',
@@ -1778,7 +1777,6 @@ function jsonResponse(obj) {
       }
     ];
 
-    // Pemetaan otomatis nama submateri lama ke format Kisi-Kisi SKD 2026
     const SUBMATERI_ALIASES = {
       'pilar negara': 'Empat Konsensus Kebangsaan',
       'pancasila': 'Empat Konsensus Kebangsaan',
@@ -1909,6 +1907,7 @@ function jsonResponse(obj) {
       const u = String(url || '').trim();
       if (!u) return false;
       if (/^(javascript|data:text\/html|vbscript):/i.test(u)) return false;
+      if (/^data:/i.test(u) && !/^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);base64,/i.test(u)) return false;
       return true;
     }
 
@@ -1983,7 +1982,6 @@ function jsonResponse(obj) {
         .replace(/'/g, '&#39;');
     }
 
-    // Menghapus awalan huruf opsi seperti "A. ", "B) ", "c. " agar tidak dobel saat dirender
     function stripOptionPrefix(optText, idx = -1) {
       let clean = String(optText || '').trim();
       const letters = ['A', 'B', 'C', 'D', 'E'];
@@ -1994,12 +1992,9 @@ function jsonResponse(obj) {
       return clean.replace(/^\(?[A-Ea-e]\)?[\.:\)\-]\s+/, '').trim();
     }
 
-    // Merapikan notasi pangkat (^2, ^3, ^{n}) dan pecahan LaTeX (\frac{a}{b}) secara aman
     function formatMathText(str) {
       let safe = escapeHtml(str);
-      // Ubah \frac{pembilang}{penyebut} menjadi pembilang/penyebut
       safe = safe.replace(/\\+frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2');
-      // Ubah pangkat ^{...} atau ^angka/^huruf menjadi <sup>
       safe = safe.replace(/\^\{([^{}]+)\}/g, '<sup class="math-sup">$1</sup>');
       safe = safe.replace(/\^([0-9A-Za-z+\-]+)/g, '<sup class="math-sup">$1</sup>');
       return safe;
@@ -2012,28 +2007,37 @@ function jsonResponse(obj) {
       return commaCount > semiCount ? ',' : ';';
     }
 
-    function parseDelimitedLine(line, sep = ';') {
-      const out = [];
+    function parseDelimitedText(text, sep = ';') {
+      const rows = [];
+      let row = [];
       let cur = '';
       let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
+      const s = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
         if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
+          if (inQuotes && s[i + 1] === '"') {
             cur += '"';
             i++;
           } else {
             inQuotes = !inQuotes;
           }
         } else if (ch === sep && !inQuotes) {
-          out.push(cur);
+          row.push(cur);
+          cur = '';
+        } else if (ch === '\n' && !inQuotes) {
+          row.push(cur);
+          if (row.some(cell => cell.trim() !== '')) rows.push(row);
+          row = [];
           cur = '';
         } else {
           cur += ch;
         }
       }
-      out.push(cur);
-      return out;
+      row.push(cur);
+      if (row.some(cell => cell.trim() !== '')) rows.push(row);
+      return rows;
     }
 
     function levelBadgeHtml(level) {
@@ -2335,7 +2339,6 @@ function jsonResponse(obj) {
       document.getElementById('manualSoalArrow').classList.toggle('open', manualSoalOpen);
     }
 
-    // DROPDOWN HIERARKI: MATERI -> SUBMATERI -> POIN
     function updateManualSubmateriSelect() {
       const mCode = document.getElementById('mMateri').value;
       const mObj = getMateriObj(mCode);
@@ -2424,7 +2427,10 @@ function jsonResponse(obj) {
 
     function openMateriReader(materiCode, submateriName, topicIdx = 0, highlightPoinIdx = -1) {
       autoSaveReaderNote(false);
-      activeReader = { materi: materiCode, submateri: submateriName, topicIndex: topicIdx, highlightPoinIdx };
+      const topics = getTopicsForSubmateri(materiCode, submateriName);
+      const safeIdx = topicIdx >= 0 && topicIdx < topics.length ? topicIdx : 0;
+      activeReader = { materi: materiCode, submateri: submateriName, topicIndex: safeIdx, highlightPoinIdx };
+
       const panel = document.getElementById('materiReaderPanel');
       panel.classList.remove('hidden');
 
@@ -2432,9 +2438,6 @@ function jsonResponse(obj) {
       document.getElementById('readerSubmateriTitle').textContent = submateriName;
       const mObj = getMateriObj(materiCode);
       document.getElementById('readerMateriInfo').textContent = `Materi: ${mObj ? mObj.title : materiCode}`;
-
-      const topics = getTopicsForSubmateri(materiCode, submateriName);
-      if (topicIdx >= topics.length) activeReader.topicIndex = 0;
 
       const pillsEl = document.getElementById('readerTopicPills');
       if (topics.length > 1) {
@@ -2449,7 +2452,9 @@ function jsonResponse(obj) {
         pillsEl.innerHTML = '';
       }
 
-      renderActiveTopicDetail(topics[activeReader.topicIndex]);
+      if (topics[activeReader.topicIndex]) {
+        renderActiveTopicDetail(topics[activeReader.topicIndex]);
+      }
       panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
@@ -2458,7 +2463,7 @@ function jsonResponse(obj) {
       activeReader.topicIndex = idx;
       const topics = getTopicsForSubmateri(activeReader.materi, activeReader.submateri);
       document.querySelectorAll('.topic-pill').forEach((el, i) => el.classList.toggle('active', i === idx));
-      renderActiveTopicDetail(topics[idx]);
+      if (topics[idx]) renderActiveTopicDetail(topics[idx]);
     }
 
     function renderActiveTopicDetail(topic) {
@@ -2517,7 +2522,7 @@ function jsonResponse(obj) {
       touchAndSave({ syncCloud: true });
       renderMateri();
       const topics = getTopicsForSubmateri(activeReader.materi, activeReader.submateri);
-      renderActiveTopicDetail(topics[activeReader.topicIndex]);
+      if (topics[activeReader.topicIndex]) renderActiveTopicDetail(topics[activeReader.topicIndex]);
       showToast(!allDone ? 'Seluruh poin submateri ditandai selesai' : 'Centang poin dilepas');
     }
 
@@ -2714,9 +2719,9 @@ function jsonResponse(obj) {
           } else {
             const text = e.target.result;
             const sep = detectCsvDelimiter(text);
-            const lines = text.split(/\r?\n/).filter(l => l.trim());
-            for (let i = 1; i < lines.length; i++) {
-              const c = parseDelimitedLine(lines[i], sep);
+            const rows = parseDelimitedText(text, sep);
+            for (let i = 1; i < rows.length; i++) {
+              const c = rows[i];
               if (c.length < 4) continue;
               items.push({
                 materi: (c[0] || 'TWK').trim().toUpperCase(),
@@ -2971,6 +2976,8 @@ function jsonResponse(obj) {
       const kw = (document.getElementById('bankSearchInput')?.value || '').trim().toLowerCase();
       const lvlFilter = document.getElementById('bankLevelFilter')?.value || 'ALL';
       const hasKw = kw.length > 0 || lvlFilter !== 'ALL';
+      const seenSet = new Set(db.seenQuestionIds || []);
+      const weakSet = new Set(db.weakQuestionIds || []);
 
       document.getElementById('totalQCount').textContent = db.questions.length;
       const wrap = document.getElementById('bankList');
@@ -3024,6 +3031,8 @@ function jsonResponse(obj) {
                   ? `<ol class="bank-point-list">${pQuestions.map((q, qIdx) => {
                       const isExpanded = expandedBankIds.has(q.id);
                       const hasImgAny = hasQuestionImage(q) || hasOptionImages(q);
+                      const isWeak = weakSet.has(q.id);
+                      const isSeen = seenSet.has(q.id);
                       return `
                         <li class="bank-point-item">
                           <div class="bank-point-head">
@@ -3033,6 +3042,7 @@ function jsonResponse(obj) {
                               </div>
                               <div class="bank-point-meta">
                                 ${levelBadgeHtml(q.level)}
+                                ${isWeak ? '<span class="badge badge-red">Perlu Diulang</span>' : (isSeen ? '<span class="badge badge-green">Sudah Dikerjakan</span>' : '')}
                                 ${hasImgAny ? '<span class="badge badge-amber">🖼️ Gambar</span>' : ''}
                                 <span class="badge">${isExpanded ? 'Tutup Detail ▲' : 'Lihat Detail ▼'}</span>
                               </div>
@@ -3089,6 +3099,10 @@ function jsonResponse(obj) {
 
     function deleteQuestionByEncoded(encId) {
       const id = decodeURIComponent(encId);
+      if (examState && !examState.isFinished) {
+        showToast('Selesaikan atau kumpulkan simulasi aktif dulu sebelum menghapus soal');
+        return;
+      }
       db.questions = db.questions.filter(q => q.id !== id);
       db.weakQuestionIds = (db.weakQuestionIds || []).filter(wid => wid !== id);
       db.seenQuestionIds = (db.seenQuestionIds || []).filter(sid => sid !== id);
@@ -3099,6 +3113,10 @@ function jsonResponse(obj) {
     }
 
     function confirmClearQuestions() {
+      if (examState && !examState.isFinished) {
+        showToast('Selesaikan atau kumpulkan simulasi aktif dulu sebelum menghapus soal');
+        return;
+      }
       openConfirm('Hapus Semua Soal', 'Hapus seluruh soal dari bank soal?', () => {
         db.questions = [];
         db.weakQuestionIds = [];
@@ -3123,12 +3141,12 @@ function jsonResponse(obj) {
           } else {
             const text = e.target.result;
             const sep = detectCsvDelimiter(text);
-            const lines = text.split(/\r?\n/).filter(l => l.trim());
-            const headerCols = parseDelimitedLine(lines[0], sep).map(h => h.trim().toLowerCase());
+            const rows = parseDelimitedText(text, sep);
+            const headerCols = (rows[0] || []).map(h => h.trim().toLowerCase());
             const hasPoinCol = headerCols.includes('poin');
 
-            for (let i = 1; i < lines.length; i++) {
-              const c = parseDelimitedLine(lines[i], sep);
+            for (let i = 1; i < rows.length; i++) {
+              const c = rows[i];
               if (c.length < 9) continue;
               const mat = (c[0] || 'TWK').trim().toUpperCase();
               let obj;
@@ -3149,6 +3167,7 @@ function jsonResponse(obj) {
                   explanation: (c[10] || '').trim()
                 };
                 if (c[11] && isSafeImageUrl(c[11].trim())) obj.image = c[11].trim();
+                if (c[12] && c[12].trim()) obj.level = c[12].trim();
                 if (mat === 'TKP') {
                   const sc = (c[9] || '').trim().split(',').map(n => parseInt(n.trim(), 10));
                   obj.scores = sc.length === 5 && !sc.some(isNaN) ? sc : [1, 2, 3, 4, 5];
@@ -3171,6 +3190,7 @@ function jsonResponse(obj) {
                   explanation: (c[9] || '').trim()
                 };
                 if (c[10] && isSafeImageUrl(c[10].trim())) obj.image = c[10].trim();
+                if (c[11] && c[11].trim()) obj.level = c[11].trim();
                 if (mat === 'TKP') {
                   const sc = (c[8] || '').trim().split(',').map(n => parseInt(n.trim(), 10));
                   obj.scores = sc.length === 5 && !sc.some(isNaN) ? sc : [1, 2, 3, 4, 5];
@@ -3273,14 +3293,12 @@ function jsonResponse(obj) {
 
     function loadDemoQuestions() {
       const demos = [
-        // TWK (5 Submateri)
         { id: 'D26_1', materi: 'TWK', submateri: 'Nasionalisme', poin: 'Persatuan dan kesatuan: menjaga keutuhan NKRI, menghindari tindakan yang memecah belah, serta mengutamakan kepentingan bersama.', level: 'Mudah', question: 'Dalam musyawarah warga yang beragam latar belakang, sikap yang paling mencerminkan nasionalisme adalah...', options: ['Memaksakan kehendak mayoritas', 'Mengutamakan mufakat demi kepentingan bersama', 'Menyerahkan keputusan ke satu tokoh saja', 'Membatalkan kegiatan bersama', 'Memisah tiap kelompok'], answer: 'B', explanation: 'Musyawarah mufakat memperkuat persatuan dan mengutamakan kepentingan bersama.' },
         { id: 'D26_2', materi: 'TWK', submateri: 'Integritas', poin: 'Anti gratifikasi dan konflik kepentingan: menolak pemberian yang berkaitan dengan jabatan dan menghindari keputusan yang menguntungkan diri/keluarga.', level: 'Sedang', question: 'Seorang rekanan proyek mengirimkan parsel bernilai tinggi ke rumah panitia pengadaan sebelum pengumuman pemenang. Sikap berintegritas adalah...', options: ['Menerima sebagai rezeki', 'Membagikan ke staf kantor', 'Menolak secara sopan dan melaporkannya ke UPG/KPK sesuai prosedur', 'Menyimpannya sampai proyek selesai', 'Mengembalikan diam-diam tanpa catatan'], answer: 'C', explanation: 'Gratifikasi yang berhubungan dengan jabatan wajib ditolak dan dilaporkan melalui mekanisme resmi.' },
         { id: 'D26_3', materi: 'TWK', submateri: 'Bela Negara', poin: 'Bela negara nonmiliter: belajar/ bekerja dengan baik, menangkal hoaks, menjaga fasilitas umum, membayar pajak sesuai ketentuan, serta ikut menjaga ketertiban.', level: 'Mudah', question: 'Wujud nyata bela negara nonmiliter bagi ASN atau warga negara di ruang digital adalah...', options: ['Menyebarkan berita sensasional lebih dulu', 'Memverifikasi kebenaran informasi sebelum membagikan dan menangkal hoaks', 'Menutup diri dari perkembangan teknologi', 'Berdebat kasar di media sosial', 'Mengabaikan aturan etika digital'], answer: 'B', explanation: 'Menangkal hoaks dan menjaga ketertiban ruang publik merupakan bela negara nonmiliter.' },
         { id: 'D26_4', materi: 'TWK', submateri: 'Empat Konsensus Kebangsaan', poin: 'UUD NRI Tahun 1945: konstitusi/hukum dasar tertulis; pahami Pembukaan, tujuan negara, hak dan kewajiban warga negara, serta prinsip penyelenggaraan negara.', level: 'Sulit', question: 'Lembaga negara yang berwenang menguji undang-undang terhadap UUD NRI Tahun 1945 serta memutus sengketa kewenangan lembaga negara adalah...', options: ['Mahkamah Agung', 'Mahkamah Konstitusi', 'Komisi Yudisial', 'Majelis Permusyawaratan Rakyat', 'Badan Pemeriksa Keuangan'], answer: 'B', explanation: 'Pasal 24C UUD NRI 1945 mengatur kewenangan Mahkamah Konstitusi.' },
         { id: 'D26_5', materi: 'TWK', submateri: 'Bahasa Indonesia', poin: 'Kalimat efektif: hemat kata, logis, jelas, sejajar, dan tidak bermakna ganda.', level: 'Sedang', question: 'Manakah kalimat efektif yang paling tepat sesuai kaidah Bahasa Indonesia?', options: ['Para hadirin sekalian dimohon berdiri.', 'Demi untuk kelancaran acara, peserta harap tenang.', 'Agar acara berjalan lancar, peserta dimohon tenang.', 'Bagi semua peserta-peserta wajib hadir tepat waktu.', 'Rapat itu membahas tentang masalah anggaran.'], answer: 'C', explanation: 'Kalimat (C) hemat kata, tidak pleonastis, dan memiliki struktur subjek-predikat jelas.' },
 
-        // TIU (10 Submateri)
         { id: 'D26_6', materi: 'TIU', submateri: 'Verbal - Silogisme', poin: 'Penarikan kesimpulan: tentukan hal yang pasti benar berdasarkan seluruh premis.', level: 'Sedang', question: 'Semua peserta SKD wajib membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang pasti benar adalah...', options: ['Semua peserta dari luar kota tidak membawa kartu ujian', 'Sebagian peserta dari luar kota wajib membawa kartu ujian', 'Semua peserta SKD berasal dari luar kota', 'Sebagian pembawa kartu adalah panitia', 'Tidak dapat ditarik kesimpulan'], answer: 'B', explanation: 'Kewajiban membawa kartu berlaku bagi seluruh anggota himpunan peserta SKD, termasuk sebagian yang dari luar kota.' },
         { id: 'D26_7', materi: 'TIU', submateri: 'Verbal - Penalaran Induktif', poin: 'Membuat generalisasi yang paling didukung oleh data.', level: 'Sedang', question: 'Dalam 4 tahun terakhir, unit layanan yang menerapkan antrean daring mengalami penurunan waktu tunggu rata-rata dari 45 menit menjadi 12 menit. Generalisasi yang paling didukung data adalah...', options: ['Antrean daring menghapus seluruh keluhan masyarakat', 'Penerapan antrean daring berkorelasi dengan berkurangnya waktu tunggu layanan', 'Semua unit layanan pasti tanpa antrean', 'Layanan tatap muka tidak lagi dibutuhkan', 'Waktu tunggu tahun depan pasti 0 menit'], answer: 'B', explanation: 'Generalisasi harus proporsional dan tidak mutlak melampaui data.' },
         { id: 'D26_8', materi: 'TIU', submateri: 'Verbal - Analitis', poin: 'Menyusun urutan berdasarkan syarat: sebelum-sesudah, lebih tinggi-rendah, atau posisi.', level: 'Sulit', question: 'Lima peserta (A, B, C, D, E) selesai ujian berurutan. A selesai sebelum B, C selesai setelah D tetapi sebelum A, dan E selesai paling akhir. Peserta yang selesai paling awal adalah...', options: ['A', 'B', 'C', 'D', 'E'], answer: 'D', explanation: 'Urutan dari paling awal: D → C → A → B → E.' },
@@ -3292,13 +3310,12 @@ function jsonResponse(obj) {
         { id: 'D26_14', materi: 'TIU', submateri: 'Figural - Analogi', poin: 'Perubahan warna atau arsiran: bagian berubah hitam-putih, pola arsiran berubah, atau warna antarunsur bertukar.', level: 'Sedang', question: '[Figural - Analogi] Segitiga putih besar : segitiga hitam kecil = lingkaran putih besar : ...', options: ['Lingkaran putih besar', 'Persegi hitam kecil', 'Lingkaran hitam kecil', 'Lingkaran hitam besar', 'Segitiga putih kecil'], answer: 'C', explanation: 'Bentuk tetap, warna berubah putih → hitam, ukuran berubah besar → kecil.' },
         { id: 'D26_15', materi: 'TIU', submateri: 'Figural - Penalaran Matriks', poin: 'Hubungan bentuk dan isi: bentuk luar tetap sementara isi berubah, atau sebaliknya.', level: 'Sangat Sulit', question: '[Figural - Penalaran Matriks] Pada grid 3×3, kolom 1 berisi 1 garis, kolom 2 berisi 2 garis, kolom 3 berisi 3 garis. Baris 1 lingkaran, baris 2 persegi, baris 3 segitiga. Isi sel (baris 3, kolom 3) adalah...', options: ['Lingkaran dengan 3 garis', 'Segitiga dengan 2 garis', 'Segitiga dengan 3 garis', 'Persegi dengan 3 garis', 'Segitiga dengan 1 garis'], answer: 'C', explanation: 'Baris ke-3 menentukan bentuk (segitiga) dan kolom ke-3 menentukan jumlah garis (3).' },
 
-        // TKP (6 Submateri)
-        { id: 'D26_16', materi: 'TKP', submateri: 'Pelayanan Publik', poin: 'Respons cepat dan tepat terhadap pertanyaan atau keluhan.', level: 'Mudah', question: 'Loket layanan mengalami gangguan sistem saat antrean padat. Sikap Anda sebagai petugas pelayanan adalah...', options: ['Menutup loket tanpa penjelasan', 'Meminta maaf, menjelaskan estimasi perbaikan, dan mengarahkan ke jalur layanan alternatif', 'Diam saja menunggu sistem normal', 'Menyalahkan bagian IT di depan pemohon', 'Meminta pemohon pulang saja'], scores: [1, 5, 2, 1, 2], explanation: 'Komunikatif, empatik, dan memberikan solusi alternatif bernilai 5.' },
-        { id: 'D26_17', materi: 'TKP', submateri: 'Jejaring Kerja', poin: 'Kolaborasi lintas unit/tim untuk mencapai target bersama.', level: 'Sedang', question: 'Target laporan lintas divisi terhambat karena perbedaan format data antarunit. Langkah Anda...', options: ['Mengerjakan versi divisi sendiri saja', 'Menginisiasi koordinasi singkat lintas unit untuk menyepakati format standar bersama', 'Menunggu pimpinan menegur', 'Menyalahkan unit lain yang terlambat', 'Menunda pengumpulan tanpa konfirmasi'], scores: [2, 5, 2, 1, 1], explanation: 'Koordinasi aktif dan menyepakati solusi bersama bernilai 5.' },
-        { id: 'D26_18', materi: 'TKP', submateri: 'Sosial Budaya', poin: 'Menghargai perbedaan suku, agama, budaya, bahasa, usia, dan latar belakang.', level: 'Mudah', question: 'Anda ditempatkan di daerah dengan adat istiadat dan bahasa daerah yang berbeda dari asal Anda. Sikap Anda...', options: ['Meminta mutasi segera', 'Menghormati budaya setempat, belajar beradaptasi, dan tetap menjunjung aturan kerja', 'Hanya bergaul dengan rekan sedaerah', 'Menganggap budaya asal paling unggul', 'Mengabaikan norma sosial sekitar'], scores: [1, 5, 2, 1, 2], explanation: 'Inklusif, adaptif, dan menghormati keberagaman bernilai 5.' },
-        { id: 'D26_19', materi: 'TKP', submateri: 'Adaptasi terhadap Perkembangan TIK', poin: 'Cepat mempelajari aplikasi, sistem, dan prosedur digital baru.', level: 'Sedang', question: 'Instansi meluncurkan aplikasi persuratan elektronik baru dan sebagian rekan senior kesulitan menggunakannya. Langkah Anda...', options: ['Fokus menyelesaikan pekerjaan sendiri', 'Mempelajari fitur aplikasi dengan cepat dan membuat panduan ringkas untuk membantu rekan tim', 'Tetap memakai cara manual', 'Menunggu pelatihan tahun depan', 'Meminta staf honorer mengerjakan semua'], scores: [3, 5, 1, 2, 1], explanation: 'Cepat beradaptasi dengan TIK sekaligus membantu rekan kerja secara proporsional bernilai 5.' },
-        { id: 'D26_20', materi: 'TKP', submateri: 'Profesionalisme', poin: 'Bekerja sesuai standar, target, dan tenggat waktu.', level: 'Sedang', question: 'Tugas analisis mendadak diberikan pimpinan dengan tenggat waktu ketat saat Anda juga memiliki pekerjaan rutin. Sikap Anda...', options: ['Menolak tugas baru karena bukan jadwalnya', 'Menyusun skala prioritas, mengatur waktu kerja secara efektif, dan menyelesaikan keduanya sesuai standar', 'Mengerjakan asal selesai agar cepat', 'Melimpahkan pekerjaan rutin ke rekan tanpa izin', 'Menunda tanpa memberi kabar'], scores: [1, 5, 2, 1, 2], explanation: 'Manajemen prioritas dan akuntabilitas kualitas kerja bernilai 5.' },
-        { id: 'D26_21', materi: 'TKP', submateri: 'Anti Radikalisme', poin: 'Bersikap kritis terhadap ajakan intoleran dan informasi provokatif.', level: 'Sulit', question: 'Di grup percakapan lingkungan kerja beredar tautan artikel provokatif yang mengajak menolak kelompok tertentu. Sikap Anda...', options: ['Ikut meneruskan ke grup lain', 'Mengingatkan secara santun untuk tidak menyebarkan konten provokatif dan melaporkannya lewat saluran resmi bila berlanjut', 'Membalas dengan kemarahan', 'Diam saja sambil menyetujui dalam hati', 'Keluar grup tanpa penjelasan'], scores: [1, 5, 2, 2, 3], explanation: 'Menolak provokasi intoleran secara damai, konstitusional, dan menjaga persatuan bernilai 5.' }
+        { id: 'D26_16', materi: 'TKP', submateri: 'Pelayanan Publik', poin: 'Respons cepat dan tepat terhadap pertanyaan atau keluhan.', level: 'Mudah', question: 'Loket layanan mengalami gangguan sistem saat antrean padat. Sikap Anda sebagai petugas pelayanan adalah...', options: ['Menutup loket tanpa penjelasan', 'Meminta maaf, menjelaskan estimasi perbaikan, dan mengarahkan ke jalur layanan alternatif', 'Menjelaskan kondisi sambil mencatat keluhan pemohon', 'Meminta pemohon menunggu tanpa kepastian', 'Menyalahkan bagian IT di depan pemohon'], scores: [1, 5, 4, 3, 2], explanation: 'Komunikatif, empatik, dan memberikan solusi alternatif bernilai 5.' },
+        { id: 'D26_17', materi: 'TKP', submateri: 'Jejaring Kerja', poin: 'Kolaborasi lintas unit/tim untuk mencapai target bersama.', level: 'Sedang', question: 'Target laporan lintas divisi terhambat karena perbedaan format data antarunit. Langkah Anda...', options: ['Mengerjakan versi divisi sendiri saja', 'Menginisiasi koordinasi singkat lintas unit untuk menyepakati format standar bersama', 'Menghubungi koordinator tiap unit secara terpisah', 'Menunggu pimpinan menegur', 'Menyalahkan unit lain yang terlambat'], scores: [2, 5, 4, 3, 1], explanation: 'Koordinasi aktif dan menyepakati solusi bersama bernilai 5.' },
+        { id: 'D26_18', materi: 'TKP', submateri: 'Sosial Budaya', poin: 'Menghargai perbedaan suku, agama, budaya, bahasa, usia, dan latar belakang.', level: 'Mudah', question: 'Anda ditempatkan di daerah dengan adat istiadat dan bahasa daerah yang berbeda dari asal Anda. Sikap Anda...', options: ['Meminta mutasi segera', 'Menghormati budaya setempat, belajar beradaptasi, dan tetap menjunjung aturan kerja', 'Berusaha memahami kebiasaan umum masyarakat sekitar', 'Hanya bergaul dengan rekan sedaerah', 'Menganggap budaya asal paling unggul'], scores: [1, 5, 4, 3, 2], explanation: 'Inklusif, adaptif, dan menghormati keberagaman bernilai 5.' },
+        { id: 'D26_19', materi: 'TKP', submateri: 'Adaptasi terhadap Perkembangan TIK', poin: 'Cepat mempelajari aplikasi, sistem, dan prosedur digital baru.', level: 'Sedang', question: 'Instansi meluncurkan aplikasi persuratan elektronik baru dan sebagian rekan senior kesulitan menggunakannya. Langkah Anda...', options: ['Fokus menyelesaikan pekerjaan sendiri', 'Mempelajari fitur aplikasi dengan cepat dan membuat panduan ringkas untuk membantu rekan tim', 'Membantu rekan yang bertanya saat waktu luang', 'Menunggu pelatihan tahun depan', 'Tetap memakai cara manual'], scores: [3, 5, 4, 2, 1], explanation: 'Cepat beradaptasi dengan TIK sekaligus membantu rekan kerja secara proporsional bernilai 5.' },
+        { id: 'D26_20', materi: 'TKP', submateri: 'Profesionalisme', poin: 'Bekerja sesuai standar, target, dan tenggat waktu.', level: 'Sedang', question: 'Tugas analisis mendadak diberikan pimpinan dengan tenggat waktu ketat saat Anda juga memiliki pekerjaan rutin. Sikap Anda...', options: ['Menolak tugas baru karena bukan jadwalnya', 'Menyusun skala prioritas, mengatur waktu kerja secara efektif, dan menyelesaikan keduanya sesuai standar', 'Menyelesaikan tugas mendadak dulu lalu menginformasikan progres rutin', 'Mengerjakan asal selesai agar cepat', 'Menunda tanpa memberi kabar'], scores: [1, 5, 4, 2, 2], explanation: 'Manajemen prioritas dan akuntabilitas kualitas kerja bernilai 5.' },
+        { id: 'D26_21', materi: 'TKP', submateri: 'Anti Radikalisme', poin: 'Bersikap kritis terhadap ajakan intoleran dan informasi provokatif.', level: 'Sulit', question: 'Di grup percakapan lingkungan kerja beredar tautan artikel provokatif yang mengajak menolak kelompok tertentu. Sikap Anda...', options: ['Ikut meneruskan ke grup lain', 'Mengingatkan secara santun untuk tidak menyebarkan konten provokatif dan melaporkannya lewat saluran resmi bila berlanjut', 'Menyampaikan klarifikasi singkat di grup', 'Keluar grup tanpa penjelasan', 'Membalas dengan kemarahan'], scores: [1, 5, 4, 3, 2], explanation: 'Menolak provokasi intoleran secara damai, konstitusional, dan menjaga persatuan bernilai 5.' }
       ];
 
       const existingNorms = new Set(db.questions.map(q => normalizeQuestionText(q.question)).filter(Boolean));
@@ -3575,6 +3592,22 @@ function jsonResponse(obj) {
       renderExamQuestion();
     }
 
+    function startQuickWeakReview() {
+      const weakSet = new Set(db.weakQuestionIds || []);
+      const weakPool = db.questions.filter(q => weakSet.has(q.id));
+      if (!weakPool.length) {
+        showToast('Tidak ada soal salah/ragu untuk diulang');
+        return;
+      }
+      document.getElementById('examFilter').value = 'ALL';
+      document.getElementById('examLevelFilter').value = 'ALL';
+      document.getElementById('examPracticeMode').value = 'REVIEW_WEAK';
+      const allSubs = getOrderedSubbabsBySubtest('ALL');
+      selectedExamSubbabs = new Set(allSubs);
+      document.getElementById('examQuestionCount').value = String(Math.min(50, Math.max(5, weakPool.length)));
+      startExam();
+    }
+
     function startExam() {
       if (!selectedExamSubbabs.size) { showToast('Pilih minimal satu submateri'); return; }
       const pool = getFilteredPool();
@@ -3839,6 +3872,7 @@ function jsonResponse(obj) {
         subbabStats: subbabMap
       });
       touchAndSave({ syncCloud: true });
+      renderBankList();
 
       document.getElementById('catRunning').classList.add('hidden');
       const res = document.getElementById('catResult');
@@ -3878,6 +3912,7 @@ function jsonResponse(obj) {
           </p>
           <div class="btn-row">
             <button type="button" class="btn" onclick="document.getElementById('catResult').classList.add('hidden'); document.getElementById('catSetup').classList.remove('hidden'); renderExamSubbabFilter();">Sesi Baru</button>
+            ${db.weakQuestionIds.length > 0 ? `<button type="button" class="btn btn-warning" onclick="startQuickWeakReview()">Ulang Soal Salah / Ragu (${db.weakQuestionIds.length})</button>` : ''}
           </div>
         </div>
         <div class="card">
@@ -3915,10 +3950,40 @@ function jsonResponse(obj) {
 
     function renderHistoryTable() {
       const wrap = document.getElementById('historyTableWrap');
+      const sumWrap = document.getElementById('historySummaryStats');
+
       if (!db.history.length) {
+        if (sumWrap) sumWrap.innerHTML = '';
         wrap.innerHTML = '<p class="desc">Belum ada riwayat sesi tryout.</p>';
         return;
       }
+
+      const avgTotal = Math.round(db.history.reduce((acc, h) => acc + (Number(h.totalScore) || 0), 0) / db.history.length);
+      const bestTotal = Math.max(...db.history.map(h => Number(h.totalScore) || 0));
+      const pgCount = db.history.filter(h => !!h.passedPG).length;
+
+      if (sumWrap) {
+        sumWrap.innerHTML = `
+          <div class="grid-3">
+            <div class="stat-box">
+              <div class="lbl">Total Sesi</div>
+              <div class="val">${db.history.length}</div>
+              <div class="sub">Lolos PG: ${pgCount} sesi</div>
+            </div>
+            <div class="stat-box">
+              <div class="lbl">Rata-Rata Skor</div>
+              <div class="val">${avgTotal}</div>
+              <div class="sub">Akumulasi TWK+TIU+TKP</div>
+            </div>
+            <div class="stat-box">
+              <div class="lbl">Skor Tertinggi</div>
+              <div class="val">${bestTotal}</div>
+              <div class="sub">Performa terbaik</div>
+            </div>
+          </div>
+        `;
+      }
+
       wrap.innerHTML = `
         <table>
           <thead><tr><th>Sesi</th><th>Tanggal</th><th>Level</th><th>Soal</th><th>Rata² Waktu</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th><th>Aksi</th></tr></thead>

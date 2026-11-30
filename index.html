@@ -921,7 +921,7 @@
     <div class="header-inner">
       <div>
         <h1 class="brand-title">CAT SKD CPNS 2026</h1>
-        <div class="brand-sub">Kisi-Kisi KepmenPANRB 674/2026 • Materi → Kelompok/Topik → Submateri</div>
+        <div class="brand-sub">Kisi-Kisi KepmenPANRB 674/2026 • Bab → Subbab</div>
       </div>
       <div class="sync-pill" id="syncStatus">Mode Lokal</div>
     </div>
@@ -976,7 +976,7 @@
       <div id="importPanelSoal">
         <div class="card">
           <h2>Import Soal (JSON / CSV)</h2>
-          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code> sesuai struktur <b>Materi → Kelompok / Topik → Submateri → Poin</b>. File format lama maupun baru otomatis dipetakan.</p>
+          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code> sesuai urutan kisi-kisi terbaru. File format lama maupun baru otomatis dipetakan.</p>
           <input type="file" id="fileImportSoal" accept=".json,.csv" />
           <div class="btn-row">
             <button type="button" class="btn" onclick="importSoalFile()">Import Soal</button>
@@ -1059,7 +1059,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div>
               <h2 style="margin:0;">Bank Soal (<span id="totalQCount">0</span>)</h2>
-              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Hierarki: <b>Materi → (Kelompok / Topik) → Submateri → Poin → Butir Soal</b>. Ketuk soal untuk detail.</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Hierarki: <b>Bab → Subbab → Poin → Butir Soal</b>. Ketuk soal untuk detail.</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-soft btn-sm" onclick="deduplicateQuestions(true)">Bersihkan Duplikat</button>
@@ -1089,7 +1089,7 @@
       <div id="importPanelMateri" class="hidden">
         <div class="card">
           <h2>Import Materi Tambahan (JSON / CSV)</h2>
-          <p class="desc">Kisi-kisi SKD PNS 2026 (KepmenPANRB 674/2026) beserta pengelompokan topik sudah terpasang otomatis di tab <b>Materi</b>. Gunakan form ini untuk menambah catatan topik tambahan.</p>
+          <p class="desc">Kisi-kisi SKD CPNS 2026 (KepmenPANRB 674/2026) sudah terpasang otomatis di tab <b>Materi</b>. Gunakan form ini untuk menambah catatan topik tambahan.</p>
           <input type="file" id="fileImportMateri" accept=".json,.csv" />
           <div class="btn-row">
             <button type="button" class="btn" onclick="importMateriFile()">Import Materi Tambahan</button>
@@ -1143,7 +1143,7 @@
     <section id="tab-materi" class="tab-panel hidden">
       <div class="card">
         <h2>Kisi-Kisi &amp; Materi SKD 2026</h2>
-        <p class="desc">Urutan hierarki: <b>Materi → Kelompok / Topik → Submateri → Poin Pembelajaran</b> (KepmenPANRB 674/2026). Ketuk <b>Belajar &amp; Tips</b> untuk membuka pendalaman lengkap.</p>
+        <p class="desc">Urutan kisi-kisi terbaru (KepmenPANRB 674/2026). Ketuk <b>Belajar &amp; Tips</b> untuk membuka pendalaman lengkap.</p>
         <div class="grid-2">
           <div>
             <label>Filter Materi</label>
@@ -1256,7 +1256,7 @@
           <div>
             <label>Urutan Soal</label>
             <select id="shuffleMode">
-              <option value="NO">Berurutan (Materi → Kelompok → Submateri → Poin)</option>
+              <option value="NO">Berurutan (Sesuai Kisi-Kisi)</option>
               <option value="YES">Acak</option>
             </select>
           </div>
@@ -1277,7 +1277,7 @@
           </div>
         </div>
 
-        <label style="margin-top:14px;">Filter Kelompok / Topik &amp; Submateri (<span id="subbabSelectionSummary"></span>)</label>
+        <label style="margin-top:14px;">Filter Bab &amp; Subbab (<span id="subbabSelectionSummary"></span>)</label>
         <div class="btn-row" style="margin-top:4px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="selectAllExamSubbabs(true)">Pilih Semua</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="selectAllExamSubbabs(false)">Kosongkan</button>
@@ -1341,7 +1341,7 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h2 style="margin:0;">Penguasaan Materi → Kelompok → Submateri</h2>
+          <h2 style="margin:0;">Penguasaan Bab &amp; Subbab</h2>
           <select id="subbabSessionSelect" onchange="renderSubbabBreakdown()" style="width:auto;">
             <option value="ALL">Semua Sesi</option>
           </select>
@@ -1559,178 +1559,46 @@ function jsonResponse(obj) {
         title: 'Tes Intelegensia Umum (TIU)',
         submateri: [
           {
-            kelompok: 'Verbal',
-            name: 'Silogisme',
+            kelompok: 'Silogisme & Penalaran',
+            name: 'Kemampuan Verbal',
             poin: [
-              'Premis umum dan premis khusus: pahami hubungan kelas/kelompok yang dinyatakan.',
-              'Kuantor: semua, sebagian, beberapa, tidak satu pun, dan ada yang.',
-              'Penarikan kesimpulan: tentukan hal yang pasti benar berdasarkan seluruh premis.',
-              'Hubungan himpunan: seluruh anggota A termasuk B; sebagian A termasuk B; A dan B tidak beririsan.',
-              'Negasi/pernyataan berlawanan: cermati perbedaan “semua”, “sebagian”, dan “tidak ada”.',
-              'Validitas: kesimpulan tidak boleh lebih luas daripada informasi premis.'
+              'Silogisme: memahami premis umum/khusus, kuantor (semua, sebagian, tidak satu pun), hubungan himpunan, dan penarikan kesimpulan yang pasti benar.',
+              'Penalaran induktif: menemukan pola/tren dari data atau contoh, membuat generalisasi proporsional, dan membedakan pola dengan sebab-akibat.',
+              'Analitis: menyusun urutan atau hubungan syarat, mengolah aturan wajib/larangan/kondisi jika-maka, dan menguji kombinasi valid.'
             ],
             tips: [
-              'Tandai kata kuantor pada setiap premis.',
-              'Ubah premis menjadi diagram himpunan sederhana jika membingungkan.',
-              'Pilih kesimpulan yang pasti benar, bukan yang hanya mungkin benar atau berdasarkan pengetahuan luar.'
-            ]
-          },
-          {
-            kelompok: 'Verbal',
-            name: 'Penalaran Induktif',
-            poin: [
-              'Menemukan pola dari beberapa contoh, data, atau pernyataan.',
-              'Mengidentifikasi tren: kenaikan, penurunan, kestabilan, atau pola berulang.',
-              'Mengelompokkan informasi berdasarkan kesamaan ciri.',
-              'Membuat generalisasi yang paling didukung oleh data.',
-              'Menentukan prediksi paling mungkin dengan memperhatikan pola dan pengecualian.',
-              'Membedakan korelasi/pola yang terlihat dari hubungan sebab-akibat yang belum terbukti.'
-            ],
-            tips: [
-              'Cari kesamaan dan perbedaan antarcontoh sebelum membuat simpulan.',
-              'Gunakan semua data yang tersedia, bukan hanya satu contoh.',
+              'Tandai kuantor pada setiap premis dan pilih kesimpulan yang pasti benar.',
+              'Untuk soal analitis, tulis aturan ringkas dan buat tabel/urutan sebelum menguji opsi.',
               'Hindari generalisasi mutlak jika data hanya menunjukkan kecenderungan.'
             ]
           },
           {
-            kelompok: 'Verbal',
-            name: 'Analitis',
+            kelompok: 'Berhitung & Deret',
+            name: 'Kemampuan Numerik',
             poin: [
-              'Menyusun urutan berdasarkan syarat: sebelum-sesudah, lebih tinggi-rendah, atau posisi.',
-              'Memetakan hubungan orang, benda, jadwal, tempat, atau tugas.',
-              'Mengolah aturan wajib, larangan, pilihan, dan kondisi “jika-maka”.',
-              'Menentukan kombinasi yang memenuhi seluruh batasan.',
-              'Menguji kemungkinan dan menemukan kondisi yang tidak mungkin.',
-              'Menarik kesimpulan dari beberapa aturan secara bersamaan.'
+              'Berhitung: operasi dasar, pecahan, desimal, persen, rasio, perbandingan senilai/berbalik nilai, rata-rata, dan aritmetika praktis.',
+              'Deret angka: selisih tetap/bertingkat, rasio, pola bergantian ganjil-genap, pola gabungan, serta menentukan angka berikutnya/hilang.',
+              'Perbandingan kuantitatif: membandingkan dua nilai/ekspresi, rasio, persentase, membaca data singkat, dan menilai kecukupan informasi.',
+              'Soal cerita: mengidentifikasi besaran diketahui/ditanyakan, menyusun model hitung, serta menafsirkan hasil sesuai satuan.'
             ],
             tips: [
-              'Tulis semua aturan secara ringkas; pisahkan aturan wajib dan pilihan.',
-              'Buat tabel/diagram urutan atau kisi hubungan.',
-              'Uji opsi satu per satu terhadap seluruh syarat, bukan hanya satu syarat.'
+              'Sederhanakan pecahan/angka dan samakan bentuk bilangan sebelum membandingkan.',
+              'Cek selisih berurutan, rasio, dan pola selang-seling pada deret angka.',
+              'Garisbawahi satuan dan kata kunci pada soal cerita agar tidak salah tafsir.'
             ]
           },
           {
-            kelompok: 'Numerik',
-            name: 'Berhitung',
+            kelompok: 'Serial & Matriks',
+            name: 'Kemampuan Figural',
             poin: [
-              'Operasi dasar: penjumlahan, pengurangan, perkalian, dan pembagian.',
-              'Pecahan, desimal, persen, rasio, dan konversi sederhana.',
-              'Perbandingan senilai dan berbalik nilai.',
-              'Rata-rata, jumlah total, selisih, dan nilai yang belum diketahui.',
-              'Aritmetika praktis: harga, diskon, keuntungan/kerugian, waktu, jarak, dan kecepatan.',
-              'Urutan operasi hitung dan ketelitian satuan.'
+              'Serial: mengamati perubahan bentuk, jumlah unsur, rotasi, pencerminan, posisi, arsiran/warna, dan pola berulang/selang-seling.',
+              'Analogi: mengidentifikasi hubungan transformasi dari gambar pertama ke kedua lalu menerapkannya pada pasangan berikutnya.',
+              'Penalaran matriks: membaca konsistensi pola per baris, per kolom, gabungan unsur, rotasi/refleksi antar-sel, serta hubungan bentuk dan isi.'
             ],
             tips: [
-              'Perkirakan hasil sebelum menghitung untuk mengecek kewajaran jawaban.',
-              'Sederhanakan pecahan atau angka sebelum melakukan operasi.',
-              'Perhatikan satuan dan urutan operasi; jangan terburu-buru.'
-            ]
-          },
-          {
-            kelompok: 'Numerik',
-            name: 'Deret Angka',
-            poin: [
-              'Selisih antarangka: selisih tetap atau selisih yang membentuk pola.',
-              'Rasio/perkalian atau pembagian dengan bilangan tertentu.',
-              'Pola bergantian: dua pola berjalan selang-seling pada posisi ganjil dan genap.',
-              'Pola bertingkat: selisih pertama/kedua atau operasi berulang.',
-              'Pola gabungan: penjumlahan sekaligus perkalian, kuadrat, kubik, atau bilangan khusus.',
-              'Menentukan angka yang hilang atau angka berikutnya.'
-            ],
-            tips: [
-              'Hitung selisih berurutan terlebih dahulu.',
-              'Jika tidak terlihat, periksa rasio dan pola posisi ganjil-genap.',
-              'Jangan memaksakan satu pola; uji aturan pada seluruh angka.'
-            ]
-          },
-          {
-            kelompok: 'Numerik',
-            name: 'Perbandingan Kuantitatif',
-            poin: [
-              'Membandingkan dua nilai atau dua ekspresi kuantitatif.',
-              'Rasio dan proporsi: hubungan bagian terhadap bagian atau bagian terhadap keseluruhan.',
-              'Persentase: perubahan, kenaikan/penurunan, dan komposisi.',
-              'Membandingkan pecahan, desimal, persen, dan bentuk akar sederhana bila relevan.',
-              'Menilai informasi cukup/tidak cukup untuk menentukan hubungan.',
-              'Membaca tabel atau data singkat lalu menarik perbandingan.'
-            ],
-            tips: [
-              'Samakan bentuk bilangan (misalnya ubah ke pecahan atau persen) sebelum membandingkan.',
-              'Gunakan substitusi angka sederhana jika variabel belum diketahui dan diperbolehkan.',
-              'Pastikan data cukup; jangan menyimpulkan jika beberapa kemungkinan masih terbuka.'
-            ]
-          },
-          {
-            kelompok: 'Numerik',
-            name: 'Soal Cerita',
-            poin: [
-              'Mengidentifikasi informasi diketahui, yang ditanyakan, dan hubungan antarbesaran.',
-              'Persentase, diskon, keuntungan/kerugian, dan perbandingan dalam konteks.',
-              'Pekerjaan bersama, waktu, kecepatan, jarak, dan debit sederhana.',
-              'Rata-rata, jumlah, selisih, serta pembagian proporsional.',
-              'Mengubah kalimat menjadi persamaan atau operasi matematika.',
-              'Menafsirkan hasil sesuai konteks dan satuan pertanyaan.'
-            ],
-            tips: [
-              'Garisbawahi angka, satuan, dan kata kunci seperti total, sisa, selisih, atau masing-masing.',
-              'Tulis model/perhitungan sebelum memasukkan angka.',
-              'Cek apakah jawaban masuk akal dan menjawab hal yang benar-benar ditanyakan.'
-            ]
-          },
-          {
-            kelompok: 'Figural',
-            name: 'Serial',
-            poin: [
-              'Perubahan bentuk: bentuk bertambah, berkurang, atau berubah jenis.',
-              'Perubahan jumlah: jumlah titik, garis, sudut, atau objek mengikuti pola.',
-              'Rotasi: objek berputar dengan arah/sudut tertentu.',
-              'Pencerminan: objek dibalik terhadap sumbu tertentu.',
-              'Perubahan posisi: unsur bergerak searah atau berpindah secara teratur.',
-              'Perubahan arsiran/warna dan ukuran.',
-              'Pola berulang atau pola selang-seling.'
-            ],
-            tips: [
-              'Amati satu variabel pada satu waktu: bentuk, jumlah, arah, posisi, lalu arsiran.',
-              'Bandingkan gambar berurutan dan cari aturan yang konsisten.',
-              'Uji pola pada lebih dari satu perpindahan sebelum memilih jawaban.'
-            ]
-          },
-          {
-            kelompok: 'Figural',
-            name: 'Analogi',
-            poin: [
-              'Rotasi (perputaran): objek berputar pada sudut tertentu, misalnya 45°, 90°, atau 180°, searah atau berlawanan arah jarum jam.',
-              'Pencerminan (refleksi): gambar dibalik horizontal, vertikal, atau diagonal.',
-              'Perubahan warna atau arsiran: bagian berubah hitam-putih, pola arsiran berubah, atau warna antarunsur bertukar.',
-              'Perubahan ukuran: objek atau elemen di dalamnya membesar/mengecil secara teratur.',
-              'Penambahan/pengurangan elemen: titik, garis, bentuk, atau bagian tertentu muncul/hilang.',
-              'Pergeseran posisi/pertukaran tempat: unsur berpindah lokasi atau bertukar posisi.',
-              'Perubahan bentuk: satu bentuk berubah menjadi bentuk lain dengan aturan yang sama.',
-              'Hubungan jumlah: jumlah sisi, titik, garis, atau objek berubah dengan pola tertentu.'
-            ],
-            tips: [
-              'Fokus pada satu elemen dulu, misalnya arah, arsiran, atau posisi.',
-              'Bedakan rotasi dan pencerminan: rotasi memutar orientasi; cermin membalik terhadap sumbu.',
-              'Tentukan hubungan gambar pertama ke kedua, lalu terapkan hubungan identik pada pasangan berikutnya.',
-              'Gunakan eliminasi untuk membuang opsi yang tidak mengikuti transformasi.'
-            ]
-          },
-          {
-            kelompok: 'Figural',
-            name: 'Penalaran Matriks',
-            poin: [
-              'Pola per baris: perubahan gambar bergerak dari kiri ke kanan.',
-              'Pola per kolom: perubahan gambar bergerak dari atas ke bawah.',
-              'Operasi gabungan: unsur pada dua gambar digabung, dikurangi, atau saling melengkapi.',
-              'Perubahan jumlah dan posisi: titik, garis, bentuk, atau arsiran berpindah/bertambah.',
-              'Rotasi dan pencerminan antar-sel.',
-              'Hubungan bentuk dan isi: bentuk luar tetap sementara isi berubah, atau sebaliknya.',
-              'Konsistensi aturan: satu aturan harus menjelaskan seluruh baris/kolom.'
-            ],
-            tips: [
-              'Periksa pola baris terlebih dahulu, kemudian kolom.',
-              'Pisahkan bentuk luar, isi, jumlah, arah, dan arsiran sebagai variabel.',
-              'Pilih opsi yang memenuhi aturan horizontal dan vertikal sekaligus.'
+              'Amati satu variabel dulu (bentuk, jumlah, rotasi, cermin, posisi, arsiran).',
+              'Bedakan rotasi (memutar orientasi) dan pencerminan (membalik terhadap sumbu).',
+              'Pada matriks, pastikan aturan konsisten secara baris maupun kolom.'
             ]
           }
         ]
@@ -1852,37 +1720,41 @@ function jsonResponse(obj) {
       'uud 1945': 'Empat Konsensus Kebangsaan',
       'nkri': 'Empat Konsensus Kebangsaan',
       'bhinneka tunggal ika': 'Empat Konsensus Kebangsaan',
-      'verbal - silogisme': 'Silogisme',
-      'silogisme': 'Silogisme',
-      'verbal - analogi': 'Penalaran Induktif',
-      'verbal - penalaran induktif': 'Penalaran Induktif',
-      'penalaran induktif': 'Penalaran Induktif',
-      'verbal - analitis': 'Analitis',
-      'analitis': 'Analitis',
-      'numerik - berhitung': 'Berhitung',
-      'berhitung': 'Berhitung',
-      'berhitung cepat': 'Berhitung',
-      'operasi bilangan & berhitung cepat': 'Berhitung',
-      'numerik - deret angka': 'Deret Angka',
-      'deret angka': 'Deret Angka',
-      'numerik - perbandingan kuantitatif': 'Perbandingan Kuantitatif',
-      'perbandingan kuantitatif': 'Perbandingan Kuantitatif',
-      'kuantitatif perbandingan': 'Perbandingan Kuantitatif',
-      'numerik - soal cerita': 'Soal Cerita',
-      'soal cerita': 'Soal Cerita',
-      'aritmatika sosial': 'Soal Cerita',
-      'figural - serial': 'Serial',
-      'serial figural': 'Serial',
-      'serial gambar': 'Serial',
-      'serial': 'Serial',
-      'figural - analogi': 'Analogi',
-      'analogi figural': 'Analogi',
-      'analogi gambar': 'Analogi',
-      'ketidaksamaan gambar': 'Analogi',
-      'rotasi dan pencerminan': 'Analogi',
-      'figural - penalaran matriks': 'Penalaran Matriks',
-      'matriks figural': 'Penalaran Matriks',
-      'penalaran matriks': 'Penalaran Matriks',
+      'verbal - silogisme': 'Kemampuan Verbal',
+      'silogisme': 'Kemampuan Verbal',
+      'verbal - analogi': 'Kemampuan Verbal',
+      'verbal - penalaran induktif': 'Kemampuan Verbal',
+      'penalaran induktif': 'Kemampuan Verbal',
+      'verbal - analitis': 'Kemampuan Verbal',
+      'analitis': 'Kemampuan Verbal',
+      'kemampuan verbal': 'Kemampuan Verbal',
+      'numerik - berhitung': 'Kemampuan Numerik',
+      'berhitung': 'Kemampuan Numerik',
+      'berhitung cepat': 'Kemampuan Numerik',
+      'operasi bilangan & berhitung cepat': 'Kemampuan Numerik',
+      'numerik - deret angka': 'Kemampuan Numerik',
+      'deret angka': 'Kemampuan Numerik',
+      'numerik - perbandingan kuantitatif': 'Kemampuan Numerik',
+      'perbandingan kuantitatif': 'Kemampuan Numerik',
+      'kuantitatif perbandingan': 'Kemampuan Numerik',
+      'numerik - soal cerita': 'Kemampuan Numerik',
+      'soal cerita': 'Kemampuan Numerik',
+      'aritmatika sosial': 'Kemampuan Numerik',
+      'kemampuan numerik': 'Kemampuan Numerik',
+      'figural - serial': 'Kemampuan Figural',
+      'serial figural': 'Kemampuan Figural',
+      'serial gambar': 'Kemampuan Figural',
+      'serial': 'Kemampuan Figural',
+      'figural - analogi': 'Kemampuan Figural',
+      'analogi figural': 'Kemampuan Figural',
+      'analogi gambar': 'Kemampuan Figural',
+      'analogi': 'Kemampuan Figural',
+      'ketidaksamaan gambar': 'Kemampuan Figural',
+      'rotasi dan pencerminan': 'Kemampuan Figural',
+      'figural - penalaran matriks': 'Kemampuan Figural',
+      'matriks figural': 'Kemampuan Figural',
+      'penalaran matriks': 'Kemampuan Figural',
+      'kemampuan figural': 'Kemampuan Figural',
       'tik': 'Adaptasi terhadap Perkembangan TIK',
       'anti-radikalisme': 'Anti Radikalisme'
     };
@@ -1907,7 +1779,7 @@ function jsonResponse(obj) {
     let openKelompokAccordions = new Set();
     let openSubmateriAccordions = new Set();
     let openBankMateri = new Set(['TWK', 'TIU', 'TKP']);
-    let openBankKelompok = new Set(['TIU::Verbal', 'TIU::Numerik', 'TIU::Figural']);
+    let openBankKelompok = new Set();
     let openBankSubmateri = new Set();
     let openBankPoin = new Set();
     let expandedBankIds = new Set();
@@ -1958,11 +1830,6 @@ function jsonResponse(obj) {
       if (dashParts.length >= 2 && ['verbal', 'numerik', 'figural'].includes(dashParts[0].toLowerCase())) {
         if (!extractedKelompok || extractedKelompok === '—') extractedKelompok = dashParts[0];
         lower = dashParts.slice(1).join(' - ').trim().toLowerCase();
-      }
-
-      if (lower === 'analogi') {
-        if (extractedKelompok.toLowerCase() === 'verbal') return 'Penalaran Induktif';
-        return 'Analogi';
       }
 
       if (SUBMATERI_ALIASES[lower]) return SUBMATERI_ALIASES[lower];
@@ -2600,7 +2467,7 @@ function jsonResponse(obj) {
       document.getElementById('readerSubmateriTitle').textContent = submateriName;
       const mObj = getMateriObj(materiCode);
       document.getElementById('readerMateriInfo').textContent = (kelompok && kelompok !== '—')
-        ? `Materi: ${mObj ? mObj.title : materiCode} • Kelompok / Topik: ${kelompok}`
+        ? `Materi: ${mObj ? mObj.title : materiCode} • Fokus: ${kelompok}`
         : `Materi: ${mObj ? mObj.title : materiCode}`;
 
       const pillsEl = document.getElementById('readerTopicPills');
@@ -2697,9 +2564,7 @@ function jsonResponse(obj) {
       selectedExamSubbabs = new Set([activeReader.submateri]);
       renderExamSubbabFilter();
       switchTab('tab-cat');
-      const label = (activeReader.kelompok && activeReader.kelompok !== '—')
-        ? `${activeReader.kelompok} - ${activeReader.submateri}`
-        : activeReader.submateri;
+      const label = activeReader.submateri;
       showToast(`Filter CAT disetel ke: ${label}`);
     }
 
@@ -2839,49 +2704,10 @@ function jsonResponse(obj) {
           });
         });
 
-        const kelList = getKelompokListForMateri(m.code);
-        const hasGroupedTopics = kelList.some(k => k !== '—');
-        let innerHtml = '';
-
-        if (hasGroupedTopics) {
-          kelList.forEach(kelName => {
-            const kelSubs = m.submateri
-              .map((sm, idx) => ({ sm, idx }))
-              .filter(item => (item.sm.kelompok || '—') === kelName);
-
-            const subBlocks = kelSubs
-              .map(item => buildMateriSubmateriBlockHtml(m, item.sm, item.idx, kw, hasSearch))
-              .filter(Boolean);
-
-            if (!subBlocks.length) return;
-
-            let kelTotal = 0, kelDone = 0;
-            kelSubs.forEach(item => {
-              kelTotal += item.sm.poin.length;
-              item.sm.poin.forEach((_, pIdx) => {
-                if (db.materiDone[getPoinKey(m.code, item.sm.name, pIdx)]) kelDone++;
-              });
-            });
-
-            const kelKey = `${m.code}::${kelName}`;
-            const isKelOpen = hasSearch || openKelompokAccordions.has(kelKey);
-
-            innerHtml += `
-              <div class="bab-acc-wrap">
-                <button type="button" class="acc-trigger kelompok-btn" onclick="toggleKelompokAccordionByEncoded('${encodeURIComponent(kelKey)}')">
-                  <span>Kelompok / Topik: <b>${escapeHtml(kelName)}</b> <span class="badge ${kelDone === kelTotal ? 'badge-green' : 'badge-topic'}" style="margin-left:6px;">${kelSubs.length} submateri • ${kelDone}/${kelTotal} poin</span></span>
-                  <span class="acc-arrow ${isKelOpen ? 'open' : ''}">▼</span>
-                </button>
-                ${isKelOpen ? `<div class="bab-subbab-list">${subBlocks.join('')}</div>` : ''}
-              </div>
-            `;
-          });
-        } else {
-          innerHtml = m.submateri
-            .map((sm, smIdx) => buildMateriSubmateriBlockHtml(m, sm, smIdx, kw, hasSearch))
-            .filter(Boolean)
-            .join('');
-        }
+        const innerHtml = m.submateri
+          .map((sm, smIdx) => buildMateriSubmateriBlockHtml(m, sm, smIdx, kw, hasSearch))
+          .filter(Boolean)
+          .join('');
 
         if (innerHtml) {
           const isMatOpen = hasSearch || matFilter !== 'ALL' || openMateriAccordions.has(m.code);
@@ -2891,7 +2717,7 @@ function jsonResponse(obj) {
                 <div>
                   <span>${escapeHtml(m.title)}</span>
                   <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">
-                    ${hasGroupedTopics ? `${kelList.length} Kelompok Topik • ` : ''}${m.submateri.length} Submateri • ${mDonePoin}/${mTotalPoin} poin selesai
+                    ${m.submateri.length} Subbab • ${mDonePoin}/${mTotalPoin} poin selesai
                   </div>
                 </div>
                 <span class="acc-arrow ${isMatOpen ? 'open' : ''}">▼</span>
@@ -3012,7 +2838,6 @@ function jsonResponse(obj) {
           <div style="border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div>
               <span class="badge">${escapeHtml(matCode)}</span>
-              ${kel !== '—' ? `<span class="badge badge-topic" style="margin-left:4px;">${escapeHtml(kel)}</span>` : ''}
               <span style="font-size:12px; color:var(--muted); margin-left:4px;">${escapeHtml(subName)}</span>
               <div style="font-size:13px; font-weight:700; margin-top:3px;">${escapeHtml(m.title)}</div>
             </div>
@@ -3121,7 +2946,7 @@ function jsonResponse(obj) {
       refreshAllViews();
       ['mQuestion','mImage','mOptA','mOptB','mOptC','mOptD','mOptE','mOptImgA','mOptImgB','mOptImgC','mOptImgD','mOptImgE','mAnswer','mExp']
         .forEach(id => document.getElementById(id).value = '');
-      showToast('Soal tersimpan sesuai struktur Materi → Kelompok → Submateri');
+      showToast('Soal tersimpan sesuai urutan kisi-kisi terbaru');
     }
 
     function toggleBankMateri(code) {
@@ -3331,42 +3156,10 @@ function jsonResponse(obj) {
         if (hasKw && !mQuestions.length) return;
 
         const isMatOpen = hasKw || openBankMateri.has(mCode);
-        const kelList = getKelompokListForMateri(mCode);
-        const hasGroupedTopics = kelList.some(k => k !== '—');
-        let innerBodyHtml = '';
-
-        if (hasGroupedTopics) {
-          kelList.forEach(kelName => {
-            const kelSubs = mObj.submateri
-              .map((smObj, smIdx) => ({ smObj, smIdx }))
-              .filter(item => (item.smObj.kelompok || '—') === kelName);
-
-            const kelQuestionsCount = mQuestions.filter(q => resolveQuestionHierarchy(q).kelompok === kelName).length;
-            if (hasKw && !kelQuestionsCount) return;
-
-            const kelKey = `${mCode}::${kelName}`;
-            const isKelOpen = hasKw || openBankKelompok.has(kelKey);
-            const subBlocks = kelSubs
-              .map(item => buildBankSubmateriAccordionHtml(mCode, item.smObj, item.smIdx, mQuestions, hasKw, seenSet, weakSet))
-              .filter(Boolean)
-              .join('');
-
-            innerBodyHtml += `
-              <div class="bab-acc-wrap">
-                <button type="button" class="acc-trigger kelompok-btn" onclick="toggleBankKelompokByEncoded('${encodeURIComponent(kelKey)}')">
-                  <span>Kelompok / Topik: <b>${escapeHtml(kelName)}</b> <span class="badge ${kelQuestionsCount > 0 ? 'badge-green' : 'badge-topic'}" style="margin-left:6px;">${kelQuestionsCount} soal</span></span>
-                  <span class="acc-arrow ${isKelOpen ? 'open' : ''}">▼</span>
-                </button>
-                ${isKelOpen ? `<div class="bab-subbab-list">${subBlocks}</div>` : ''}
-              </div>
-            `;
-          });
-        } else {
-          innerBodyHtml = mObj.submateri
-            .map((smObj, smIdx) => buildBankSubmateriAccordionHtml(mCode, smObj, smIdx, mQuestions, hasKw, seenSet, weakSet))
-            .filter(Boolean)
-            .join('');
-        }
+        const innerBodyHtml = mObj.submateri
+          .map((smObj, smIdx) => buildBankSubmateriAccordionHtml(mCode, smObj, smIdx, mQuestions, hasKw, seenSet, weakSet))
+          .filter(Boolean)
+          .join('');
 
         html += `
           <div class="subtest-acc-card">
@@ -3374,7 +3167,7 @@ function jsonResponse(obj) {
               <div>
                 <span>${escapeHtml(mObj.title)}</span>
                 <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">
-                  ${hasGroupedTopics ? `${kelList.length} Kelompok Topik • ` : ''}${mObj.submateri.length} Submateri • ${mQuestions.length} soal
+                  ${mObj.submateri.length} Subbab • ${mQuestions.length} soal
                 </div>
               </div>
               <span class="acc-arrow ${isMatOpen ? 'open' : ''}">▼</span>
@@ -3569,8 +3362,7 @@ function jsonResponse(obj) {
       const data = kind === 'MATERI'
         ? JSON.stringify([{
             materi: 'TIU',
-            kelompok: 'Numerik',
-            submateri: 'Soal Cerita',
+            submateri: 'Kemampuan Numerik',
             title: 'Catatan Perbandingan Berbalik Nilai',
             body: 'Jika waktu berkurang, kecepatan bertambah (s = v × t).',
             tips: 'Ubah jam ke menit terlebih dahulu agar mudah dicoret.'
@@ -3578,9 +3370,8 @@ function jsonResponse(obj) {
         : JSON.stringify([{
             id: 'SOAL_2026_01',
             materi: 'TIU',
-            kelompok: 'Figural',
-            submateri: 'Analogi',
-            poin: 'Rotasi (perputaran): objek berputar pada sudut tertentu, misalnya 45°, 90°, atau 180°, searah atau berlawanan arah jarum jam.',
+            submateri: 'Kemampuan Figural',
+            poin: 'Analogi: mengidentifikasi hubungan transformasi dari gambar pertama ke kedua lalu menerapkannya pada pasangan berikutnya.',
             level: 'Sedang',
             question: 'Contoh pertanyaan figural...',
             options: ['Pilihan A', 'Pilihan B', 'Pilihan C', 'Pilihan D', 'Pilihan E'],
@@ -3595,7 +3386,7 @@ function jsonResponse(obj) {
 
     function downloadTemplateCSV(kind) {
       const data = kind === 'MATERI'
-        ? 'materi;kelompok;submateri;title;body;tips\nTIU;Figural;Analogi;Catatan Rotasi;Putar setiap titik 90° searah jarum jam tanpa membalik sisi.;Tandai satu titik asimetris.'
+        ? 'materi;kelompok;submateri;title;body;tips\nTIU;Serial & Matriks;Kemampuan Figural;Catatan Rotasi;Putar setiap titik 90° searah jarum jam tanpa membalik sisi.;Tandai satu titik asimetris.'
         : 'materi;kelompok;submateri;poin;question;optA;optB;optC;optD;optE;answer_or_scores;explanation\nTWK;—;Nasionalisme;Persatuan dan kesatuan: menjaga keutuhan NKRI, menghindari tindakan yang memecah belah, serta mengutamakan kepentingan bersama.;Contoh soal?;A;B;C;D;E;B;Pembahasan.';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv' }));
@@ -3618,16 +3409,16 @@ function jsonResponse(obj) {
         { id: 'D26_4', materi: 'TWK', kelompok: '—', submateri: 'Empat Konsensus Kebangsaan', poin: 'UUD NRI Tahun 1945: konstitusi/hukum dasar tertulis; pahami Pembukaan, tujuan negara, hak dan kewajiban warga negara, serta prinsip penyelenggaraan negara.', level: 'Sulit', question: 'Lembaga negara yang berwenang menguji undang-undang terhadap UUD NRI Tahun 1945 serta memutus sengketa kewenangan lembaga negara adalah...', options: ['Mahkamah Agung', 'Mahkamah Konstitusi', 'Komisi Yudisial', 'Majelis Permusyawaratan Rakyat', 'Badan Pemeriksa Keuangan'], answer: 'B', explanation: 'Pasal 24C UUD NRI 1945 mengatur kewenangan Mahkamah Konstitusi.' },
         { id: 'D26_5', materi: 'TWK', kelompok: '—', submateri: 'Bahasa Indonesia', poin: 'Kalimat efektif: hemat kata, logis, jelas, sejajar, dan tidak bermakna ganda.', level: 'Sedang', question: 'Manakah kalimat efektif yang paling tepat sesuai kaidah Bahasa Indonesia?', options: ['Para hadirin sekalian dimohon berdiri.', 'Demi untuk kelancaran acara, peserta harap tenang.', 'Agar acara berjalan lancar, peserta dimohon tenang.', 'Bagi semua peserta-peserta wajib hadir tepat waktu.', 'Rapat itu membahas tentang masalah anggaran.'], answer: 'C', explanation: 'Kalimat (C) hemat kata, tidak pleonastis, dan memiliki struktur subjek-predikat jelas.' },
 
-        { id: 'D26_6', materi: 'TIU', kelompok: 'Verbal', submateri: 'Silogisme', poin: 'Penarikan kesimpulan: tentukan hal yang pasti benar berdasarkan seluruh premis.', level: 'Sedang', question: 'Semua peserta SKD wajib membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang pasti benar adalah...', options: ['Semua peserta dari luar kota tidak membawa kartu ujian', 'Sebagian peserta dari luar kota wajib membawa kartu ujian', 'Semua peserta SKD berasal dari luar kota', 'Sebagian pembawa kartu adalah panitia', 'Tidak dapat ditarik kesimpulan'], answer: 'B', explanation: 'Kewajiban membawa kartu berlaku bagi seluruh anggota himpunan peserta SKD, termasuk sebagian yang dari luar kota.' },
-        { id: 'D26_7', materi: 'TIU', kelompok: 'Verbal', submateri: 'Penalaran Induktif', poin: 'Membuat generalisasi yang paling didukung oleh data.', level: 'Sedang', question: 'Dalam 4 tahun terakhir, unit layanan yang menerapkan antrean daring mengalami penurunan waktu tunggu rata-rata dari 45 menit menjadi 12 menit. Generalisasi yang paling didukung data adalah...', options: ['Antrean daring menghapus seluruh keluhan masyarakat', 'Penerapan antrean daring berkorelasi dengan berkurangnya waktu tunggu layanan', 'Semua unit layanan pasti tanpa antrean', 'Layanan tatap muka tidak lagi dibutuhkan', 'Waktu tunggu tahun depan pasti 0 menit'], answer: 'B', explanation: 'Generalisasi harus proporsional dan tidak mutlak melampaui data.' },
-        { id: 'D26_8', materi: 'TIU', kelompok: 'Verbal', submateri: 'Analitis', poin: 'Menyusun urutan berdasarkan syarat: sebelum-sesudah, lebih tinggi-rendah, atau posisi.', level: 'Sulit', question: 'Lima peserta (A, B, C, D, E) selesai ujian berurutan. A selesai sebelum B, C selesai setelah D tetapi sebelum A, dan E selesai paling akhir. Peserta yang selesai paling awal adalah...', options: ['A', 'B', 'C', 'D', 'E'], answer: 'D', explanation: 'Urutan dari paling awal: D → C → A → B → E.' },
-        { id: 'D26_9', materi: 'TIU', kelompok: 'Numerik', submateri: 'Berhitung', poin: 'Operasi dasar: penjumlahan, pengurangan, perkalian, dan pembagian.', level: 'Mudah', question: 'Nilai dari 2026^2 − 2024^2 adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: '(2026 + 2024)(2026 − 2024) = 4050 × 2 = 8.100.' },
-        { id: 'D26_10', materi: 'TIU', kelompok: 'Numerik', submateri: 'Deret Angka', poin: 'Rasio/perkalian atau pembagian dengan bilangan tertentu.', level: 'Mudah', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Pola rasio ×2: 48 × 2 = 96.' },
-        { id: 'D26_11', materi: 'TIU', kelompok: 'Numerik', submateri: 'Perbandingan Kuantitatif', poin: 'Membandingkan dua nilai atau dua ekspresi kuantitatif.', level: 'Sedang', question: 'Jika P = 37,5% dari 80 dan Q = 3/5 dari 50, maka hubungan P dan Q adalah...', options: ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', 'Informasi tidak cukup'], answer: 'C', explanation: 'P = (3/8) × 80 = 30 dan Q = (3/5) × 50 = 30, sehingga P = Q.' },
-        { id: 'D26_12', materi: 'TIU', kelompok: 'Numerik', submateri: 'Soal Cerita', poin: 'Pekerjaan bersama, waktu, kecepatan, jarak, dan debit sederhana.', level: 'Sulit', question: 'Sebuah pekerjaan dapat diselesaikan oleh Ani dalam 12 hari dan oleh Budi dalam 6 hari. Jika mereka bekerja bersama, pekerjaan selesai dalam...', options: ['3 hari', '4 hari', '5 hari', '6 hari', '9 hari'], answer: 'B', explanation: '1/t = 1/12 + 1/6 = 3/12 = 1/4 → t = 4 hari.' },
-        { id: 'D26_13', materi: 'TIU', kelompok: 'Figural', submateri: 'Serial', poin: 'Perubahan posisi: unsur bergerak searah atau berpindah secara teratur.', level: 'Sedang', question: '[Figural - Serial] Titik hitam berada di sudut kiri atas (kotak 1), kanan atas (kotak 2), kanan bawah (kotak 3). Posisi titik pada kotak ke-4 adalah...', options: ['Sudut kiri bawah', 'Tengah kotak', 'Sudut kiri atas', 'Sudut kanan atas', 'Hilang'], answer: 'A', explanation: 'Titik bergerak searah jarum jam ke tiap sudut: kiri atas → kanan atas → kanan bawah → kiri bawah.' },
-        { id: 'D26_14', materi: 'TIU', kelompok: 'Figural', submateri: 'Analogi', poin: 'Perubahan warna atau arsiran: bagian berubah hitam-putih, pola arsiran berubah, atau warna antarunsur bertukar.', level: 'Sedang', question: '[Figural - Analogi] Segitiga putih besar : segitiga hitam kecil = lingkaran putih besar : ...', options: ['Lingkaran putih besar', 'Persegi hitam kecil', 'Lingkaran hitam kecil', 'Lingkaran hitam besar', 'Segitiga putih kecil'], answer: 'C', explanation: 'Bentuk tetap, warna berubah putih → hitam, ukuran berubah besar → kecil.' },
-        { id: 'D26_15', materi: 'TIU', kelompok: 'Figural', submateri: 'Penalaran Matriks', poin: 'Hubungan bentuk dan isi: bentuk luar tetap sementara isi berubah, atau sebaliknya.', level: 'Sangat Sulit', question: '[Figural - Penalaran Matriks] Pada grid 3×3, kolom 1 berisi 1 garis, kolom 2 berisi 2 garis, kolom 3 berisi 3 garis. Baris 1 lingkaran, baris 2 persegi, baris 3 segitiga. Isi sel (baris 3, kolom 3) adalah...', options: ['Lingkaran dengan 3 garis', 'Segitiga dengan 2 garis', 'Segitiga dengan 3 garis', 'Persegi dengan 3 garis', 'Segitiga dengan 1 garis'], answer: 'C', explanation: 'Baris ke-3 menentukan bentuk (segitiga) dan kolom ke-3 menentukan jumlah garis (3).' },
+        { id: 'D26_6', materi: 'TIU', kelompok: 'Silogisme & Penalaran', submateri: 'Kemampuan Verbal', poin: 'Silogisme: memahami premis umum/khusus, kuantor (semua, sebagian, tidak satu pun), hubungan himpunan, dan penarikan kesimpulan yang pasti benar.', level: 'Sedang', question: 'Semua peserta SKD wajib membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang pasti benar adalah...', options: ['Semua peserta dari luar kota tidak membawa kartu ujian', 'Sebagian peserta dari luar kota wajib membawa kartu ujian', 'Semua peserta SKD berasal dari luar kota', 'Sebagian pembawa kartu adalah panitia', 'Tidak dapat ditarik kesimpulan'], answer: 'B', explanation: 'Kewajiban membawa kartu berlaku bagi seluruh anggota himpunan peserta SKD, termasuk sebagian yang dari luar kota.' },
+        { id: 'D26_7', materi: 'TIU', kelompok: 'Silogisme & Penalaran', submateri: 'Kemampuan Verbal', poin: 'Penalaran induktif: menemukan pola/tren dari data atau contoh, membuat generalisasi proporsional, dan membedakan pola dengan sebab-akibat.', level: 'Sedang', question: 'Dalam 4 tahun terakhir, unit layanan yang menerapkan antrean daring mengalami penurunan waktu tunggu rata-rata dari 45 menit menjadi 12 menit. Generalisasi yang paling didukung data adalah...', options: ['Antrean daring menghapus seluruh keluhan masyarakat', 'Penerapan antrean daring berkorelasi dengan berkurangnya waktu tunggu layanan', 'Semua unit layanan pasti tanpa antrean', 'Layanan tatap muka tidak lagi dibutuhkan', 'Waktu tunggu tahun depan pasti 0 menit'], answer: 'B', explanation: 'Generalisasi harus proporsional dan tidak mutlak melampaui data.' },
+        { id: 'D26_8', materi: 'TIU', kelompok: 'Silogisme & Penalaran', submateri: 'Kemampuan Verbal', poin: 'Analitis: menyusun urutan atau hubungan syarat, mengolah aturan wajib/larangan/kondisi jika-maka, dan menguji kombinasi valid.', level: 'Sulit', question: 'Lima peserta (A, B, C, D, E) selesai ujian berurutan. A selesai sebelum B, C selesai setelah D tetapi sebelum A, dan E selesai paling akhir. Peserta yang selesai paling awal adalah...', options: ['A', 'B', 'C', 'D', 'E'], answer: 'D', explanation: 'Urutan dari paling awal: D → C → A → B → E.' },
+        { id: 'D26_9', materi: 'TIU', kelompok: 'Berhitung & Deret', submateri: 'Kemampuan Numerik', poin: 'Berhitung: operasi dasar, pecahan, desimal, persen, rasio, perbandingan senilai/berbalik nilai, rata-rata, dan aritmetika praktis.', level: 'Mudah', question: 'Nilai dari 2026^2 − 2024^2 adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: '(2026 + 2024)(2026 − 2024) = 4050 × 2 = 8.100.' },
+        { id: 'D26_10', materi: 'TIU', kelompok: 'Berhitung & Deret', submateri: 'Kemampuan Numerik', poin: 'Deret angka: selisih tetap/bertingkat, rasio, pola bergantian ganjil-genap, pola gabungan, serta menentukan angka berikutnya/hilang.', level: 'Mudah', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Pola rasio ×2: 48 × 2 = 96.' },
+        { id: 'D26_11', materi: 'TIU', kelompok: 'Berhitung & Deret', submateri: 'Kemampuan Numerik', poin: 'Perbandingan kuantitatif: membandingkan dua nilai/ekspresi, rasio, persentase, membaca data singkat, dan menilai kecukupan informasi.', level: 'Sedang', question: 'Jika P = 37,5% dari 80 dan Q = 3/5 dari 50, maka hubungan P dan Q adalah...', options: ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', 'Informasi tidak cukup'], answer: 'C', explanation: 'P = (3/8) × 80 = 30 dan Q = (3/5) × 50 = 30, sehingga P = Q.' },
+        { id: 'D26_12', materi: 'TIU', kelompok: 'Berhitung & Deret', submateri: 'Kemampuan Numerik', poin: 'Soal cerita: mengidentifikasi besaran diketahui/ditanyakan, menyusun model hitung, serta menafsirkan hasil sesuai satuan.', level: 'Sulit', question: 'Sebuah pekerjaan dapat diselesaikan oleh Ani dalam 12 hari dan oleh Budi dalam 6 hari. Jika mereka bekerja bersama, pekerjaan selesai dalam...', options: ['3 hari', '4 hari', '5 hari', '6 hari', '9 hari'], answer: 'B', explanation: '1/t = 1/12 + 1/6 = 3/12 = 1/4 → t = 4 hari.' },
+        { id: 'D26_13', materi: 'TIU', kelompok: 'Serial & Matriks', submateri: 'Kemampuan Figural', poin: 'Serial: mengamati perubahan bentuk, jumlah unsur, rotasi, pencerminan, posisi, arsiran/warna, dan pola berulang/selang-seling.', level: 'Sedang', question: '[Figural - Serial] Titik hitam berada di sudut kiri atas (kotak 1), kanan atas (kotak 2), kanan bawah (kotak 3). Posisi titik pada kotak ke-4 adalah...', options: ['Sudut kiri bawah', 'Tengah kotak', 'Sudut kiri atas', 'Sudut kanan atas', 'Hilang'], answer: 'A', explanation: 'Titik bergerak searah jarum jam ke tiap sudut: kiri atas → kanan atas → kanan bawah → kiri bawah.' },
+        { id: 'D26_14', materi: 'TIU', kelompok: 'Serial & Matriks', submateri: 'Kemampuan Figural', poin: 'Analogi: mengidentifikasi hubungan transformasi dari gambar pertama ke kedua lalu menerapkannya pada pasangan berikutnya.', level: 'Sedang', question: '[Figural - Analogi] Segitiga putih besar : segitiga hitam kecil = lingkaran putih besar : ...', options: ['Lingkaran putih besar', 'Persegi hitam kecil', 'Lingkaran hitam kecil', 'Lingkaran hitam besar', 'Segitiga putih kecil'], answer: 'C', explanation: 'Bentuk tetap, warna berubah putih → hitam, ukuran berubah besar → kecil.' },
+        { id: 'D26_15', materi: 'TIU', kelompok: 'Serial & Matriks', submateri: 'Kemampuan Figural', poin: 'Penalaran matriks: membaca konsistensi pola per baris, per kolom, gabungan unsur, rotasi/refleksi antar-sel, serta hubungan bentuk dan isi.', level: 'Sangat Sulit', question: '[Figural - Penalaran Matriks] Pada grid 3×3, kolom 1 berisi 1 garis, kolom 2 berisi 2 garis, kolom 3 berisi 3 garis. Baris 1 lingkaran, baris 2 persegi, baris 3 segitiga. Isi sel (baris 3, kolom 3) adalah...', options: ['Lingkaran dengan 3 garis', 'Segitiga dengan 2 garis', 'Segitiga dengan 3 garis', 'Persegi dengan 3 garis', 'Segitiga dengan 1 garis'], answer: 'C', explanation: 'Baris ke-3 menentukan bentuk (segitiga) dan kolom ke-3 menentukan jumlah garis (3).' },
 
         { id: 'D26_16', materi: 'TKP', kelompok: '—', submateri: 'Pelayanan Publik', poin: 'Respons cepat dan tepat terhadap pertanyaan atau keluhan.', level: 'Mudah', question: 'Loket layanan mengalami gangguan sistem saat antrean padat. Sikap Anda sebagai petugas pelayanan adalah...', options: ['Menutup loket tanpa penjelasan', 'Meminta maaf, menjelaskan estimasi perbaikan, dan mengarahkan ke jalur layanan alternatif', 'Menjelaskan kondisi sambil mencatat keluhan pemohon', 'Meminta pemohon menunggu tanpa kepastian', 'Menyalahkan bagian IT di depan pemohon'], scores: [1, 5, 4, 3, 2], explanation: 'Komunikatif, empatik, dan memberikan solusi alternatif bernilai 5.' },
         { id: 'D26_17', materi: 'TKP', kelompok: '—', submateri: 'Jejaring Kerja', poin: 'Kolaborasi lintas unit/tim untuk mencapai target bersama.', level: 'Sedang', question: 'Target laporan lintas divisi terhambat karena perbedaan format data antarunit. Langkah Anda...', options: ['Mengerjakan versi divisi sendiri saja', 'Menginisiasi koordinasi singkat lintas unit untuk menyepakati format standar bersama', 'Menghubungi koordinator tiap unit secara terpisah', 'Menunggu pimpinan menegur', 'Menyalahkan unit lain yang terlambat'], scores: [2, 5, 4, 3, 1], explanation: 'Koordinasi aktif dan menyepakati solusi bersama bernilai 5.' },
@@ -3650,7 +3441,7 @@ function jsonResponse(obj) {
       });
       touchAndSave({ syncCloud: true });
       refreshAllViews();
-      showToast(added ? `${added} soal demo 2026 dimuat (mencakup seluruh 21 submateri)` : 'Soal demo sudah ada');
+      showToast(added ? `${added} soal demo 2026 dimuat (mencakup seluruh subbab)` : 'Soal demo sudah ada');
     }
 
     function getSelectedExamLevel() {
@@ -3812,20 +3603,6 @@ function jsonResponse(obj) {
       renderExamSubbabFilter();
     }
 
-    function toggleExamKelompokGroup(mCode, kelName) {
-      const mObj = getMateriObj(mCode);
-      if (!mObj) return;
-      const targets = mObj.submateri
-        .filter(sm => (sm.kelompok || '—') === kelName)
-        .map(sm => sm.name);
-      const allSelected = targets.every(name => selectedExamSubbabs.has(name));
-      targets.forEach(name => {
-        if (allSelected) selectedExamSubbabs.delete(name);
-        else selectedExamSubbabs.add(name);
-      });
-      renderExamSubbabFilter();
-    }
-
     function renderExamSubbabFilter() {
       const f = document.getElementById('examFilter').value;
       const lvl = getSelectedExamLevel();
@@ -3839,9 +3616,7 @@ function jsonResponse(obj) {
         .map(m => ({
           code: m.code,
           title: `${m.code} — ${m.title}`,
-          kelList: getKelompokListForMateri(m.code),
           submateris: m.submateri.map((sm, smIdx) => ({
-            kelompok: sm.kelompok || '—',
             name: sm.name,
             label: `${smIdx + 1}. ${sm.name}`,
             count: countQuestionsForSubbab(sm.name, m.code, lvl)
@@ -3849,52 +3624,20 @@ function jsonResponse(obj) {
         }));
 
       wrap.innerHTML = groups.map(g => {
-        const hasGroupedTopics = g.kelList.some(k => k !== '—');
-        let bodyHtml = '';
-
-        if (hasGroupedTopics) {
-          bodyHtml = g.kelList.map(kelName => {
-            const items = g.submateris.filter(it => it.kelompok === kelName);
-            const allChecked = items.every(it => selectedExamSubbabs.has(it.name));
-            const chipsHtml = items.map(item => `
-              <label class="filter-chip">
-                <span style="display:flex; align-items:center; gap:6px;">
-                  <input type="checkbox" ${selectedExamSubbabs.has(item.name) ? 'checked' : ''} onchange="toggleExamSubbabByEncoded('${encodeURIComponent(item.name)}')" />
-                  <span>${escapeHtml(item.label)}</span>
-                </span>
-                <span class="badge ${item.count > 0 ? 'badge-green' : ''}">${item.count}</span>
-              </label>
-            `).join('');
-
-            return `
-              <div class="filter-topic-section">
-                <div class="filter-topic-header">
-                  <span>Kelompok / Topik: ${escapeHtml(kelName)}</span>
-                  <button type="button" class="btn btn-outline btn-sm" style="min-height:26px; padding:3px 9px; font-size:11px;" onclick="toggleExamKelompokGroup('${g.code}', '${escapeHtml(kelName)}')">
-                    ${allChecked ? 'Lepas Kelompok' : 'Pilih Kelompok'}
-                  </button>
-                </div>
-                <div class="filter-subbab-grid">${chipsHtml}</div>
-              </div>
-            `;
-          }).join('');
-        } else {
-          const chipsHtml = g.submateris.map(item => `
-            <label class="filter-chip">
-              <span style="display:flex; align-items:center; gap:6px;">
-                <input type="checkbox" ${selectedExamSubbabs.has(item.name) ? 'checked' : ''} onchange="toggleExamSubbabByEncoded('${encodeURIComponent(item.name)}')" />
-                <span>${escapeHtml(item.label)}</span>
-              </span>
-              <span class="badge ${item.count > 0 ? 'badge-green' : ''}">${item.count}</span>
-            </label>
-          `).join('');
-          bodyHtml = `<div class="filter-subbab-grid">${chipsHtml}</div>`;
-        }
+        const chipsHtml = g.submateris.map(item => `
+          <label class="filter-chip">
+            <span style="display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" ${selectedExamSubbabs.has(item.name) ? 'checked' : ''} onchange="toggleExamSubbabByEncoded('${encodeURIComponent(item.name)}')" />
+              <span>${escapeHtml(item.label)}</span>
+            </span>
+            <span class="badge ${item.count > 0 ? 'badge-green' : ''}">${item.count}</span>
+          </label>
+        `).join('');
 
         return `
           <div class="filter-group-box">
             <div class="filter-group-title"><span>${escapeHtml(g.title)}</span></div>
-            ${bodyHtml}
+            <div class="filter-subbab-grid">${chipsHtml}</div>
           </div>
         `;
       }).join('');
@@ -3977,7 +3720,7 @@ function jsonResponse(obj) {
     }
 
     function startExam() {
-      if (!selectedExamSubbabs.size) { showToast('Pilih minimal satu submateri'); return; }
+      if (!selectedExamSubbabs.size) { showToast('Pilih minimal satu subbab'); return; }
       const pool = getFilteredPool();
       if (!pool.length) {
         const mode = getPracticeMode();
@@ -4386,7 +4129,7 @@ function jsonResponse(obj) {
 
     function confirmClearHistory() {
       if (!db.history.length) { showToast('Riwayat sudah kosong'); return; }
-      openConfirm('Hapus Semua Riwayat', 'Hapus seluruh riwayat tryout dan statistik penguasaan submateri?', () => {
+      openConfirm('Hapus Semua Riwayat', 'Hapus seluruh riwayat tryout dan statistik penguasaan subbab?', () => {
         db.history = [];
         touchAndSave({ syncCloud: true });
         renderHistoryTable();
@@ -4406,7 +4149,7 @@ function jsonResponse(obj) {
     function renderSubbabBreakdown() {
       const wrap = document.getElementById('subbabStatsWrap');
       if (!db.history.length) {
-        wrap.innerHTML = '<p class="desc">Selesaikan simulasi untuk melihat progres penguasaan Materi → Kelompok → Submateri.</p>';
+        wrap.innerHTML = '<p class="desc">Selesaikan simulasi untuk melihat progres penguasaan Bab → Subbab.</p>';
         return;
       }
       const selId = document.getElementById('subbabSessionSelect').value;
@@ -4434,7 +4177,6 @@ function jsonResponse(obj) {
             <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
               <span>
                 <span class="badge">${escapeHtml(r.materi)}</span>
-                ${r.kelompok !== '—' ? `<span class="badge badge-topic">${escapeHtml(r.kelompok)}</span>` : ''}
                 <b>${escapeHtml(r.submateri)}</b>
               </span>
               <b style="color:${color};">${pct}%</b>

@@ -252,6 +252,12 @@
       border: 1px solid #e9d5ff;
     }
 
+    .badge-point {
+      background: #ecfeff;
+      color: #0e7490;
+      border: 1px solid #a5f3fc;
+    }
+
     .badge-green {
       background: var(--success-soft);
       color: #15803d;
@@ -349,6 +355,15 @@
       font-size: 13px;
     }
 
+    .acc-trigger.point-btn {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
     .acc-arrow {
       font-size: 12px;
       color: var(--muted);
@@ -370,8 +385,8 @@
       margin-bottom: 10px;
     }
 
-    .bab-subbab-list {
-      padding: 10px 8px 4px 12px;
+    .point-acc-wrap {
+      margin: 8px 0 8px 10px;
     }
 
     .subbab-check-row {
@@ -576,26 +591,44 @@
     .filter-group-box {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 12px;
       margin-top: 10px;
       background: #fafbff;
     }
 
     .filter-group-title {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--primary-dark);
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-sub-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+
+    .filter-sub-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
     }
 
     .filter-subbab-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 6px;
     }
 
     .filter-chip {
@@ -603,14 +636,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: #fff;
+      background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 9px;
+      padding: 6px 9px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       margin: 0;
+    }
+
+    .filter-chip.sub-main {
+      background: var(--primary-soft);
+      border-color: #c7d2fe;
+      font-weight: 700;
     }
 
     .filter-chip input[type="checkbox"] {
@@ -868,7 +907,7 @@
     <div class="header-inner">
       <div>
         <h1 class="brand-title">CAT SKD CPNS 2026</h1>
-        <div class="brand-sub">Kisi-Kisi KepmenPANRB 674/2026 • Materi → Subbab (Google Drive)</div>
+        <div class="brand-sub">Hirarki Kustom: Materi → Submateri → Point (Google Drive)</div>
       </div>
       <div class="sync-pill" id="syncStatus">Drive Belum Diatur</div>
     </div>
@@ -909,22 +948,36 @@
   </div>
 
   <main>
-    <!-- 1. IMPORT SOAL & IMPORT MATERI -->
+    <!-- 1. IMPORT SOAL & INPUT HIRARKI / MATERI -->
     <section id="tab-import" class="tab-panel">
       <div class="seg-bar">
         <button type="button" class="seg-btn active" id="segBtnSoal" onclick="switchImportMode('SOAL')">
           Import &amp; Bank Soal
         </button>
         <button type="button" class="seg-btn" id="segBtnMateri" onclick="switchImportMode('MATERI')">
-          Import &amp; Tambah Materi
+          Hirarki &amp; Materi
         </button>
       </div>
 
       <div id="importPanelSoal">
         <div class="card">
           <h2>Import Soal (JSON / CSV)</h2>
-          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code> dengan struktur <b>Materi (TWK/TIU/TKP) → Subbab</b>. Otomatis tersimpan ke Google Drive.</p>
-          <input type="file" id="fileImportSoal" accept=".json,.csv" />
+          <p class="desc">Unggah file soal <code>.json</code> atau <code>.csv</code> dengan kolom/field <b>Materi, Submateri, Point</b>, lalu pilih <b>Level Kesulitan</b> saat upload bila ingin menyamakan kesulitan seluruh soal yang diimpor.</p>
+          <div class="grid-2">
+            <div>
+              <label>File Soal (.json / .csv)</label>
+              <input type="file" id="fileImportSoal" accept=".json,.csv" />
+            </div>
+            <div>
+              <label>Level Kesulitan Upload (Opsional / Massal)</label>
+              <select id="importSoalLevel">
+                <option value="AUTO" selected>Sesuai File / Otomatis (Sedang jika kosong)</option>
+                <option value="Mudah">Mudah</option>
+                <option value="Sedang">Sedang</option>
+                <option value="Sulit">Sulit</option>
+              </select>
+            </div>
+          </div>
           <div class="btn-row">
             <button type="button" class="btn" onclick="importSoalFile()">Import Soal ke Drive</button>
             <button type="button" class="btn btn-success" onclick="loadDemoQuestions()">Isi 21 Soal Demo</button>
@@ -935,22 +988,25 @@
 
         <div class="card">
           <button type="button" class="acc-trigger bab-btn" onclick="toggleManualSoalBox()">
-            <span>+ Tambah Soal Manual (Materi → Subbab)</span>
+            <span>+ Tambah Soal Manual (Materi → Submateri → Point)</span>
             <span class="acc-arrow" id="manualSoalArrow">▼</span>
           </button>
           <div id="manualSoalCollapse" class="hidden" style="padding-top:10px;">
-            <div class="grid-2">
+            <div class="grid-3">
               <div>
-                <label>Materi (Sub-Tes)</label>
-                <select id="mMateri" onchange="updateManualSubmateriSelect()">
-                  <option value="TWK">TWK</option>
-                  <option value="TIU">TIU</option>
-                  <option value="TKP">TKP</option>
-                </select>
+                <label>Materi (Ketik / Pilih)</label>
+                <input id="mMateri" list="dlMateri" placeholder="Contoh: TWK, TIU, TKP atau Materi Baru" oninput="syncManualDatalists()" onchange="syncManualDatalists()" />
+                <datalist id="dlMateri"></datalist>
               </div>
               <div>
-                <label>Subbab</label>
-                <select id="mSubmateri"></select>
+                <label>Submateri (Ketik / Pilih)</label>
+                <input id="mSubmateri" list="dlSubmateri" placeholder="Contoh: Kemampuan Numerik / Submateri Baru" oninput="syncManualDatalists()" onchange="syncManualDatalists()" />
+                <datalist id="dlSubmateri"></datalist>
+              </div>
+              <div>
+                <label>Point (Ketik / Pilih - Opsional)</label>
+                <input id="mPoint" list="dlPoint" placeholder="Contoh: Deret Angka / Point Baru" />
+                <datalist id="dlPoint"></datalist>
               </div>
             </div>
 
@@ -1000,7 +1056,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div>
               <h2 style="margin:0;">Bank Soal (<span id="totalQCount">0</span>)</h2>
-              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Hierarki: <b>Materi → Subbab → Butir Soal</b>. Ketuk soal untuk detail.</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">Hierarki: <b>Materi → Submateri → Point → Butir Soal</b>. Ketuk soal untuk detail.</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-soft btn-sm" onclick="deduplicateQuestions(true)">Bersihkan Duplikat</button>
@@ -1019,8 +1075,8 @@
               </select>
             </div>
             <div>
-              <label>Cari Kata Kunci Soal / Subbab</label>
-              <input id="bankSearchInput" placeholder="Ketik kata kunci pertanyaan atau subbab..." oninput="renderBankList()" />
+              <label>Cari Kata Kunci Soal / Materi / Submateri / Point</label>
+              <input id="bankSearchInput" placeholder="Ketik kata kunci pertanyaan, materi, submateri, atau point..." oninput="renderBankList()" />
             </div>
           </div>
           <div id="bankList" style="margin-top:12px;"></div>
@@ -1029,83 +1085,83 @@
 
       <div id="importPanelMateri" class="hidden">
         <div class="card">
-          <h2>Import Materi Tambahan (JSON / CSV)</h2>
-          <p class="desc">Kisi-kisi SKD CPNS 2026 (KepmenPANRB 674/2026) sudah terpasang otomatis di tab <b>Materi</b>. Gunakan form ini untuk menambah catatan topik tambahan ke Drive.</p>
+          <h2>Import Hirarki &amp; Materi (JSON / CSV)</h2>
+          <p class="desc">Import struktur <b>Materi → Submateri → Point</b> sekaligus beserta ringkasan &amp; tipsnya. Begitu diimpor, hirarki ini langsung muncul di menu <b>Materi</b> dan <b>CAT</b>.</p>
           <input type="file" id="fileImportMateri" accept=".json,.csv" />
           <div class="btn-row">
-            <button type="button" class="btn" onclick="importMateriFile()">Import Materi ke Drive</button>
+            <button type="button" class="btn" onclick="importMateriFile()">Import Hirarki &amp; Materi ke Drive</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="downloadTemplateJSON('MATERI')">Template JSON</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="downloadTemplateCSV('MATERI')">Template CSV</button>
           </div>
         </div>
 
         <div class="card">
-          <h2>Tambah Catatan / Topik Tambahan</h2>
-          <div class="grid-2">
+          <h2>Tambah Hirarki &amp; Catatan Materi (Materi → Submateri → Point)</h2>
+          <div class="grid-3">
             <div>
-              <label>Materi (Sub-Tes)</label>
-              <select id="matMateri" onchange="updateMatSubmateriSelect()">
-                <option value="TWK">TWK</option>
-                <option value="TIU">TIU</option>
-                <option value="TKP">TKP</option>
-              </select>
+              <label>Materi (Ketik / Pilih)</label>
+              <input id="matMateri" list="dlMatMateri" placeholder="Contoh: TWK / Materi Baru" oninput="syncMatDatalists()" onchange="syncMatDatalists()" />
+              <datalist id="dlMatMateri"></datalist>
             </div>
             <div>
-              <label>Subbab</label>
-              <select id="matSubmateri"></select>
+              <label>Submateri (Ketik / Pilih)</label>
+              <input id="matSubmateri" list="dlMatSubmateri" placeholder="Contoh: Kemampuan Numerik / Submateri Baru" oninput="syncMatDatalists()" onchange="syncMatDatalists()" />
+              <datalist id="dlMatSubmateri"></datalist>
+            </div>
+            <div>
+              <label>Point (Ketik / Pilih)</label>
+              <input id="matPoint" list="dlMatPoint" placeholder="Contoh: Deret Angka / Point Baru" />
+              <datalist id="dlMatPoint"></datalist>
             </div>
           </div>
-          <label>Judul Topik Tambahan</label>
-          <input id="matTitle" placeholder="Contoh: Rangkuman Pasal Krusial Amandemen UUD 1945" />
-          <label>Isi Ringkasan / Poin Tambahan</label>
+          <label>Judul Topik / Ringkasan</label>
+          <input id="matTitle" placeholder="Contoh: Pola Deret Bertingkat & Fibonacci" />
+          <label>Isi Ringkasan / Poin (Bisa pisahkan per baris untuk poin-poin)</label>
           <textarea id="matBody" rows="4" placeholder="Tulis poin utama, rumus, aturan, atau contoh ringkas..."></textarea>
           <label>Tips Cepat Mengerjakan Soal (Opsional)</label>
-          <input id="matTips" placeholder="Contoh: Perhatikan kata kunci kewenangan tiap lembaga" />
+          <input id="matTips" placeholder="Contoh: Cek selisih tingkat 1 dan 2 sebelum mencoba pola perkalian" />
           <div class="btn-row">
-            <button type="button" class="btn" onclick="addManualMateri()">Simpan Topik Tambahan</button>
+            <button type="button" class="btn" onclick="addManualMateri()">Simpan ke Hirarki &amp; Drive</button>
           </div>
         </div>
 
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <h2 style="margin:0;">Materi Tambahan / Terimpor (<span id="customMateriCount">0</span>)</h2>
-            <button type="button" class="btn btn-outline btn-sm" onclick="confirmClearCustomMateri()">Hapus Materi Tambahan</button>
+            <h2 style="margin:0;">Materi &amp; Hirarki Kustom / Terimpor (<span id="customMateriCount">0</span>)</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="confirmClearCustomMateri()">Hapus Materi Kustom</button>
           </div>
           <div id="customMateriList" style="margin-top:10px;"></div>
         </div>
       </div>
     </section>
 
-    <!-- 2. MATERI BERTINGKAT (MATERI -> SUBBAB) -->
+    <!-- 2. MATERI BERTINGKAT (MATERI -> SUBMATERI -> POINT) -->
     <section id="tab-materi" class="tab-panel hidden">
       <div class="card">
-        <h2>Kisi-Kisi &amp; Materi SKD 2026</h2>
-        <p class="desc">Struktur <b>Materi → Subbab</b> sesuai kisi-kisi KepmenPANRB 674/2026. Ketuk <b>Belajar &amp; Tips</b> untuk membuka pendalaman subbab.</p>
+        <h2>Kisi-Kisi &amp; Materi (Materi → Submateri → Point)</h2>
+        <p class="desc">Menampilkan hirarki <b>Materi → Submateri → Point</b> sesuai yang kamu input/impor. Ketuk <b>Belajar &amp; Tips</b> untuk membuka pendalaman.</p>
         <div class="grid-2">
           <div>
             <label>Filter Materi</label>
             <select id="materiSubtestFilter" onchange="renderMateri()">
-              <option value="ALL">Semua Materi (TWK, TIU, TKP)</option>
-              <option value="TWK">TWK (Tes Wawasan Kebangsaan)</option>
-              <option value="TIU">TIU (Tes Intelegensia Umum)</option>
-              <option value="TKP">TKP (Tes Karakteristik Pribadi)</option>
+              <option value="ALL">Semua Materi</option>
             </select>
           </div>
           <div>
-            <label>Cari Subbab / Topik</label>
-            <input id="materiSearch" placeholder="Ketik nama subbab, misal: Numerik, Figural, Verbal..." oninput="renderMateri()" />
+            <label>Cari Materi / Submateri / Point</label>
+            <input id="materiSearch" placeholder="Ketik nama materi, submateri, atau point..." oninput="renderMateri()" />
           </div>
         </div>
         <div style="margin-top:12px;">
           <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
-            <b>Progres Subbab Dikuasai (Tersimpan di Drive)</b>
+            <b>Progres Submateri Dikuasai (Tersimpan di Drive)</b>
             <span id="materiProgressText" style="font-weight:800; color:var(--primary-dark);">0 / 0 (0%)</span>
           </div>
           <div class="prog-bar"><div class="prog-fill" id="materiProgressBar" style="width:0%;"></div></div>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-soft btn-sm" onclick="switchToImportMateri()">+ Tambah Topik Materi</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="confirmResetMateri()">Reset Centang Subbab</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="switchToImportMateri()">+ Input Materi / Submateri / Point</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="confirmResetMateri()">Reset Centang Submateri</button>
         </div>
       </div>
 
@@ -1113,10 +1169,11 @@
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
           <div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="badge" id="readerMateriBadge">TIU</span>
-              <span class="badge badge-topic" id="readerSubbabBadge">Subbab</span>
+              <span class="badge" id="readerMateriBadge">MATERI</span>
+              <span class="badge badge-topic" id="readerSubbabBadge">SUBMATERI</span>
+              <span class="badge badge-point hidden" id="readerPointBadge">POINT</span>
             </div>
-            <h2 id="readerSubmateriTitle" style="margin:6px 0 2px;">Judul Subbab</h2>
+            <h2 id="readerSubmateriTitle" style="margin:6px 0 2px;">Judul Submateri</h2>
             <div style="font-size:12px; color:var(--muted);" id="readerMateriInfo">Materi</div>
           </div>
           <button type="button" class="btn btn-outline btn-sm" onclick="closeMateriReader()">Tutup</button>
@@ -1135,12 +1192,9 @@
         <h2>Simulasi CAT</h2>
         <div class="grid-2">
           <div>
-            <label>Materi (Sub-Tes)</label>
+            <label>Materi</label>
             <select id="examFilter" onchange="onExamSubtestChange()">
-              <option value="ALL">Campuran SKD (TWK, TIU, TKP)</option>
-              <option value="TWK">TWK</option>
-              <option value="TIU">TIU</option>
-              <option value="TKP">TKP</option>
+              <option value="ALL">Semua Materi</option>
             </select>
           </div>
           <div>
@@ -1193,7 +1247,7 @@
           <div>
             <label>Urutan Soal</label>
             <select id="shuffleMode">
-              <option value="NO">Berurutan (Sesuai Materi &amp; Subbab)</option>
+              <option value="NO">Berurutan (Sesuai Materi → Submateri → Point)</option>
               <option value="YES">Acak</option>
             </select>
           </div>
@@ -1214,7 +1268,7 @@
           </div>
         </div>
 
-        <label style="margin-top:14px;">Filter Subbab (<span id="subbabSelectionSummary"></span>)</label>
+        <label style="margin-top:14px;">Filter Submateri &amp; Point (<span id="subbabSelectionSummary"></span>)</label>
         <div class="btn-row" style="margin-top:4px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="selectAllExamSubbabs(true)">Pilih Semua</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="selectAllExamSubbabs(false)">Kosongkan</button>
@@ -1278,7 +1332,7 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h2 style="margin:0;">Penguasaan Subbab</h2>
+          <h2 style="margin:0;">Penguasaan Submateri &amp; Point</h2>
           <select id="subbabSessionSelect" onchange="renderSubbabBreakdown()" style="width:auto;">
             <option value="ALL">Semua Sesi</option>
           </select>
@@ -1291,7 +1345,7 @@
     <section id="tab-drive" class="tab-panel hidden">
       <div class="card">
         <h2>Penyimpanan Google Drive (Cloud-Only)</h2>
-        <p class="desc">Aplikasi menyimpan seluruh soal, materi, riwayat, dan progres langsung ke <code>cat_skd_cpns_database.json</code> di Google Drive melalui Web App Google Apps Script (<code>/exec</code>), tanpa penyimpanan database di browser.</p>
+        <p class="desc">Aplikasi menyimpan seluruh soal, hirarki Materi → Submateri → Point, riwayat, dan progres langsung ke <code>cat_skd_cpns_database.json</code> di Google Drive melalui Web App Google Apps Script (<code>/exec</code>), tanpa penyimpanan database di browser.</p>
         <label>URL Web App Google Apps Script</label>
         <input id="gasUrlInput" placeholder="https://script.google.com/macros/s/...../exec" />
         <div class="btn-row">
@@ -1378,7 +1432,7 @@ function jsonResponse(obj) {
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" data-tab="tab-import" onclick="switchTab('tab-import', this)">
       <span class="ico">📥</span>
-      <span>Bank Soal</span>
+      <span>Import</span>
     </button>
     <button type="button" class="nav-item" data-tab="tab-materi" onclick="switchTab('tab-materi', this)">
       <span class="ico">📚</span>
@@ -1399,234 +1453,144 @@ function jsonResponse(obj) {
   </nav>
 
   <script>
-    // Opsional: isi langsung URL Web App Google Apps Script (/exec) di sini jika ingin otomatis aktif tanpa input ulang
     const DEFAULT_GAS_URL = '';
     const GAS_URL_STORAGE_KEY = 'cat_skd_gas_endpoint_v1';
 
-    // Struktur hanya sampai level Materi -> Subbab (tanpa poin)
-    const HIERARKI_KISI_KISI = [
+    const INITIAL_HIERARCHY = [
       {
-        code: 'TWK',
-        title: 'Tes Wawasan Kebangsaan (TWK)',
+        materi: 'TWK',
+        title: 'TWK — Tes Wawasan Kebangsaan',
         submateri: [
           {
             name: 'Nasionalisme',
+            points: ['Cinta Tanah Air & Identitas Nasional', 'Persatuan & Kepentingan Umum'],
             ringkasan: [
               'Rasa cinta tanah air, kebanggaan sebagai bangsa Indonesia, dan mendahulukan kepentingan bangsa di atas kepentingan pribadi/golongan.',
-              'Menjaga identitas nasional: bendera Merah Putih, bahasa Indonesia, Garuda Pancasila, lagu Indonesia Raya, serta semboyan Bhinneka Tunggal Ika.',
-              'Memperkuat persatuan dan kesatuan NKRI serta memberikan pelayanan atau sikap adil tanpa diskriminasi.'
+              'Menjaga identitas nasional: bendera Merah Putih, bahasa Indonesia, Garuda Pancasila, lagu Indonesia Raya, serta semboyan Bhinneka Tunggal Ika.'
             ],
-            tips: [
-              'Pilih tindakan yang memperkuat persatuan, adil, dan mengutamakan kepentingan umum.',
-              'Hindari opsi yang menonjolkan fanatisme sempit atau merendahkan kelompok lain.'
-            ]
+            tips: ['Pilih tindakan yang memperkuat persatuan, adil, dan mengutamakan kepentingan umum.']
           },
           {
             name: 'Integritas',
+            points: ['Kejujuran & Tanggung Jawab', 'Anti Gratifikasi & Konflik Kepentingan'],
             ringkasan: [
               'Kejujuran, konsistensi antara perkataan dan perbuatan, serta tanggung jawab atas tugas dan keputusan.',
-              'Menolak gratifikasi yang berhubungan dengan jabatan serta menghindari konflik kepentingan.',
-              'Menjunjung transparansi, akuntabilitas, dan keberanian moral mengikuti prosedur pelaporan yang benar.'
+              'Menolak gratifikasi yang berhubungan dengan jabatan serta menghindari konflik kepentingan.'
             ],
-            tips: [
-              'Utamakan aturan, kejujuran, dan kepentingan publik dibanding kompromi yang melanggar prosedur.',
-              'Jangan memilih menutupi pelanggaran demi menjaga citra semu.'
-            ]
+            tips: ['Utamakan aturan, kejujuran, dan kepentingan publik dibanding kompromi yang melanggar prosedur.']
           },
           {
             name: 'Bela Negara',
+            points: ['Bela Negara Nonmiliter', 'Ketertiban & Ruang Digital'],
             ringkasan: [
-              'Kesadaran berbangsa dan bernegara, setia kepada Pancasila, serta rela berkorban secara proporsional sesuai peran.',
-              'Bela negara nonmiliter mencakup bekerja/belajar sungguh-sungguh, menangkal hoaks, menjaga ketertiban, serta patuh hukum dan kewajiban negara.'
+              'Kesadaran berbangsa dan bernegara, setia kepada Pancasila, serta bela negara nonmiliter melalui karya, kepatuhan hukum, dan menangkal hoaks.'
             ],
-            tips: [
-              'Bela negara tidak terbatas pada aspek militer; pilih tindakan nyata, damai, dan konstitusional.',
-              'Hindari opsi yang mengarah pada tindakan main hakim sendiri atau provokasi.'
-            ]
+            tips: ['Pilih tindakan nyata, damai, dan konstitusional sesuai peran.']
           },
           {
             name: 'Empat Konsensus Kebangsaan',
+            points: ['Pancasila & UUD NRI 1945', 'NKRI & Bhinneka Tunggal Ika'],
             ringkasan: [
-              'Pancasila sebagai dasar negara dan ideologi nasional; UUD NRI Tahun 1945 sebagai hukum dasar tertulis.',
-              'NKRI sebagai bentuk negara kesatuan; Bhinneka Tunggal Ika sebagai semboyan persatuan dalam keberagaman.'
+              'Pancasila sebagai dasar negara, UUD NRI Tahun 1945 sebagai hukum dasar, NKRI sebagai bentuk negara, dan Bhinneka Tunggal Ika sebagai semboyan.'
             ],
-            tips: [
-              'Pastikan kedudukan dan fungsi tiap konsensus tidak tertukar.',
-              'Kaitkan studi kasus dengan nilai konstitusional, musyawarah, dan persatuan.'
-            ]
+            tips: ['Pastikan kedudukan dan fungsi tiap konsensus tidak tertukar.']
           },
           {
             name: 'Bahasa Indonesia',
+            points: ['Ejaan & Penulisan Baku', 'Kalimat Efektif & Pemahaman Bacaan'],
             ringkasan: [
-              'Ejaan dan penulisan baku (huruf kapital, tanda baca, kata depan, imbuhan, istilah).',
-              'Kalimat efektif (hemat kata, logis, jelas, padu) serta pemahaman bacaan (gagasan utama, simpulan, fakta vs opini).'
+              'Ejaan baku, kalimat efektif (hemat kata, logis, jelas), serta simpulan yang berpijak pada isi teks.'
             ],
-            tips: [
-              'Simpulan harus berpijak pada informasi teks tanpa menambah asumsi luar.',
-              'Periksa kehematan kata dan kejelasan subjek-predikat pada kalimat efektif.'
-            ]
+            tips: ['Periksa kehematan kata dan kejelasan subjek-predikat.']
           }
         ]
       },
       {
-        code: 'TIU',
-        title: 'Tes Intelegensia Umum (TIU)',
+        materi: 'TIU',
+        title: 'TIU — Tes Intelegensia Umum',
         submateri: [
           {
             name: 'Kemampuan Verbal',
+            points: ['Silogisme', 'Penalaran Induktif & Analitis'],
             ringkasan: [
-              'Silogisme: menarik simpulan sah dari premis dengan kuantor (semua, sebagian, tidak ada).',
-              'Penalaran induktif & analitis: membaca pola/kecenderungan data serta menyusun urutan atau syarat logika.'
+              'Menarik simpulan sah dari premis berkantor (semua, sebagian, tidak ada), generalisasi data, dan urutan logika.'
             ],
-            tips: [
-              'Pilih kesimpulan yang pasti benar berdasarkan premis.',
-              'Buat catatan ringkas atau tabel urutan untuk soal analitis.'
-            ]
+            tips: ['Pilih kesimpulan yang pasti benar berdasarkan premis dan data.']
           },
           {
             name: 'Kemampuan Numerik',
+            points: ['Berhitung & Aljabar', 'Deret Angka', 'Perbandingan & Soal Cerita'],
             ringkasan: [
-              'Berhitung: pecahan, desimal, persen, rasio, perbandingan senilai/berbalik nilai, rata-rata, dan operasi aljabar dasar.',
-              'Deret angka, perbandingan kuantitatif, serta pemodelan matematika pada soal cerita.'
+              'Operasi pecahan/persen/rasio, deret angka, perbandingan kuantitatif, serta pemodelan soal cerita.'
             ],
-            tips: [
-              'Sederhanakan bentuk pecahan/persen dan perhatikan satuan pada soal cerita.',
-              'Cek selisih bertingkat, rasio, dan pola selang-seling pada deret angka.'
-            ]
+            tips: ['Sederhanakan bentuk pecahan/persen dan cek pola deret bertingkat.']
           },
           {
             name: 'Kemampuan Figural',
+            points: ['Serial Gambar', 'Analogi Gambar', 'Penalaran Matriks'],
             ringkasan: [
-              'Serial: perubahan bentuk, jumlah unsur, rotasi, pencerminan, posisi, dan arsiran secara berurutan.',
-              'Analogi & penalaran matriks: menerapkan pola transformasi atau konsistensi baris-kolom pada gambar.'
+              'Pola rotasi, pencerminan, posisi, jumlah unsur, dan konsistensi baris-kolom pada matriks gambar.'
             ],
-            tips: [
-              'Amati satu perubahan visual terlebih dahulu (rotasi, cermin, posisi, jumlah).',
-              'Pastikan pola konsisten secara baris maupun kolom pada matriks.'
-            ]
+            tips: ['Amati satu perubahan visual terlebih dahulu sebelum membandingkan opsi.']
           }
         ]
       },
       {
-        code: 'TKP',
-        title: 'Tes Karakteristik Pribadi (TKP)',
+        materi: 'TKP',
+        title: 'TKP — Tes Karakteristik Pribadi',
         submateri: [
           {
             name: 'Pelayanan Publik',
+            points: ['Empati & Responsivitas', 'Solusi Sesuai Prosedur'],
             ringkasan: [
-              'Berorientasi pada kebutuhan layanan masyarakat, ramah, empatik, adil, dan tidak diskriminatif.',
-              'Responsif, komunikatif, menjaga prosedur/kerahasiaan, serta menindaklanjuti keluhan secara solutif.'
+              'Melayani secara ramah, adil, empatik, komunikatif, dan solutif sesuai prosedur.'
             ],
-            tips: [
-              'Pilih respons yang solutif, sopan, sesuai aturan, dan menindaklanjuti masalah.',
-              'Hindari melempar tanggung jawab atau menyalahkan pengguna layanan.'
-            ]
+            tips: ['Pilih respons yang solutif, sopan, dan menindaklanjuti keluhan.']
           },
           {
             name: 'Jejaring Kerja',
+            points: ['Koordinasi Lintas Tim', 'Sinergi & Komunikasi Terbuka'],
             ringkasan: [
-              'Membangun kerja sama dan koordinasi lintas tim/unit untuk mencapai tujuan bersama.',
-              'Komunikasi terbuka, saling menghargai, serta mengelola perbedaan pendapat secara konstruktif.'
+              'Membangun kerja sama dan koordinasi konstruktif untuk mencapai tujuan bersama.'
             ],
-            tips: [
-              'Utamakan koordinasi dan solusi bersama tanpa mengabaikan batas kewenangan.',
-              'Hindari bekerja sendiri secara eksklusif saat butuh sinergi tim.'
-            ]
+            tips: ['Utamakan koordinasi dan solusi bersama tanpa mengabaikan kewenangan.']
           },
           {
             name: 'Sosial Budaya',
+            points: ['Inklusivitas & Toleransi', 'Harmoni Keberagaman'],
             ringkasan: [
-              'Menghargai keberagaman suku, agama, budaya, bahasa, dan latar belakang secara inklusif.',
-              'Menjaga keharmonisan, mencegah stereotip/diskriminasi, dan mendorong dialog damai.'
+              'Menghargai keberagaman suku, agama, budaya, dan bahasa secara inklusif dan damai.'
             ],
-            tips: [
-              'Pilih sikap inklusif, menghormati perbedaan, dan menjaga ketertiban bersama.',
-              'Hindari generalisasi atau sikap eksklusif berbasis kelompok.'
-            ]
+            tips: ['Hindari stereotip atau sikap eksklusif berbasis kelompok.']
           },
           {
             name: 'Adaptasi terhadap Perkembangan TIK',
+            points: ['Pemanfaatan Teknologi Digital', 'Keamanan & Etika Digital'],
             ringkasan: [
-              'Cepat mempelajari dan memanfaatkan sistem/aplikasi digital untuk meningkatkan efektivitas kerja.',
-              'Menjaga keamanan data, etika digital, serta memverifikasi informasi sebelum menyebarkan.'
+              'Cepat mempelajari sistem digital untuk efektivitas kerja serta menjaga keamanan data dan etika digital.'
             ],
-            tips: [
-              'Tunjukkan kemauan belajar teknologi dan jaga keamanan data/akun.',
-              'Hindari mengabaikan prosedur keamanan demi kepraktisan sesaat.'
-            ]
+            tips: ['Padukan kecepatan adaptasi teknologi dengan kepatuhan keamanan data.']
           },
           {
             name: 'Profesionalisme',
+            points: ['Akuntabilitas & Target Kerja', 'Manajemen Prioritas'],
             ringkasan: [
-              'Bekerja sesuai standar, target, tenggat waktu, integritas, dan tanggung jawab jabatan.',
-              'Mengelola prioritas, menerima evaluasi, serta mencari solusi saat menghadapi kendala.'
+              'Bekerja sesuai standar, tenggat waktu, tanggung jawab jabatan, dan pengelolaan prioritas yang baik.'
             ],
-            tips: [
-              'Pilih tindakan proaktif, terukur, dan bertanggung jawab atas kualitas hasil kerja.',
-              'Hindari menunda tanpa kabar atau bekerja asal selesai.'
-            ]
+            tips: ['Pilih tindakan proaktif, terukur, dan bertanggung jawab atas kualitas hasil.']
           },
           {
             name: 'Anti Radikalisme',
+            points: ['Penolakan Provokasi & Intoleransi', 'Sikap Damai & Taat Hukum'],
             ringkasan: [
-              'Menolak kekerasan, pemaksaan kehendak, ujaran kebencian, dan provokasi intoleran.',
-              'Menjunjung toleransi, dialog damai, persatuan bangsa, dan kepatuhan pada Pancasila serta hukum.'
+              'Menolak kekerasan, pemaksaan kehendak, dan ujaran kebencian; menjunjung persatuan dan hukum.'
             ],
-            tips: [
-              'Pilih sikap damai, taat hukum, dan menolak provokasi/intoleransi.',
-              'Gunakan jalur yang tepat dan konstruktif saat menghadapi konten provokatif.'
-            ]
+            tips: ['Pilih sikap damai, konstitusional, dan menolak provokasi intoleran.']
           }
         ]
       }
     ];
 
-    const SUBMATERI_ALIASES = {
-      'pilar negara': 'Empat Konsensus Kebangsaan',
-      'pancasila': 'Empat Konsensus Kebangsaan',
-      'uud 1945': 'Empat Konsensus Kebangsaan',
-      'nkri': 'Empat Konsensus Kebangsaan',
-      'bhinneka tunggal ika': 'Empat Konsensus Kebangsaan',
-      'verbal - silogisme': 'Kemampuan Verbal',
-      'silogisme': 'Kemampuan Verbal',
-      'verbal - analogi': 'Kemampuan Verbal',
-      'verbal - penalaran induktif': 'Kemampuan Verbal',
-      'penalaran induktif': 'Kemampuan Verbal',
-      'verbal - analitis': 'Kemampuan Verbal',
-      'analitis': 'Kemampuan Verbal',
-      'kemampuan verbal': 'Kemampuan Verbal',
-      'numerik - berhitung': 'Kemampuan Numerik',
-      'berhitung': 'Kemampuan Numerik',
-      'berhitung cepat': 'Kemampuan Numerik',
-      'operasi bilangan & berhitung cepat': 'Kemampuan Numerik',
-      'numerik - deret angka': 'Kemampuan Numerik',
-      'deret angka': 'Kemampuan Numerik',
-      'numerik - perbandingan kuantitatif': 'Kemampuan Numerik',
-      'perbandingan kuantitatif': 'Kemampuan Numerik',
-      'kuantitatif perbandingan': 'Kemampuan Numerik',
-      'numerik - soal cerita': 'Kemampuan Numerik',
-      'soal cerita': 'Kemampuan Numerik',
-      'aritmatika sosial': 'Kemampuan Numerik',
-      'kemampuan numerik': 'Kemampuan Numerik',
-      'figural - serial': 'Kemampuan Figural',
-      'serial figural': 'Kemampuan Figural',
-      'serial gambar': 'Kemampuan Figural',
-      'serial': 'Kemampuan Figural',
-      'figural - analogi': 'Kemampuan Figural',
-      'analogi figural': 'Kemampuan Figural',
-      'analogi gambar': 'Kemampuan Figural',
-      'analogi': 'Kemampuan Figural',
-      'ketidaksamaan gambar': 'Kemampuan Figural',
-      'rotasi dan pencerminan': 'Kemampuan Figural',
-      'figural - penalaran matriks': 'Kemampuan Figural',
-      'matriks figural': 'Kemampuan Figural',
-      'penalaran matriks': 'Kemampuan Figural',
-      'kemampuan figural': 'Kemampuan Figural',
-      'tik': 'Adaptasi terhadap Perkembangan TIK',
-      'anti-radikalisme': 'Anti Radikalisme'
-    };
-
-    // State murni di memori (Drive-Only Storage)
     let db = {
       questions: [],
       history: [],
@@ -1641,11 +1605,12 @@ function jsonResponse(obj) {
     let passingGrade = { TWK: 65, TIU: 80, TKP: 166 };
     let examState = null;
     let timerInterval = null;
-    let selectedExamSubbabs = new Set();
-    let activeReader = { materi: null, submateri: null, topicIndex: 0 };
+    let selectedExamKeys = new Set();
+    let activeReader = { materi: null, submateri: null, point: '', topicIndex: 0 };
     let openMateriAccordions = new Set(['TWK', 'TIU', 'TKP']);
     let openBankMateri = new Set(['TWK', 'TIU', 'TKP']);
     let openBankSubmateri = new Set();
+    let openBankPoint = new Set();
     let expandedBankIds = new Set();
     let manualSoalOpen = false;
     let confirmCallback = null;
@@ -1655,64 +1620,126 @@ function jsonResponse(obj) {
     let isSavingDrive = false;
     let hasPendingDriveSave = false;
 
-    function getMateriObj(code) {
-      return HIERARKI_KISI_KISI.find(m => m.code === String(code || '').toUpperCase());
+    function cleanLabel(val) {
+      return String(val || '').replace(/\s+/g, ' ').trim();
     }
 
-    function getSubmateriObj(code, submateriName) {
-      const mObj = getMateriObj(code);
-      if (!mObj) return null;
-      const lower = String(submateriName || '').trim().toLowerCase();
-      return mObj.submateri.find(sm => sm.name.toLowerCase() === lower) || null;
+    function normalizeDifficultyLevel(rawLevel, fallback = 'Sedang') {
+      const s = cleanLabel(rawLevel).toLowerCase();
+      if (!s) return fallback;
+      if (['mudah', 'easy', 'low', 'gampang', 'ringan'].includes(s)) return 'Mudah';
+      if (['sedang', 'medium', 'menengah', 'moderate', 'normal'].includes(s)) return 'Sedang';
+      if (['sulit', 'hard', 'difficult', 'sukar', 'tinggi'].includes(s)) return 'Sulit';
+      if (['sangat sulit', 'sangat-sulit', 'very hard', 'extreme'].includes(s)) return 'Sangat Sulit';
+      return cleanLabel(rawLevel);
     }
 
-    function canonicalSubmateriName(rawSubmateri, materiCode = '') {
-      const clean = String(rawSubmateri || '').trim();
-      if (!clean) return '';
-      let lower = clean.toLowerCase();
-
-      const dashParts = clean.split(/\s*-\s*/);
-      if (dashParts.length >= 2 && ['verbal', 'numerik', 'figural'].includes(dashParts[0].toLowerCase())) {
-        lower = dashParts.slice(1).join(' - ').trim().toLowerCase();
-      }
-
-      if (SUBMATERI_ALIASES[lower]) return SUBMATERI_ALIASES[lower];
-
-      const mObj = getMateriObj(materiCode);
-      if (mObj) {
-        const exact = mObj.submateri.find(sm => sm.name.toLowerCase() === lower);
-        if (exact) return exact.name;
-        const partial = mObj.submateri.find(sm => lower.includes(sm.name.toLowerCase()) || sm.name.toLowerCase().includes(lower));
-        if (partial) return partial.name;
-      }
-
-      for (const m of HIERARKI_KISI_KISI) {
-        const exactAny = m.submateri.find(sm => sm.name.toLowerCase() === lower);
-        if (exactAny) return exactAny.name;
-      }
-      return clean;
+    function makeExamKey(materi, submateri, point = '') {
+      return `${cleanLabel(materi)}::${cleanLabel(submateri)}::${cleanLabel(point)}`;
     }
 
-    // Hanya level Materi -> Subbab
+    function parseExamKey(key) {
+      const parts = String(key || '').split('::');
+      return {
+        materi: parts[0] || '',
+        submateri: parts[1] || '',
+        point: parts.slice(2).join('::') || ''
+      };
+    }
+
+    function buildDynamicHierarchy() {
+      const materiMap = new Map();
+
+      const ensureMateri = (mName) => {
+        const mClean = cleanLabel(mName);
+        if (!mClean) return null;
+        if (!materiMap.has(mClean)) {
+          materiMap.set(mClean, {
+            materi: mClean,
+            title: mClean,
+            submateriMap: new Map()
+          });
+        }
+        return materiMap.get(mClean);
+      };
+
+      const ensureSubmateri = (mObj, sName, seedMeta = null) => {
+        if (!mObj) return null;
+        const sClean = cleanLabel(sName) || 'Umum';
+        if (!mObj.submateriMap.has(sClean)) {
+          mObj.submateriMap.set(sClean, {
+            name: sClean,
+            pointsSet: new Set(),
+            ringkasan: (seedMeta && Array.isArray(seedMeta.ringkasan)) ? [...seedMeta.ringkasan] : [],
+            tips: (seedMeta && Array.isArray(seedMeta.tips)) ? [...seedMeta.tips] : []
+          });
+        }
+        const sObj = mObj.submateriMap.get(sClean);
+        if (seedMeta && Array.isArray(seedMeta.points)) {
+          seedMeta.points.forEach(p => {
+            const pClean = cleanLabel(p);
+            if (pClean) sObj.pointsSet.add(pClean);
+          });
+        }
+        return sObj;
+      };
+
+      INITIAL_HIERARCHY.forEach(m => {
+        const mObj = ensureMateri(m.materi);
+        if (mObj && m.title) mObj.title = m.title;
+        (m.submateri || []).forEach(sm => {
+          ensureSubmateri(mObj, sm.name, sm);
+        });
+      });
+
+      (db.customMateri || []).forEach(cm => {
+        const mObj = ensureMateri(cm.materi || cm.subtest);
+        const sObj = ensureSubmateri(mObj, cm.submateri || cm.subbab || cm.bab || 'Umum');
+        const pClean = cleanLabel(cm.point || cm.poin || '');
+        if (sObj && pClean) sObj.pointsSet.add(pClean);
+      });
+
+      (db.questions || []).forEach(q => {
+        const mObj = ensureMateri(q.materi || q.subtest);
+        const sObj = ensureSubmateri(mObj, q.submateri || q.subbab || q.bab || 'Umum');
+        const pClean = cleanLabel(q.point || q.poin || '');
+        if (sObj && pClean) sObj.pointsSet.add(pClean);
+      });
+
+      return Array.from(materiMap.values()).map(m => ({
+        materi: m.materi,
+        title: m.title,
+        submateri: Array.from(m.submateriMap.values()).map(sm => ({
+          name: sm.name,
+          points: Array.from(sm.pointsSet),
+          ringkasan: sm.ringkasan,
+          tips: sm.tips
+        }))
+      }));
+    }
+
     function resolveQuestionHierarchy(q) {
-      const rawCode = (q.materi || q.subtest || 'TWK').toUpperCase();
-      const materi = ['TWK', 'TIU', 'TKP'].includes(rawCode) ? rawCode : 'TWK';
-      const candidateSub = q.submateri || q.subbab || q.bab || '';
-      const submateri = canonicalSubmateriName(candidateSub, materi) || getMateriObj(materi).submateri[0].name;
-      return { materi, submateri };
+      const materi = cleanLabel(q.materi || q.subtest || 'TWK') || 'TWK';
+      const submateri = cleanLabel(q.submateri || q.subbab || q.bab || 'Umum') || 'Umum';
+      const point = cleanLabel(q.point || q.poin || '');
+      return { materi, submateri, point };
+    }
+
+    function formatHierarchyPath(res) {
+      return res.point
+        ? `${res.materi} → ${res.submateri} → ${res.point}`
+        : `${res.materi} → ${res.submateri}`;
     }
 
     function getHierarchyRank(q) {
       const res = resolveQuestionHierarchy(q);
-      const mIdx = HIERARKI_KISI_KISI.findIndex(x => x.code === res.materi);
+      const hier = buildDynamicHierarchy();
+      const mIdx = hier.findIndex(x => x.materi === res.materi);
       if (mIdx === -1) return 999999;
-      const mObj = HIERARKI_KISI_KISI[mIdx];
+      const mObj = hier[mIdx];
       const smIdx = mObj.submateri.findIndex(sm => sm.name === res.submateri);
-      return mIdx * 1000 + (smIdx === -1 ? 900 : smIdx * 10);
-    }
-
-    function formatHierarchyPath(res) {
-      return `${res.materi} → ${res.submateri}`;
+      const pIdx = smIdx >= 0 && res.point ? mObj.submateri[smIdx].points.indexOf(res.point) : -1;
+      return mIdx * 10000 + (smIdx === -1 ? 9000 : smIdx * 100) + (pIdx === -1 ? 90 : pIdx);
     }
 
     function isSafeImageUrl(url) {
@@ -1869,8 +1896,11 @@ function jsonResponse(obj) {
         q.subtest = res.materi;
         q.submateri = res.submateri;
         q.subbab = res.submateri;
-        delete q.kelompok;
-        delete q.poin;
+        q.point = res.point;
+        q.poin = res.point;
+        if (q.level) {
+          q.level = normalizeDifficultyLevel(q.level, 'Sedang');
+        }
         if (Array.isArray(q.options)) {
           q.options = q.options.map((opt, idx) => stripOptionPrefix(opt, idx));
         }
@@ -1926,7 +1956,6 @@ function jsonResponse(obj) {
       showToast('Passing Grade sesi ini diperbarui');
     }
 
-    // URL endpoint Google Apps Script (hanya alamat endpoint, bukan database konten)
     function getGasUrl() {
       try {
         const saved = (sessionStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
@@ -1961,16 +1990,15 @@ function jsonResponse(obj) {
       db.seenQuestionIds = Array.isArray(cloudData.seenQuestionIds) ? cloudData.seenQuestionIds : [];
       db.updatedAt = cloudData.updatedAt || null;
       normalizeAllStoredQuestions();
-      refreshAllViews();
+      refreshAllViews(true);
     }
 
-    // Muat database langsung dari Google Drive (Drive-Only)
     async function loadFromDrive(showNotify = false) {
       const url = getGasUrl();
       if (!url) {
         setSyncStatus('Drive Belum Diatur', 'neutral');
         document.getElementById('syncDetailLog').textContent = 'Masukkan URL Web App Google Apps Script (/exec) lalu klik "Hubungkan & Muat Drive".';
-        refreshAllViews();
+        refreshAllViews(true);
         return;
       }
       setSyncStatus('Memuat Drive...', 'busy');
@@ -1992,7 +2020,6 @@ function jsonResponse(obj) {
       }
     }
 
-    // Simpan otomatis ke Google Drive dengan debounce singkat
     function scheduleDriveSave(delayMs = 600) {
       db.updatedAt = new Date().toISOString();
       if (!getGasUrl()) {
@@ -2116,12 +2143,19 @@ function jsonResponse(obj) {
       const targetBtn = btnEl || document.querySelector(`.nav-item[data-tab="${tabId}"]`);
       if (targetBtn) targetBtn.classList.add('active');
 
-      if (tabId === 'tab-materi') renderMateri();
-      else if (tabId === 'tab-cat') renderExamSubbabFilter();
-      else if (tabId === 'tab-history') {
+      if (tabId === 'tab-materi') {
+        populateMateriFilterSelect();
+        renderMateri();
+      } else if (tabId === 'tab-cat') {
+        populateExamMateriSelect();
+        renderExamSubbabFilter();
+      } else if (tabId === 'tab-history') {
         renderHistoryTable();
         populateSessionSelector();
         renderSubbabBreakdown();
+      } else if (tabId === 'tab-import') {
+        syncManualDatalists();
+        syncMatDatalists();
       }
     }
 
@@ -2131,6 +2165,8 @@ function jsonResponse(obj) {
       document.getElementById('segBtnMateri').classList.toggle('active', !isSoal);
       document.getElementById('importPanelSoal').classList.toggle('hidden', !isSoal);
       document.getElementById('importPanelMateri').classList.toggle('hidden', isSoal);
+      syncManualDatalists();
+      syncMatDatalists();
     }
 
     function switchToImportMateri() {
@@ -2142,54 +2178,108 @@ function jsonResponse(obj) {
       manualSoalOpen = !manualSoalOpen;
       document.getElementById('manualSoalCollapse').classList.toggle('hidden', !manualSoalOpen);
       document.getElementById('manualSoalArrow').classList.toggle('open', manualSoalOpen);
+      if (manualSoalOpen) syncManualDatalists();
     }
 
-    function updateManualSubmateriSelect() {
-      const mCode = document.getElementById('mMateri').value;
-      const mObj = getMateriObj(mCode);
-      const list = mObj ? mObj.submateri : [];
-      document.getElementById('mSubmateri').innerHTML = list.map(sm => `<option value="${escapeHtml(sm.name)}">${escapeHtml(sm.name)}</option>`).join('');
+    function populateDatalistPair(materiInputId, subInputId, pointInputId, dlMId, dlSId, dlPId) {
+      const hier = buildDynamicHierarchy();
+      const mVal = cleanLabel(document.getElementById(materiInputId)?.value || '');
+      const sVal = cleanLabel(document.getElementById(subInputId)?.value || '');
+
+      const dlM = document.getElementById(dlMId);
+      const dlS = document.getElementById(dlSId);
+      const dlP = document.getElementById(dlPId);
+
+      if (dlM) {
+        dlM.innerHTML = hier.map(m => `<option value="${escapeHtml(m.materi)}"></option>`).join('');
+      }
+
+      const matchedM = hier.find(m => m.materi.toLowerCase() === mVal.toLowerCase()) || null;
+      const subPool = matchedM
+        ? matchedM.submateri
+        : hier.flatMap(m => m.submateri);
+
+      const uniqueSubs = Array.from(new Set(subPool.map(s => s.name)));
+      if (dlS) {
+        dlS.innerHTML = uniqueSubs.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+      }
+
+      const matchedS = subPool.find(s => s.name.toLowerCase() === sVal.toLowerCase());
+      const pointPool = matchedS
+        ? matchedS.points
+        : Array.from(new Set(subPool.flatMap(s => s.points)));
+
+      if (dlP) {
+        dlP.innerHTML = pointPool.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+      }
     }
 
-    function updateMatSubmateriSelect() {
-      const mCode = document.getElementById('matMateri').value;
-      const mObj = getMateriObj(mCode);
-      const list = mObj ? mObj.submateri : [];
-      document.getElementById('matSubmateri').innerHTML = list.map(sm => `<option value="${escapeHtml(sm.name)}">${escapeHtml(sm.name)}</option>`).join('');
+    function syncManualDatalists() {
+      populateDatalistPair('mMateri', 'mSubmateri', 'mPoint', 'dlMateri', 'dlSubmateri', 'dlPoint');
     }
 
-    function getSubbabDoneKey(materiCode, submateriName) {
-      return `${materiCode}::${submateriName}`;
+    function syncMatDatalists() {
+      populateDatalistPair('matMateri', 'matSubmateri', 'matPoint', 'dlMatMateri', 'dlMatSubmateri', 'dlMatPoint');
     }
 
-    function getTopicsForSubmateri(materiCode, submateriName) {
-      const smObj = getSubmateriObj(materiCode, submateriName);
+    function getSubbabDoneKey(materiCode, submateriName, pointName = '') {
+      return pointName
+        ? `${materiCode}::${submateriName}::${pointName}`
+        : `${materiCode}::${submateriName}`;
+    }
+
+    function getTopicsForSubmateri(materiCode, submateriName, pointName = '') {
+      const hier = buildDynamicHierarchy();
+      const mObj = hier.find(m => m.materi === materiCode);
+      const smObj = mObj ? mObj.submateri.find(sm => sm.name === submateriName) : null;
       const topics = [];
 
-      if (smObj) {
+      const customMatches = (db.customMateri || []).filter(m => {
+        const sameM = cleanLabel(m.materi || m.subtest) === materiCode;
+        const sameS = cleanLabel(m.submateri || m.subbab || m.bab || 'Umum') === submateriName;
+        const mPoint = cleanLabel(m.point || m.poin || '');
+        const sameP = pointName ? (mPoint === pointName || !mPoint) : true;
+        return sameM && sameS && sameP;
+      });
+
+      customMatches.forEach(cm => {
+        const lines = String(cm.body || '')
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .filter(Boolean);
+        topics.push({
+          id: cm.id,
+          isOfficial: false,
+          point: cleanLabel(cm.point || cm.poin || pointName || ''),
+          title: cm.title || (cleanLabel(cm.point || cm.poin) || 'Catatan Materi'),
+          ringkasanList: lines,
+          body: cm.body || '',
+          tips: cm.tips || ''
+        });
+      });
+
+      if (smObj && ((smObj.ringkasan && smObj.ringkasan.length) || (smObj.tips && smObj.tips.length))) {
         topics.push({
           id: `OFFICIAL_${materiCode}_${submateriName}`,
           isOfficial: true,
-          title: 'Ringkasan Subbab & Tips Cepat',
+          point: pointName || '',
+          title: pointName ? `Ringkasan Submateri (${pointName})` : 'Ringkasan Submateri & Tips Cepat',
           ringkasanList: smObj.ringkasan || [],
           tipsList: smObj.tips || []
         });
       }
 
-      const customMatches = (db.customMateri || []).filter(m =>
-        (m.materi || m.subtest) === materiCode &&
-        canonicalSubmateriName(m.submateri || m.subbab || m.bab, materiCode) === submateriName
-      );
-
-      customMatches.forEach(cm => {
+      if (!topics.length) {
         topics.push({
-          id: cm.id,
+          id: `PLACEHOLDER_${materiCode}_${submateriName}_${pointName}`,
           isOfficial: false,
-          title: cm.title || 'Catatan Tambahan',
-          body: cm.body || '',
-          tips: cm.tips || ''
+          point: pointName || '',
+          title: pointName || submateriName,
+          ringkasanList: ['Belum ada ringkasan tertulis untuk bagian ini. Kamu bisa menambahkannya di menu Import → Hirarki & Materi atau menulis catatan pribadi di bawah.'],
+          body: '',
+          tips: ''
         });
-      });
+      }
 
       return topics;
     }
@@ -2197,7 +2287,7 @@ function jsonResponse(obj) {
     function autoSaveReaderNote(showMsg = false) {
       const noteEl = document.getElementById('readerNoteInput');
       if (!noteEl || !activeReader.materi) return;
-      const nKey = getSubbabDoneKey(activeReader.materi, activeReader.submateri);
+      const nKey = getSubbabDoneKey(activeReader.materi, activeReader.submateri, activeReader.point);
       const val = noteEl.value;
       if ((db.materiNotes[nKey] || '') !== val) {
         db.materiNotes[nKey] = val;
@@ -2208,28 +2298,36 @@ function jsonResponse(obj) {
       }
     }
 
-    function openMateriReaderByEncoded(encMateri, encSubmateri, topicIdx = 0) {
+    function openMateriReaderByEncoded(encMateri, encSubmateri, encPoint = '', topicIdx = 0) {
       openMateriReader(
         decodeURIComponent(encMateri),
         decodeURIComponent(encSubmateri),
+        encPoint ? decodeURIComponent(encPoint) : '',
         topicIdx
       );
     }
 
-    function openMateriReader(materiCode, submateriName, topicIdx = 0) {
+    function openMateriReader(materiCode, submateriName, pointName = '', topicIdx = 0) {
       autoSaveReaderNote(false);
-      const topics = getTopicsForSubmateri(materiCode, submateriName);
+      const topics = getTopicsForSubmateri(materiCode, submateriName, pointName);
       const safeIdx = topicIdx >= 0 && topicIdx < topics.length ? topicIdx : 0;
-      activeReader = { materi: materiCode, submateri: submateriName, topicIndex: safeIdx };
+      activeReader = { materi: materiCode, submateri: submateriName, point: pointName || '', topicIndex: safeIdx };
 
       const panel = document.getElementById('materiReaderPanel');
       panel.classList.remove('hidden');
 
       document.getElementById('readerMateriBadge').textContent = materiCode;
       document.getElementById('readerSubbabBadge').textContent = submateriName;
-      document.getElementById('readerSubmateriTitle').textContent = submateriName;
-      const mObj = getMateriObj(materiCode);
-      document.getElementById('readerMateriInfo').textContent = `Materi: ${mObj ? mObj.title : materiCode}`;
+      const pBadge = document.getElementById('readerPointBadge');
+      if (pointName) {
+        pBadge.textContent = `Point: ${pointName}`;
+        pBadge.classList.remove('hidden');
+      } else {
+        pBadge.classList.add('hidden');
+      }
+
+      document.getElementById('readerSubmateriTitle').textContent = pointName ? `${submateriName} — ${pointName}` : submateriName;
+      document.getElementById('readerMateriInfo').textContent = `Hirarki: ${formatHierarchyPath({ materi: materiCode, submateri: submateriName, point: pointName })}`;
 
       const pillsEl = document.getElementById('readerTopicPills');
       if (topics.length > 1) {
@@ -2253,15 +2351,15 @@ function jsonResponse(obj) {
     function selectReaderTopic(idx) {
       autoSaveReaderNote(false);
       activeReader.topicIndex = idx;
-      const topics = getTopicsForSubmateri(activeReader.materi, activeReader.submateri);
+      const topics = getTopicsForSubmateri(activeReader.materi, activeReader.submateri, activeReader.point);
       document.querySelectorAll('.topic-pill').forEach((el, i) => el.classList.toggle('active', i === idx));
       if (topics[idx]) renderActiveTopicDetail(topics[idx]);
     }
 
     function renderActiveTopicDetail(topic) {
-      const nKey = getSubbabDoneKey(activeReader.materi, activeReader.submateri);
+      const nKey = getSubbabDoneKey(activeReader.materi, activeReader.submateri, activeReader.point);
       const noteVal = db.materiNotes[nKey] || '';
-      const isDone = !!db.materiDone[nKey];
+      const isDone = !!db.materiDone[getSubbabDoneKey(activeReader.materi, activeReader.submateri)];
 
       let contentHtml = '';
       if (topic.isOfficial) {
@@ -2269,33 +2367,33 @@ function jsonResponse(obj) {
         const tipsItems = (topic.tipsList || []).map(t => `<li>${escapeHtml(t)}</li>`).join('');
 
         contentHtml = `
-          <h3 style="margin-bottom:8px; color:var(--primary-dark);">Ringkasan Subbab</h3>
+          <h3 style="margin-bottom:8px; color:var(--primary-dark);">${escapeHtml(topic.title)}</h3>
           <div class="materi-content">
             <ul class="materi-poin-list">${ringkasanItems}</ul>
           </div>
-          <div class="tips-box">
-            <b>💡 Tips Cepat Mengerjakan:</b>
-            <ul style="margin:6px 0 0; padding-left:18px;">${tipsItems}</ul>
-          </div>
+          ${tipsItems ? `<div class="tips-box"><b>💡 Tips Cepat Mengerjakan:</b><ul style="margin:6px 0 0; padding-left:18px;">${tipsItems}</ul></div>` : ''}
         `;
       } else {
+        const listHtml = (topic.ringkasanList && topic.ringkasanList.length)
+          ? `<ul class="materi-poin-list">${topic.ringkasanList.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`
+          : `<div style="white-space:pre-line;">${escapeHtml(topic.body || '')}</div>`;
         contentHtml = `
           <h3 style="margin-bottom:8px; color:var(--primary-dark);">${escapeHtml(topic.title)}</h3>
-          <div class="materi-content" style="white-space:pre-line;">${escapeHtml(topic.body)}</div>
+          <div class="materi-content">${listHtml}</div>
           ${topic.tips ? `<div class="tips-box"><b>💡 Tips Cepat:</b> ${escapeHtml(topic.tips)}</div>` : ''}
         `;
       }
 
       document.getElementById('readerTopicContent').innerHTML = `
         ${contentHtml}
-        <label style="margin-top:12px;">Catatan Pribadi Subbab Ini (Tersimpan ke Drive)</label>
+        <label style="margin-top:12px;">Catatan Pribadi Bagian Ini (Tersimpan ke Drive)</label>
         <textarea id="readerNoteInput" rows="2" placeholder="Tulis ringkasan atau rumus catatan Anda..." oninput="scheduleDriveSave(900); autoSaveReaderNote(false)">${escapeHtml(noteVal)}</textarea>
         <div class="btn-row">
           <button type="button" class="btn btn-sm" onclick="autoSaveReaderNote(true)">Simpan Catatan</button>
           <button type="button" class="btn ${isDone ? 'btn-outline' : 'btn-success'} btn-sm" onclick="toggleSubbabDoneFromReader()">
-            ${isDone ? '✓ Subbab Sudah Dikuasai' : 'Tandai Subbab Dikuasai'}
+            ${isDone ? '✓ Submateri Dikuasai' : 'Tandai Submateri Dikuasai'}
           </button>
-          <button type="button" class="btn btn-soft btn-sm" onclick="practiceThisSubmateri()">Latihan Subbab Ini</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="practiceThisSubmateri()">Latihan Bagian Ini di CAT</button>
         </div>
       `;
     }
@@ -2306,19 +2404,34 @@ function jsonResponse(obj) {
       db.materiDone[key] = !db.materiDone[key];
       scheduleDriveSave();
       renderMateri();
-      const topics = getTopicsForSubmateri(activeReader.materi, activeReader.submateri);
+      const topics = getTopicsForSubmateri(activeReader.materi, activeReader.submateri, activeReader.point);
       if (topics[activeReader.topicIndex]) renderActiveTopicDetail(topics[activeReader.topicIndex]);
-      showToast(db.materiDone[key] ? 'Subbab ditandai dikuasai' : 'Centang subbab dilepas');
+      showToast(db.materiDone[key] ? 'Submateri ditandai dikuasai' : 'Centang submateri dilepas');
     }
 
     function practiceThisSubmateri() {
       autoSaveReaderNote(false);
+      populateExamMateriSelect();
       document.getElementById('examFilter').value = activeReader.materi;
       onExamSubtestChange(false);
-      selectedExamSubbabs = new Set([activeReader.submateri]);
+
+      const hier = buildDynamicHierarchy();
+      const mObj = hier.find(m => m.materi === activeReader.materi);
+      const smObj = mObj ? mObj.submateri.find(s => s.name === activeReader.submateri) : null;
+      const nextKeys = new Set();
+
+      if (activeReader.point) {
+        nextKeys.add(makeExamKey(activeReader.materi, activeReader.submateri, activeReader.point));
+      } else if (smObj && smObj.points.length) {
+        smObj.points.forEach(p => nextKeys.add(makeExamKey(activeReader.materi, activeReader.submateri, p)));
+      } else {
+        nextKeys.add(makeExamKey(activeReader.materi, activeReader.submateri, ''));
+      }
+
+      selectedExamKeys = nextKeys;
       renderExamSubbabFilter();
       switchTab('tab-cat');
-      showToast(`Filter CAT disetel ke: ${activeReader.submateri}`);
+      showToast(`Filter CAT disetel ke: ${formatHierarchyPath(activeReader)}`);
     }
 
     function closeMateriReader() {
@@ -2334,91 +2447,128 @@ function jsonResponse(obj) {
     }
 
     function confirmResetMateri() {
-      openConfirm('Reset Centang Subbab', 'Hapus semua centang progres subbab di Drive?', () => {
+      openConfirm('Reset Centang Submateri', 'Hapus semua centang progres submateri di Drive?', () => {
         db.materiDone = {};
         scheduleDriveSave();
         renderMateri();
-        showToast('Centang subbab direset');
+        showToast('Centang submateri direset');
       });
     }
 
-    function toggleMateriAccordion(code) {
+    function toggleMateriAccordionByEncoded(encCode) {
+      const code = decodeURIComponent(encCode);
       if (openMateriAccordions.has(code)) openMateriAccordions.delete(code);
       else openMateriAccordions.add(code);
       renderMateri();
     }
 
+    function populateMateriFilterSelect() {
+      const sel = document.getElementById('materiSubtestFilter');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const hier = buildDynamicHierarchy();
+      sel.innerHTML = `<option value="ALL">Semua Materi (${hier.length})</option>` +
+        hier.map(m => `<option value="${escapeHtml(m.materi)}">${escapeHtml(m.title)}</option>`).join('');
+      if (prev === 'ALL' || hier.some(m => m.materi === prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = 'ALL';
+      }
+    }
+
     function renderMateri() {
+      populateMateriFilterSelect();
       const wrap = document.getElementById('materiContainer');
       const matFilter = document.getElementById('materiSubtestFilter').value;
       const kw = (document.getElementById('materiSearch').value || '').trim().toLowerCase();
       const hasSearch = kw.length > 0;
+      const hier = buildDynamicHierarchy();
 
       let totalSubbab = 0, doneSubbab = 0;
-      HIERARKI_KISI_KISI.forEach(m => {
+      hier.forEach(m => {
         m.submateri.forEach(sm => {
           totalSubbab++;
-          if (db.materiDone[getSubbabDoneKey(m.code, sm.name)]) doneSubbab++;
+          if (db.materiDone[getSubbabDoneKey(m.materi, sm.name)]) doneSubbab++;
         });
       });
 
       const pct = totalSubbab > 0 ? Math.round((doneSubbab / totalSubbab) * 100) : 0;
-      document.getElementById('materiProgressText').textContent = `${doneSubbab} / ${totalSubbab} subbab (${pct}%)`;
+      document.getElementById('materiProgressText').textContent = `${doneSubbab} / ${totalSubbab} submateri (${pct}%)`;
       document.getElementById('materiProgressBar').style.width = `${pct}%`;
 
-      const filteredMateris = HIERARKI_KISI_KISI.filter(m => matFilter === 'ALL' || m.code === matFilter);
+      const filteredMateris = hier.filter(m => matFilter === 'ALL' || m.materi === matFilter);
       let out = '';
 
       filteredMateris.forEach(m => {
         const matchingSubs = m.submateri
-          .map((sm, smIdx) => ({ sm, smIdx }))
-          .filter(({ sm }) => {
-            if (!kw) return true;
-            const inName = sm.name.toLowerCase().includes(kw);
+          .map((sm, smIdx) => {
+            const matchedPoints = (sm.points || []).filter(p => !kw || p.toLowerCase().includes(kw) || sm.name.toLowerCase().includes(kw) || m.materi.toLowerCase().includes(kw));
+            const inName = sm.name.toLowerCase().includes(kw) || m.materi.toLowerCase().includes(kw);
             const inRingkasan = (sm.ringkasan || []).some(r => r.toLowerCase().includes(kw));
-            const inCustom = (db.customMateri || []).some(
-              cm => (cm.materi || cm.subtest) === m.code &&
-                canonicalSubmateriName(cm.submateri || cm.subbab || cm.bab, m.code) === sm.name &&
-                ((cm.title || '').toLowerCase().includes(kw) || (cm.body || '').toLowerCase().includes(kw))
+            const inCustom = (db.customMateri || []).some(cm =>
+              cleanLabel(cm.materi || cm.subtest) === m.materi &&
+              cleanLabel(cm.submateri || cm.subbab || cm.bab || 'Umum') === sm.name &&
+              ((cm.title || '').toLowerCase().includes(kw) || (cm.body || '').toLowerCase().includes(kw) || (cm.point || cm.poin || '').toLowerCase().includes(kw))
             );
-            return inName || inRingkasan || inCustom;
-          });
+            if (!kw || inName || inRingkasan || inCustom || matchedPoints.length > 0) {
+              return { sm, smIdx, pointsToShow: kw && !inName ? matchedPoints : (sm.points || []) };
+            }
+            return null;
+          })
+          .filter(Boolean);
 
         if (!matchingSubs.length) return;
 
-        const mDoneCount = m.submateri.filter(sm => !!db.materiDone[getSubbabDoneKey(m.code, sm.name)]).length;
-        const isMatOpen = hasSearch || matFilter !== 'ALL' || openMateriAccordions.has(m.code);
+        const mDoneCount = m.submateri.filter(sm => !!db.materiDone[getSubbabDoneKey(m.materi, sm.name)]).length;
+        const isMatOpen = hasSearch || matFilter !== 'ALL' || openMateriAccordions.has(m.materi);
 
-        const rowsHtml = matchingSubs.map(({ sm, smIdx }) => {
-          const sKey = getSubbabDoneKey(m.code, sm.name);
+        const rowsHtml = matchingSubs.map(({ sm, smIdx, pointsToShow }) => {
+          const sKey = getSubbabDoneKey(m.materi, sm.name);
           const isDone = !!db.materiDone[sKey];
           const qCount = db.questions.filter(q => {
             const res = resolveQuestionHierarchy(q);
-            return res.materi === m.code && res.submateri === sm.name;
+            return res.materi === m.materi && res.submateri === sm.name;
           }).length;
-          const topicsCount = getTopicsForSubmateri(m.code, sm.name).length;
+          const topicsCount = getTopicsForSubmateri(m.materi, sm.name).length;
+
+          const pointsHtml = pointsToShow.length
+            ? `<div style="margin:6px 0 10px 26px; display:flex; flex-wrap:wrap; gap:6px;">` +
+              pointsToShow.map(pt => {
+                const pQCount = db.questions.filter(q => {
+                  const res = resolveQuestionHierarchy(q);
+                  return res.materi === m.materi && res.submateri === sm.name && res.point === pt;
+                }).length;
+                return `
+                  <button type="button" class="badge badge-point" style="cursor:pointer; border-width:1px;" onclick="openMateriReaderByEncoded('${encodeURIComponent(m.materi)}', '${encodeURIComponent(sm.name)}', '${encodeURIComponent(pt)}', 0)">
+                    • ${escapeHtml(pt)} (${pQCount} soal)
+                  </button>
+                `;
+              }).join('') +
+              `</div>`
+            : '';
 
           return `
-            <div class="subbab-check-row ${isDone ? 'done' : ''}">
+            <div class="subbab-check-row ${isDone ? 'done' : ''}" style="margin-bottom:${pointsToShow.length ? '4px' : '8px'};">
               <label class="subbab-check-label">
                 <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleSubbabDoneByEncoded('${encodeURIComponent(sKey)}')" />
                 <span>${smIdx + 1}. ${escapeHtml(sm.name)}</span>
                 <span class="badge ${qCount > 0 ? 'badge-green' : ''}">${qCount} soal</span>
               </label>
-              <button type="button" class="btn btn-soft btn-sm" onclick="openMateriReaderByEncoded('${encodeURIComponent(m.code)}', '${encodeURIComponent(sm.name)}', 0)">
+              <button type="button" class="btn btn-soft btn-sm" onclick="openMateriReaderByEncoded('${encodeURIComponent(m.materi)}', '${encodeURIComponent(sm.name)}', '', 0)">
                 Belajar &amp; Tips (${topicsCount})
               </button>
             </div>
+            ${pointsHtml}
           `;
         }).join('');
 
         out += `
           <div class="subtest-acc-card">
-            <button type="button" class="acc-trigger subtest-btn" onclick="toggleMateriAccordion('${m.code}')">
+            <button type="button" class="acc-trigger subtest-btn" onclick="toggleMateriAccordionByEncoded('${encodeURIComponent(m.materi)}')">
               <div>
                 <span>${escapeHtml(m.title)}</span>
                 <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">
-                  ${m.submateri.length} Subbab • ${mDoneCount}/${m.submateri.length} dikuasai
+                  ${m.submateri.length} Submateri • ${mDoneCount}/${m.submateri.length} dikuasai
                 </div>
               </div>
               <span class="acc-arrow ${isMatOpen ? 'open' : ''}">▼</span>
@@ -2428,29 +2578,50 @@ function jsonResponse(obj) {
         `;
       });
 
-      wrap.innerHTML = out || '<div class="card"><p class="desc">Tidak ada materi/subbab yang cocok dengan pencarian.</p></div>';
+      wrap.innerHTML = out || '<div class="card"><p class="desc">Tidak ada materi/submateri/point yang cocok dengan pencarian.</p></div>';
     }
 
     function addManualMateri() {
-      const materi = document.getElementById('matMateri').value;
-      const submateri = document.getElementById('matSubmateri').value;
+      const materi = cleanLabel(document.getElementById('matMateri').value);
+      const submateri = cleanLabel(document.getElementById('matSubmateri').value);
+      const point = cleanLabel(document.getElementById('matPoint').value);
       const title = document.getElementById('matTitle').value.trim();
       const body = document.getElementById('matBody').value.trim();
       const tips = document.getElementById('matTips').value.trim();
 
-      if (!title || !body) {
-        showToast('Isi judul dan isi materi terlebih dahulu');
+      if (!materi || !submateri) {
+        showToast('Isi minimal Materi dan Submateri terlebih dahulu');
+        return;
+      }
+      if (!title && !body && !point) {
+        showToast('Isi Point, Judul, atau Isi Materi terlebih dahulu');
         return;
       }
 
-      db.customMateri.push({ id: 'MAT_' + Date.now(), materi, subtest: materi, submateri, subbab: submateri, title, body, tips });
+      db.customMateri.push({
+        id: 'MAT_' + Date.now(),
+        materi,
+        subtest: materi,
+        submateri,
+        subbab: submateri,
+        point,
+        poin: point,
+        title: title || point || submateri,
+        body: body || `Point: ${point || '-'}`,
+        tips
+      });
+
+      openMateriAccordions.add(materi);
+      openBankMateri.add(materi);
+      openBankSubmateri.add(`${materi}::${submateri}`);
+      if (point) openBankPoint.add(`${materi}::${submateri}::${point}`);
+
       scheduleDriveSave();
-      renderCustomMateriList();
-      renderMateri();
+      refreshAllViews(true);
       document.getElementById('matTitle').value = '';
       document.getElementById('matBody').value = '';
       document.getElementById('matTips').value = '';
-      showToast('Topik materi tambahan ditambahkan');
+      showToast('Hirarki & materi tersimpan ke Drive');
     }
 
     function importMateriFile() {
@@ -2462,43 +2633,47 @@ function jsonResponse(obj) {
           let items = [];
           if (file.name.toLowerCase().endsWith('.json')) {
             const parsed = JSON.parse(e.target.result);
-            items = Array.isArray(parsed) ? parsed : (parsed.materi || parsed.customMateri || []);
+            items = Array.isArray(parsed) ? parsed : (parsed.materi || parsed.customMateri || parsed.hierarchy || []);
           } else {
             const text = e.target.result;
             const sep = detectCsvDelimiter(text);
             const rows = parseDelimitedText(text, sep);
             for (let i = 1; i < rows.length; i++) {
               const c = rows[i];
-              if (c.length >= 4) {
+              if (c.length >= 2) {
                 items.push({
-                  materi: (c[0] || 'TWK').trim().toUpperCase(),
-                  submateri: (c[1] || '').trim(),
-                  title: (c[2] || 'Materi Tambahan').trim(),
-                  body: (c[3] || '').trim(),
-                  tips: (c[4] || '').trim()
+                  materi: cleanLabel(c[0] || 'TWK'),
+                  submateri: cleanLabel(c[1] || 'Umum'),
+                  point: cleanLabel(c[2] || ''),
+                  title: cleanLabel(c[3] || c[2] || c[1] || 'Materi'),
+                  body: (c[4] || '').trim(),
+                  tips: (c[5] || '').trim()
                 });
               }
             }
           }
-          if (!items.length) { showToast('Tidak ada materi valid'); return; }
+          if (!items.length) { showToast('Tidak ada data materi valid'); return; }
           items.forEach((m, idx) => {
-            const matCode = (m.materi || m.subtest || 'TWK').toUpperCase();
-            const subName = canonicalSubmateriName(m.submateri || m.subbab || m.bab || '', matCode);
+            const matCode = cleanLabel(m.materi || m.subtest || 'TWK') || 'TWK';
+            const subName = cleanLabel(m.submateri || m.subbab || m.bab || 'Umum') || 'Umum';
+            const pointName = cleanLabel(m.point || m.poin || '');
             db.customMateri.push({
               id: m.id || ('MAT_IMP_' + Date.now() + '_' + idx),
               materi: matCode,
               subtest: matCode,
               submateri: subName,
               subbab: subName,
-              title: m.title || 'Topik Materi',
-              body: m.body || '',
-              tips: m.tips || ''
+              point: pointName,
+              poin: pointName,
+              title: cleanLabel(m.title) || pointName || subName,
+              body: (m.body || '').trim(),
+              tips: (m.tips || '').trim()
             });
+            openMateriAccordions.add(matCode);
           });
           scheduleDriveSave();
-          renderCustomMateriList();
-          renderMateri();
-          showToast(`${items.length} materi tambahan diimpor`);
+          refreshAllViews(true);
+          showToast(`${items.length} item hirarki/materi diimpor`);
         } catch (err) {
           showToast('Gagal baca file materi');
         }
@@ -2511,18 +2686,18 @@ function jsonResponse(obj) {
       document.getElementById('customMateriCount').textContent = list.length;
       const wrap = document.getElementById('customMateriList');
       if (!list.length) {
-        wrap.innerHTML = '<p class="desc">Belum ada materi tambahan. Seluruh subbab kisi-kisi 2026 sudah otomatis tersedia di tab <b>Materi</b>.</p>';
+        wrap.innerHTML = '<p class="desc">Belum ada materi/hirarki kustom. Kamu bisa menambah Materi → Submateri → Point di atas atau lewat import JSON/CSV.</p>';
         return;
       }
       wrap.innerHTML = list.map(m => {
-        const matCode = m.materi || m.subtest || 'TWK';
-        const subName = m.submateri || m.subbab || '';
+        const res = resolveQuestionHierarchy(m);
         return `
           <div style="border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div>
-              <span class="badge">${escapeHtml(matCode)}</span>
-              <span style="font-size:12px; color:var(--muted); margin-left:4px;">${escapeHtml(subName)}</span>
-              <div style="font-size:13px; font-weight:700; margin-top:3px;">${escapeHtml(m.title)}</div>
+              <span class="badge">${escapeHtml(res.materi)}</span>
+              <span class="badge badge-topic">${escapeHtml(res.submateri)}</span>
+              ${res.point ? `<span class="badge badge-point">${escapeHtml(res.point)}</span>` : ''}
+              <div style="font-size:13px; font-weight:700; margin-top:4px;">${escapeHtml(m.title || res.point || res.submateri)}</div>
             </div>
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomMateriByEncoded('${encodeURIComponent(m.id)}')">Hapus</button>
           </div>
@@ -2534,24 +2709,23 @@ function jsonResponse(obj) {
       const id = decodeURIComponent(encId);
       db.customMateri = (db.customMateri || []).filter(m => m.id !== id);
       scheduleDriveSave();
-      renderCustomMateriList();
-      renderMateri();
+      refreshAllViews(true);
     }
 
     function confirmClearCustomMateri() {
-      openConfirm('Hapus Materi Tambahan', 'Hapus semua materi tambahan/terimpor?', () => {
+      openConfirm('Hapus Materi Kustom', 'Hapus semua materi/hirarki tambahan/terimpor?', () => {
         db.customMateri = [];
         scheduleDriveSave();
-        renderCustomMateriList();
-        renderMateri();
-        showToast('Materi tambahan dihapus');
+        refreshAllViews(true);
+        showToast('Materi kustom dihapus');
       });
     }
 
     function addManualQuestion() {
-      const materi = document.getElementById('mMateri').value;
-      const submateri = document.getElementById('mSubmateri').value;
-      const level = document.getElementById('mLevel').value;
+      const materi = cleanLabel(document.getElementById('mMateri').value) || 'TWK';
+      const submateri = cleanLabel(document.getElementById('mSubmateri').value) || 'Umum';
+      const point = cleanLabel(document.getElementById('mPoint').value);
+      const level = normalizeDifficultyLevel(document.getElementById('mLevel').value, 'Sedang');
       const question = document.getElementById('mQuestion').value.trim();
       const image = document.getElementById('mImage').value.trim();
       const optImgs = [
@@ -2593,6 +2767,8 @@ function jsonResponse(obj) {
         subtest: materi,
         submateri,
         subbab: submateri,
+        point,
+        poin: point,
         level,
         question,
         options: opts,
@@ -2601,7 +2777,7 @@ function jsonResponse(obj) {
       if (image && isSafeImageUrl(image)) qObj.image = image;
       if (hasImgOpt) qObj.optionImages = optImgs.map(u => isSafeImageUrl(u) ? u : '');
 
-      if (materi === 'TKP') {
+      if (materi.toUpperCase() === 'TKP') {
         const scores = ansRaw.split(',').map(n => parseInt(n.trim(), 10));
         if (scores.length !== 5 || scores.some(isNaN)) {
           showToast('Skor TKP harus 5 angka, misal: 5,4,3,2,1');
@@ -2610,7 +2786,7 @@ function jsonResponse(obj) {
         qObj.scores = scores;
       } else {
         if (!['A', 'B', 'C', 'D', 'E'].includes(ansRaw)) {
-          showToast('Kunci TWK/TIU harus A–E');
+          showToast('Kunci harus A–E (atau format skor 5,4,3,2,1 untuk TKP)');
           return;
         }
         qObj.answer = ansRaw;
@@ -2619,15 +2795,17 @@ function jsonResponse(obj) {
       db.questions.push(qObj);
       openBankMateri.add(materi);
       openBankSubmateri.add(`${materi}::${submateri}`);
+      if (point) openBankPoint.add(`${materi}::${submateri}::${point}`);
       expandedBankIds.add(qObj.id);
       scheduleDriveSave();
-      refreshAllViews();
+      refreshAllViews(true);
       ['mQuestion','mImage','mOptA','mOptB','mOptC','mOptD','mOptE','mOptImgA','mOptImgB','mOptImgC','mOptImgD','mOptImgE','mAnswer','mExp']
         .forEach(id => document.getElementById(id).value = '');
-      showToast('Soal tersimpan (Materi → Subbab)');
+      showToast(`Soal tersimpan (${formatHierarchyPath(qObj)})`);
     }
 
-    function toggleBankMateri(code) {
+    function toggleBankMateriByEncoded(encCode) {
+      const code = decodeURIComponent(encCode);
       if (openBankMateri.has(code)) openBankMateri.delete(code);
       else openBankMateri.add(code);
       renderBankList();
@@ -2637,6 +2815,13 @@ function jsonResponse(obj) {
       const key = decodeURIComponent(encKey);
       if (openBankSubmateri.has(key)) openBankSubmateri.delete(key);
       else openBankSubmateri.add(key);
+      renderBankList();
+    }
+
+    function toggleBankPointByEncoded(encKey) {
+      const key = decodeURIComponent(encKey);
+      if (openBankPoint.has(key)) openBankPoint.delete(key);
+      else openBankPoint.add(key);
       renderBankList();
     }
 
@@ -2650,7 +2835,7 @@ function jsonResponse(obj) {
     function renderBankQuestionDetail(q) {
       const letters = ['A', 'B', 'C', 'D', 'E'];
       const res = resolveQuestionHierarchy(q);
-      const isTKP = res.materi === 'TKP';
+      const isTKP = res.materi.toUpperCase() === 'TKP' && Array.isArray(q.scores);
       const hasQImg = hasQuestionImage(q);
       const hasOImg = hasOptionImages(q);
 
@@ -2712,6 +2897,32 @@ function jsonResponse(obj) {
       `;
     }
 
+    function renderQuestionCardItem(q, qIdx, seenSet, weakSet) {
+      const isExpanded = expandedBankIds.has(q.id);
+      const hasImgAny = hasQuestionImage(q) || hasOptionImages(q);
+      const isWeak = weakSet.has(q.id);
+      const isSeen = seenSet.has(q.id);
+      return `
+        <li class="bank-point-item">
+          <div class="bank-point-head">
+            <div class="bank-point-click" onclick="toggleBankQuestionDetailByEncoded('${encodeURIComponent(q.id)}')">
+              <div class="bank-point-text">
+                <b>Soal ${qIdx + 1}.</b> ${formatMathText(q.question)}
+              </div>
+              <div class="bank-point-meta">
+                ${levelBadgeHtml(q.level)}
+                ${isWeak ? '<span class="badge badge-red">Perlu Diulang</span>' : (isSeen ? '<span class="badge badge-green">Sudah Dikerjakan</span>' : '')}
+                ${hasImgAny ? '<span class="badge badge-amber">🖼️ Gambar</span>' : ''}
+                <span class="badge">${isExpanded ? 'Tutup Detail ▲' : 'Lihat Detail ▼'}</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuestionByEncoded('${encodeURIComponent(q.id)}')">Hapus</button>
+          </div>
+          ${isExpanded ? renderBankQuestionDetail(q) : ''}
+        </li>
+      `;
+    }
+
     function buildBankSubmateriAccordionHtml(mCode, smObj, smIdx, mQuestions, hasKw, seenSet, weakSet) {
       const smQuestions = mQuestions.filter(q => resolveQuestionHierarchy(q).submateri === smObj.name);
       if (hasKw && !smQuestions.length) return '';
@@ -2719,35 +2930,43 @@ function jsonResponse(obj) {
       const smKey = `${mCode}::${smObj.name}`;
       const isSmOpen = hasKw || openBankSubmateri.has(smKey);
 
-      const qListHtml = isSmOpen
-        ? (smQuestions.length
-            ? `<ol class="bank-point-list">${smQuestions.map((q, qIdx) => {
-                const isExpanded = expandedBankIds.has(q.id);
-                const hasImgAny = hasQuestionImage(q) || hasOptionImages(q);
-                const isWeak = weakSet.has(q.id);
-                const isSeen = seenSet.has(q.id);
-                return `
-                  <li class="bank-point-item">
-                    <div class="bank-point-head">
-                      <div class="bank-point-click" onclick="toggleBankQuestionDetailByEncoded('${encodeURIComponent(q.id)}')">
-                        <div class="bank-point-text">
-                          <b>Soal ${qIdx + 1}.</b> ${formatMathText(q.question)}
-                        </div>
-                        <div class="bank-point-meta">
-                          ${levelBadgeHtml(q.level)}
-                          ${isWeak ? '<span class="badge badge-red">Perlu Diulang</span>' : (isSeen ? '<span class="badge badge-green">Sudah Dikerjakan</span>' : '')}
-                          ${hasImgAny ? '<span class="badge badge-amber">🖼️ Gambar</span>' : ''}
-                          <span class="badge">${isExpanded ? 'Tutup Detail ▲' : 'Lihat Detail ▼'}</span>
-                        </div>
-                      </div>
-                      <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuestionByEncoded('${encodeURIComponent(q.id)}')">Hapus</button>
-                    </div>
-                    ${isExpanded ? renderBankQuestionDetail(q) : ''}
-                  </li>
-                `;
-              }).join('')}</ol>`
-            : `<div style="font-size:12px; color:var(--muted); padding:6px 4px;">Belum ada soal untuk subbab ini.</div>`)
-        : '';
+      let bodyHtml = '';
+      if (isSmOpen) {
+        const directNoPoint = smQuestions.filter(q => !resolveQuestionHierarchy(q).point);
+        const pointNames = Array.from(new Set([
+          ...(smObj.points || []),
+          ...smQuestions.map(q => resolveQuestionHierarchy(q).point).filter(Boolean)
+        ]));
+
+        let parts = [];
+        if (directNoPoint.length) {
+          parts.push(`<ol class="bank-point-list">${directNoPoint.map((q, idx) => renderQuestionCardItem(q, idx, seenSet, weakSet)).join('')}</ol>`);
+        }
+
+        pointNames.forEach((pt, pIdx) => {
+          const pQs = smQuestions.filter(q => resolveQuestionHierarchy(q).point === pt);
+          if (hasKw && !pQs.length) return;
+          const pKey = `${smKey}::${pt}`;
+          const isPOpen = hasKw || openBankPoint.has(pKey);
+          parts.push(`
+            <div class="point-acc-wrap">
+              <button type="button" class="acc-trigger point-btn" onclick="toggleBankPointByEncoded('${encodeURIComponent(pKey)}')">
+                <span>Point ${pIdx + 1}: ${escapeHtml(pt)} <span class="badge ${pQs.length > 0 ? 'badge-point' : ''}" style="margin-left:6px;">${pQs.length} soal</span></span>
+                <span class="acc-arrow ${isPOpen ? 'open' : ''}">▼</span>
+              </button>
+              ${isPOpen
+                ? (pQs.length
+                    ? `<ol class="bank-point-list">${pQs.map((q, idx) => renderQuestionCardItem(q, idx, seenSet, weakSet)).join('')}</ol>`
+                    : `<div style="font-size:11.5px; color:var(--muted); padding:5px 4px;">Belum ada soal untuk point ini.</div>`)
+                : ''}
+            </div>
+          `);
+        });
+
+        bodyHtml = parts.length
+          ? parts.join('')
+          : `<div style="font-size:12px; color:var(--muted); padding:6px 4px;">Belum ada soal untuk submateri ini.</div>`;
+      }
 
       return `
         <div class="bab-acc-wrap">
@@ -2755,7 +2974,7 @@ function jsonResponse(obj) {
             <span>${smIdx + 1}. ${escapeHtml(smObj.name)} <span class="badge ${smQuestions.length > 0 ? 'badge-green' : ''}" style="margin-left:6px;">${smQuestions.length} soal</span></span>
             <span class="acc-arrow ${isSmOpen ? 'open' : ''}">▼</span>
           </button>
-          ${qListHtml}
+          ${bodyHtml}
         </div>
       `;
     }
@@ -2766,18 +2985,19 @@ function jsonResponse(obj) {
       const hasKw = kw.length > 0 || lvlFilter !== 'ALL';
       const seenSet = new Set(db.seenQuestionIds || []);
       const weakSet = new Set(db.weakQuestionIds || []);
+      const hier = buildDynamicHierarchy();
 
       document.getElementById('totalQCount').textContent = db.questions.length;
       const wrap = document.getElementById('bankList');
 
       if (!db.questions.length) {
-        wrap.innerHTML = '<p class="desc">Belum ada soal. Klik "Isi 21 Soal Demo" atau import file JSON/CSV.</p>';
+        wrap.innerHTML = '<p class="desc">Belum ada soal. Klik "Isi 21 Soal Demo" atau import/input soal dengan hirarki Materi → Submateri → Point.</p>';
         return;
       }
 
       let html = '';
-      HIERARKI_KISI_KISI.forEach(mObj => {
-        const mCode = mObj.code;
+      hier.forEach(mObj => {
+        const mCode = mObj.materi;
         const mQuestions = db.questions.filter(q => {
           const res = resolveQuestionHierarchy(q);
           if (res.materi !== mCode) return false;
@@ -2785,7 +3005,9 @@ function jsonResponse(obj) {
           if (kw) {
             return (q.question || '').toLowerCase().includes(kw) ||
               (q.explanation || '').toLowerCase().includes(kw) ||
-              res.submateri.toLowerCase().includes(kw);
+              res.materi.toLowerCase().includes(kw) ||
+              res.submateri.toLowerCase().includes(kw) ||
+              res.point.toLowerCase().includes(kw);
           }
           return true;
         });
@@ -2800,11 +3022,11 @@ function jsonResponse(obj) {
 
         html += `
           <div class="subtest-acc-card">
-            <button type="button" class="acc-trigger subtest-btn" onclick="toggleBankMateri('${mCode}')">
+            <button type="button" class="acc-trigger subtest-btn" onclick="toggleBankMateriByEncoded('${encodeURIComponent(mCode)}')">
               <div>
                 <span>${escapeHtml(mObj.title)}</span>
                 <div style="font-size:11px; font-weight:600; color:var(--muted); margin-top:2px;">
-                  ${mObj.submateri.length} Subbab • ${mQuestions.length} soal
+                  ${mObj.submateri.length} Submateri • ${mQuestions.length} soal
                 </div>
               </div>
               <span class="acc-arrow ${isMatOpen ? 'open' : ''}">▼</span>
@@ -2828,7 +3050,7 @@ function jsonResponse(obj) {
       db.seenQuestionIds = (db.seenQuestionIds || []).filter(sid => sid !== id);
       expandedBankIds.delete(id);
       scheduleDriveSave();
-      refreshAllViews();
+      refreshAllViews(true);
       showToast('Soal dihapus');
     }
 
@@ -2843,7 +3065,7 @@ function jsonResponse(obj) {
         db.seenQuestionIds = [];
         expandedBankIds.clear();
         scheduleDriveSave();
-        refreshAllViews();
+        refreshAllViews(true);
         showToast('Bank soal dikosongkan');
       });
     }
@@ -2851,6 +3073,7 @@ function jsonResponse(obj) {
     function importSoalFile() {
       const file = document.getElementById('fileImportSoal').files[0];
       if (!file) { showToast('Pilih file .json atau .csv soal'); return; }
+      const uploadLevelChoice = document.getElementById('importSoalLevel')?.value || 'AUTO';
       const reader = new FileReader();
       reader.onload = e => {
         try {
@@ -2864,29 +3087,34 @@ function jsonResponse(obj) {
             const rows = parseDelimitedText(text, sep);
             for (let i = 1; i < rows.length; i++) {
               const c = rows[i];
-              if (c.length < 9) continue;
-              const mat = (c[0] || 'TWK').trim().toUpperCase();
+              if (c.length < 10) continue;
+              const mat = cleanLabel(c[0] || 'TWK') || 'TWK';
+              const sub = cleanLabel(c[1] || 'Umum') || 'Umum';
+              const pt = cleanLabel(c[2] || '');
               const obj = {
                 materi: mat,
                 subtest: mat,
-                submateri: (c[1] || '').trim(),
-                question: (c[2] || '').trim(),
+                submateri: sub,
+                subbab: sub,
+                point: pt,
+                poin: pt,
+                question: (c[3] || '').trim(),
                 options: [
-                  stripOptionPrefix(c[3] || '', 0),
-                  stripOptionPrefix(c[4] || '', 1),
-                  stripOptionPrefix(c[5] || '', 2),
-                  stripOptionPrefix(c[6] || '', 3),
-                  stripOptionPrefix(c[7] || '', 4)
+                  stripOptionPrefix(c[4] || '', 0),
+                  stripOptionPrefix(c[5] || '', 1),
+                  stripOptionPrefix(c[6] || '', 2),
+                  stripOptionPrefix(c[7] || '', 3),
+                  stripOptionPrefix(c[8] || '', 4)
                 ],
-                explanation: (c[9] || '').trim()
+                explanation: (c[10] || '').trim()
               };
-              if (c[10] && isSafeImageUrl(c[10].trim())) obj.image = c[10].trim();
-              if (c[11] && c[11].trim()) obj.level = c[11].trim();
-              if (mat === 'TKP') {
-                const sc = (c[8] || '').trim().split(',').map(n => parseInt(n.trim(), 10));
+              if (c[11] && isSafeImageUrl(c[11].trim())) obj.image = c[11].trim();
+              if (c[12] && c[12].trim()) obj.level = c[12].trim();
+              if (mat.toUpperCase() === 'TKP' && (c[9] || '').includes(',')) {
+                const sc = (c[9] || '').trim().split(',').map(n => parseInt(n.trim(), 10));
                 obj.scores = sc.length === 5 && !sc.some(isNaN) ? sc : [1, 2, 3, 4, 5];
               } else {
-                obj.answer = (c[8] || 'A').trim().toUpperCase();
+                obj.answer = (c[9] || 'A').trim().toUpperCase();
               }
               imported.push(obj);
             }
@@ -2910,8 +3138,11 @@ function jsonResponse(obj) {
             item.subtest = resolved.materi;
             item.submateri = resolved.submateri;
             item.subbab = resolved.submateri;
-            delete item.kelompok;
-            delete item.poin;
+            item.point = resolved.point;
+            item.poin = resolved.point;
+            item.level = uploadLevelChoice !== 'AUTO'
+              ? normalizeDifficultyLevel(uploadLevelChoice, 'Sedang')
+              : normalizeDifficultyLevel(item.level, 'Sedang');
             if (Array.isArray(item.options)) {
               item.options = item.options.map((opt, oIdx) => stripOptionPrefix(opt, oIdx));
             }
@@ -2923,15 +3154,19 @@ function jsonResponse(obj) {
               item.optionImages = item.optionImages.map(u => isSafeImageUrl(u) ? String(u).trim() : '');
             }
             db.questions.push(item);
+            openBankMateri.add(resolved.materi);
+            openBankSubmateri.add(`${resolved.materi}::${resolved.submateri}`);
+            if (resolved.point) openBankPoint.add(`${resolved.materi}::${resolved.submateri}::${resolved.point}`);
             added++;
           });
 
           scheduleDriveSave();
-          refreshAllViews();
+          refreshAllViews(true);
+          const lvlInfo = uploadLevelChoice !== 'AUTO' ? ` [Level: ${uploadLevelChoice}]` : '';
           showToast(
             skippedDup > 0
-              ? `${added} soal diimpor, ${skippedDup} duplikat dilewati`
-              : `${added} soal diimpor`
+              ? `${added} soal diimpor${lvlInfo}, ${skippedDup} duplikat dilewati`
+              : `${added} soal diimpor${lvlInfo}`
           );
         } catch (err) {
           showToast('Gagal mengimpor file soal');
@@ -2945,14 +3180,16 @@ function jsonResponse(obj) {
         ? JSON.stringify([{
             materi: 'TIU',
             submateri: 'Kemampuan Numerik',
-            title: 'Catatan Perbandingan Berbalik Nilai',
-            body: 'Jika waktu berkurang, kecepatan bertambah (s = v × t).',
-            tips: 'Ubah jam ke menit terlebih dahulu agar mudah dicoret.'
+            point: 'Deret Angka',
+            title: 'Pola Deret Bertingkat & Rasio',
+            body: 'Periksa selisih tingkat 1, selisih tingkat 2, dan rasio perkalian/pembagian.',
+            tips: 'Tuliskan selisih antar suku di bawah deret agar pola cepat terlihat.'
           }], null, 2)
         : JSON.stringify([{
             id: 'SOAL_2026_01',
             materi: 'TIU',
             submateri: 'Kemampuan Numerik',
+            point: 'Deret Angka',
             level: 'Sedang',
             question: 'Deret 3, 6, 12, 24, ... angka berikutnya adalah?',
             options: ['36', '42', '48', '54', '60'],
@@ -2961,17 +3198,17 @@ function jsonResponse(obj) {
           }], null, 2);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-      a.download = kind === 'MATERI' ? 'template_materi_skd_2026.json' : 'template_soal_skd_2026.json';
+      a.download = kind === 'MATERI' ? 'template_hirarki_materi_2026.json' : 'template_soal_hirarki_2026.json';
       a.click();
     }
 
     function downloadTemplateCSV(kind) {
       const data = kind === 'MATERI'
-        ? 'materi;submateri;title;body;tips\nTIU;Kemampuan Figural;Catatan Rotasi;Putar setiap titik 90° searah jarum jam tanpa membalik sisi.;Tandai satu titik asimetris.'
-        : 'materi;submateri;question;optA;optB;optC;optD;optE;answer_or_scores;explanation\nTWK;Nasionalisme;Contoh soal nasionalisme?;A;B;C;D;E;B;Pembahasan.';
+        ? 'materi;submateri;point;title;body;tips\nTIU;Kemampuan Figural;Rotasi & Cermin;Pola Rotasi;Putar setiap titik 90° searah jarum jam tanpa membalik sisi.;Tandai satu titik asimetris.'
+        : 'materi;submateri;point;question;optA;optB;optC;optD;optE;answer_or_scores;explanation;image;level\nTWK;Nasionalisme;Cinta Tanah Air;Contoh soal nasionalisme?;A;B;C;D;E;B;Pembahasan;;Sedang';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv' }));
-      a.download = kind === 'MATERI' ? 'template_materi_skd_2026.csv' : 'template_soal_skd_2026.csv';
+      a.download = kind === 'MATERI' ? 'template_hirarki_materi_2026.csv' : 'template_soal_hirarki_2026.csv';
       a.click();
     }
 
@@ -2984,29 +3221,29 @@ function jsonResponse(obj) {
 
     function loadDemoQuestions() {
       const demos = [
-        { id: 'D26_1', materi: 'TWK', submateri: 'Nasionalisme', level: 'Mudah', question: 'Dalam musyawarah warga yang beragam latar belakang, sikap yang paling mencerminkan nasionalisme adalah...', options: ['Memaksakan kehendak mayoritas', 'Mengutamakan mufakat demi kepentingan bersama', 'Menyerahkan keputusan ke satu tokoh saja', 'Membatalkan kegiatan bersama', 'Memisah tiap kelompok'], answer: 'B', explanation: 'Musyawarah mufakat memperkuat persatuan dan mengutamakan kepentingan bersama.' },
-        { id: 'D26_2', materi: 'TWK', submateri: 'Integritas', level: 'Sedang', question: 'Seorang rekanan proyek mengirimkan parsel bernilai tinggi ke rumah panitia pengadaan sebelum pengumuman pemenang. Sikap berintegritas adalah...', options: ['Menerima sebagai rezeki', 'Membagikan ke staf kantor', 'Menolak secara sopan dan melaporkannya ke UPG/KPK sesuai prosedur', 'Menyimpannya sampai proyek selesai', 'Mengembalikan diam-diam tanpa catatan'], answer: 'C', explanation: 'Gratifikasi yang berhubungan dengan jabatan wajib ditolak dan dilaporkan melalui mekanisme resmi.' },
-        { id: 'D26_3', materi: 'TWK', submateri: 'Bela Negara', level: 'Mudah', question: 'Wujud nyata bela negara nonmiliter bagi ASN atau warga negara di ruang digital adalah...', options: ['Menyebarkan berita sensasional lebih dulu', 'Memverifikasi kebenaran informasi sebelum membagikan dan menangkal hoaks', 'Menutup diri dari perkembangan teknologi', 'Berdebat kasar di media sosial', 'Mengabaikan aturan etika digital'], answer: 'B', explanation: 'Menangkal hoaks dan menjaga ketertiban ruang publik merupakan bela negara nonmiliter.' },
-        { id: 'D26_4', materi: 'TWK', submateri: 'Empat Konsensus Kebangsaan', level: 'Sulit', question: 'Lembaga negara yang berwenang menguji undang-undang terhadap UUD NRI Tahun 1945 serta memutus sengketa kewenangan lembaga negara adalah...', options: ['Mahkamah Agung', 'Mahkamah Konstitusi', 'Komisi Yudisial', 'Majelis Permusyawaratan Rakyat', 'Badan Pemeriksa Keuangan'], answer: 'B', explanation: 'Pasal 24C UUD NRI 1945 mengatur kewenangan Mahkamah Konstitusi.' },
-        { id: 'D26_5', materi: 'TWK', submateri: 'Bahasa Indonesia', level: 'Sedang', question: 'Manakah kalimat efektif yang paling tepat sesuai kaidah Bahasa Indonesia?', options: ['Para hadirin sekalian dimohon berdiri.', 'Demi untuk kelancaran acara, peserta harap tenang.', 'Agar acara berjalan lancar, peserta dimohon tenang.', 'Bagi semua peserta-peserta wajib hadir tepat waktu.', 'Rapat itu membahas tentang masalah anggaran.'], answer: 'C', explanation: 'Kalimat (C) hemat kata, tidak pleonastis, dan memiliki struktur subjek-predikat jelas.' },
+        { id: 'D26_1', materi: 'TWK', submateri: 'Nasionalisme', point: 'Persatuan & Kepentingan Umum', level: 'Mudah', question: 'Dalam musyawarah warga yang beragam latar belakang, sikap yang paling mencerminkan nasionalisme adalah...', options: ['Memaksakan kehendak mayoritas', 'Mengutamakan mufakat demi kepentingan bersama', 'Menyerahkan keputusan ke satu tokoh saja', 'Membatalkan kegiatan bersama', 'Memisah tiap kelompok'], answer: 'B', explanation: 'Musyawarah mufakat memperkuat persatuan dan mengutamakan kepentingan bersama.' },
+        { id: 'D26_2', materi: 'TWK', submateri: 'Integritas', point: 'Anti Gratifikasi & Konflik Kepentingan', level: 'Sedang', question: 'Seorang rekanan proyek mengirimkan parsel bernilai tinggi ke rumah panitia pengadaan sebelum pengumuman pemenang. Sikap berintegritas adalah...', options: ['Menerima sebagai rezeki', 'Membagikan ke staf kantor', 'Menolak secara sopan dan melaporkannya ke UPG/KPK sesuai prosedur', 'Menyimpannya sampai proyek selesai', 'Mengembalikan diam-diam tanpa catatan'], answer: 'C', explanation: 'Gratifikasi yang berhubungan dengan jabatan wajib ditolak dan dilaporkan melalui mekanisme resmi.' },
+        { id: 'D26_3', materi: 'TWK', submateri: 'Bela Negara', point: 'Ketertiban & Ruang Digital', level: 'Mudah', question: 'Wujud nyata bela negara nonmiliter bagi ASN atau warga negara di ruang digital adalah...', options: ['Menyebarkan berita sensasional lebih dulu', 'Memverifikasi kebenaran informasi sebelum membagikan dan menangkal hoaks', 'Menutup diri dari perkembangan teknologi', 'Berdebat kasar di media sosial', 'Mengabaikan aturan etika digital'], answer: 'B', explanation: 'Menangkal hoaks dan menjaga ketertiban ruang publik merupakan bela negara nonmiliter.' },
+        { id: 'D26_4', materi: 'TWK', submateri: 'Empat Konsensus Kebangsaan', point: 'Pancasila & UUD NRI 1945', level: 'Sulit', question: 'Lembaga negara yang berwenang menguji undang-undang terhadap UUD NRI Tahun 1945 serta memutus sengketa kewenangan lembaga negara adalah...', options: ['Mahkamah Agung', 'Mahkamah Konstitusi', 'Komisi Yudisial', 'Majelis Permusyawaratan Rakyat', 'Badan Pemeriksa Keuangan'], answer: 'B', explanation: 'Pasal 24C UUD NRI 1945 mengatur kewenangan Mahkamah Konstitusi.' },
+        { id: 'D26_5', materi: 'TWK', submateri: 'Bahasa Indonesia', point: 'Kalimat Efektif & Pemahaman Bacaan', level: 'Sedang', question: 'Manakah kalimat efektif yang paling tepat sesuai kaidah Bahasa Indonesia?', options: ['Para hadirin sekalian dimohon berdiri.', 'Demi untuk kelancaran acara, peserta harap tenang.', 'Agar acara berjalan lancar, peserta dimohon tenang.', 'Bagi semua peserta-peserta wajib hadir tepat waktu.', 'Rapat itu membahas tentang masalah anggaran.'], answer: 'C', explanation: 'Kalimat (C) hemat kata, tidak pleonastis, dan memiliki struktur subjek-predikat jelas.' },
 
-        { id: 'D26_6', materi: 'TIU', submateri: 'Kemampuan Verbal', level: 'Sedang', question: 'Semua peserta SKD wajib membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang pasti benar adalah...', options: ['Semua peserta dari luar kota tidak membawa kartu ujian', 'Sebagian peserta dari luar kota wajib membawa kartu ujian', 'Semua peserta SKD berasal dari luar kota', 'Sebagian pembawa kartu adalah panitia', 'Tidak dapat ditarik kesimpulan'], answer: 'B', explanation: 'Kewajiban membawa kartu berlaku bagi seluruh anggota himpunan peserta SKD, termasuk sebagian yang dari luar kota.' },
-        { id: 'D26_7', materi: 'TIU', submateri: 'Kemampuan Verbal', level: 'Sedang', question: 'Dalam 4 tahun terakhir, unit layanan yang menerapkan antrean daring mengalami penurunan waktu tunggu rata-rata dari 45 menit menjadi 12 menit. Generalisasi yang paling didukung data adalah...', options: ['Antrean daring menghapus seluruh keluhan masyarakat', 'Penerapan antrean daring berkorelasi dengan berkurangnya waktu tunggu layanan', 'Semua unit layanan pasti tanpa antrean', 'Layanan tatap muka tidak lagi dibutuhkan', 'Waktu tunggu tahun depan pasti 0 menit'], answer: 'B', explanation: 'Generalisasi harus proporsional dan tidak mutlak melampaui data.' },
-        { id: 'D26_8', materi: 'TIU', submateri: 'Kemampuan Verbal', level: 'Sulit', question: 'Lima peserta (A, B, C, D, E) selesai ujian berurutan. A selesai sebelum B, C selesai setelah D tetapi sebelum A, dan E selesai paling akhir. Peserta yang selesai paling awal adalah...', options: ['A', 'B', 'C', 'D', 'E'], answer: 'D', explanation: 'Urutan dari paling awal: D → C → A → B → E.' },
-        { id: 'D26_9', materi: 'TIU', submateri: 'Kemampuan Numerik', level: 'Mudah', question: 'Nilai dari 2026^2 − 2024^2 adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: '(2026 + 2024)(2026 − 2024) = 4050 × 2 = 8.100.' },
-        { id: 'D26_10', materi: 'TIU', submateri: 'Kemampuan Numerik', level: 'Mudah', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Pola rasio ×2: 48 × 2 = 96.' },
-        { id: 'D26_11', materi: 'TIU', submateri: 'Kemampuan Numerik', level: 'Sedang', question: 'Jika P = 37,5% dari 80 dan Q = 3/5 dari 50, maka hubungan P dan Q adalah...', options: ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', 'Informasi tidak cukup'], answer: 'C', explanation: 'P = (3/8) × 80 = 30 dan Q = (3/5) × 50 = 30, sehingga P = Q.' },
-        { id: 'D26_12', materi: 'TIU', submateri: 'Kemampuan Numerik', level: 'Sulit', question: 'Sebuah pekerjaan dapat diselesaikan oleh Ani dalam 12 hari dan oleh Budi dalam 6 hari. Jika mereka bekerja bersama, pekerjaan selesai dalam...', options: ['3 hari', '4 hari', '5 hari', '6 hari', '9 hari'], answer: 'B', explanation: '1/t = 1/12 + 1/6 = 3/12 = 1/4 → t = 4 hari.' },
-        { id: 'D26_13', materi: 'TIU', submateri: 'Kemampuan Figural', level: 'Sedang', question: '[Figural - Serial] Titik hitam berada di sudut kiri atas (kotak 1), kanan atas (kotak 2), kanan bawah (kotak 3). Posisi titik pada kotak ke-4 adalah...', options: ['Sudut kiri bawah', 'Tengah kotak', 'Sudut kiri atas', 'Sudut kanan atas', 'Hilang'], answer: 'A', explanation: 'Titik bergerak searah jarum jam ke tiap sudut: kiri atas → kanan atas → kanan bawah → kiri bawah.' },
-        { id: 'D26_14', materi: 'TIU', submateri: 'Kemampuan Figural', level: 'Sedang', question: '[Figural - Analogi] Segitiga putih besar : segitiga hitam kecil = lingkaran putih besar : ...', options: ['Lingkaran putih besar', 'Persegi hitam kecil', 'Lingkaran hitam kecil', 'Lingkaran hitam besar', 'Segitiga putih kecil'], answer: 'C', explanation: 'Bentuk tetap, warna berubah putih → hitam, ukuran berubah besar → kecil.' },
-        { id: 'D26_15', materi: 'TIU', submateri: 'Kemampuan Figural', level: 'Sangat Sulit', question: '[Figural - Penalaran Matriks] Pada grid 3×3, kolom 1 berisi 1 garis, kolom 2 berisi 2 garis, kolom 3 berisi 3 garis. Baris 1 lingkaran, baris 2 persegi, baris 3 segitiga. Isi sel (baris 3, kolom 3) adalah...', options: ['Lingkaran dengan 3 garis', 'Segitiga dengan 2 garis', 'Segitiga dengan 3 garis', 'Persegi dengan 3 garis', 'Segitiga dengan 1 garis'], answer: 'C', explanation: 'Baris ke-3 menentukan bentuk (segitiga) dan kolom ke-3 menentukan jumlah garis (3).' },
+        { id: 'D26_6', materi: 'TIU', submateri: 'Kemampuan Verbal', point: 'Silogisme', level: 'Sedang', question: 'Semua peserta SKD wajib membawa kartu ujian. Sebagian peserta SKD berasal dari luar kota. Simpulan yang pasti benar adalah...', options: ['Semua peserta dari luar kota tidak membawa kartu ujian', 'Sebagian peserta dari luar kota wajib membawa kartu ujian', 'Semua peserta SKD berasal dari luar kota', 'Sebagian pembawa kartu adalah panitia', 'Tidak dapat ditarik kesimpulan'], answer: 'B', explanation: 'Kewajiban membawa kartu berlaku bagi seluruh anggota himpunan peserta SKD, termasuk sebagian yang dari luar kota.' },
+        { id: 'D26_7', materi: 'TIU', submateri: 'Kemampuan Verbal', point: 'Penalaran Induktif & Analitis', level: 'Sedang', question: 'Dalam 4 tahun terakhir, unit layanan yang menerapkan antrean daring mengalami penurunan waktu tunggu rata-rata dari 45 menit menjadi 12 menit. Generalisasi yang paling didukung data adalah...', options: ['Antrean daring menghapus seluruh keluhan masyarakat', 'Penerapan antrean daring berkorelasi dengan berkurangnya waktu tunggu layanan', 'Semua unit layanan pasti tanpa antrean', 'Layanan tatap muka tidak lagi dibutuhkan', 'Waktu tunggu tahun depan pasti 0 menit'], answer: 'B', explanation: 'Generalisasi harus proporsional dan tidak mutlak melampaui data.' },
+        { id: 'D26_8', materi: 'TIU', submateri: 'Kemampuan Verbal', point: 'Penalaran Induktif & Analitis', level: 'Sulit', question: 'Lima peserta (A, B, C, D, E) selesai ujian berurutan. A selesai sebelum B, C selesai setelah D tetapi sebelum A, dan E selesai paling akhir. Peserta yang selesai paling awal adalah...', options: ['A', 'B', 'C', 'D', 'E'], answer: 'D', explanation: 'Urutan dari paling awal: D → C → A → B → E.' },
+        { id: 'D26_9', materi: 'TIU', submateri: 'Kemampuan Numerik', point: 'Berhitung & Aljabar', level: 'Mudah', question: 'Nilai dari 2026^2 − 2024^2 adalah...', options: ['4.050', '6.050', '8.100', '8.200', '9.000'], answer: 'C', explanation: '(2026 + 2024)(2026 − 2024) = 4050 × 2 = 8.100.' },
+        { id: 'D26_10', materi: 'TIU', submateri: 'Kemampuan Numerik', point: 'Deret Angka', level: 'Mudah', question: '3, 6, 12, 24, 48, ...', options: ['60', '72', '84', '96', '108'], answer: 'D', explanation: 'Pola rasio ×2: 48 × 2 = 96.' },
+        { id: 'D26_11', materi: 'TIU', submateri: 'Kemampuan Numerik', point: 'Perbandingan & Soal Cerita', level: 'Sedang', question: 'Jika P = 37,5% dari 80 dan Q = 3/5 dari 50, maka hubungan P dan Q adalah...', options: ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', 'Informasi tidak cukup'], answer: 'C', explanation: 'P = (3/8) × 80 = 30 dan Q = (3/5) × 50 = 30, sehingga P = Q.' },
+        { id: 'D26_12', materi: 'TIU', submateri: 'Kemampuan Numerik', point: 'Perbandingan & Soal Cerita', level: 'Sulit', question: 'Sebuah pekerjaan dapat diselesaikan oleh Ani dalam 12 hari dan oleh Budi dalam 6 hari. Jika mereka bekerja bersama, pekerjaan selesai dalam...', options: ['3 hari', '4 hari', '5 hari', '6 hari', '9 hari'], answer: 'B', explanation: '1/t = 1/12 + 1/6 = 3/12 = 1/4 → t = 4 hari.' },
+        { id: 'D26_13', materi: 'TIU', submateri: 'Kemampuan Figural', point: 'Serial Gambar', level: 'Sedang', question: '[Figural - Serial] Titik hitam berada di sudut kiri atas (kotak 1), kanan atas (kotak 2), kanan bawah (kotak 3). Posisi titik pada kotak ke-4 adalah...', options: ['Sudut kiri bawah', 'Tengah kotak', 'Sudut kiri atas', 'Sudut kanan atas', 'Hilang'], answer: 'A', explanation: 'Titik bergerak searah jarum jam ke tiap sudut: kiri atas → kanan atas → kanan bawah → kiri bawah.' },
+        { id: 'D26_14', materi: 'TIU', submateri: 'Kemampuan Figural', point: 'Analogi Gambar', level: 'Sedang', question: '[Figural - Analogi] Segitiga putih besar : segitiga hitam kecil = lingkaran putih besar : ...', options: ['Lingkaran putih besar', 'Persegi hitam kecil', 'Lingkaran hitam kecil', 'Lingkaran hitam besar', 'Segitiga putih kecil'], answer: 'C', explanation: 'Bentuk tetap, warna berubah putih → hitam, ukuran berubah besar → kecil.' },
+        { id: 'D26_15', materi: 'TIU', submateri: 'Kemampuan Figural', point: 'Penalaran Matriks', level: 'Sangat Sulit', question: '[Figural - Penalaran Matriks] Pada grid 3×3, kolom 1 berisi 1 garis, kolom 2 berisi 2 garis, kolom 3 berisi 3 garis. Baris 1 lingkaran, baris 2 persegi, baris 3 segitiga. Isi sel (baris 3, kolom 3) adalah...', options: ['Lingkaran dengan 3 garis', 'Segitiga dengan 2 garis', 'Segitiga dengan 3 garis', 'Persegi dengan 3 garis', 'Segitiga dengan 1 garis'], answer: 'C', explanation: 'Baris ke-3 menentukan bentuk (segitiga) dan kolom ke-3 menentukan jumlah garis (3).' },
 
-        { id: 'D26_16', materi: 'TKP', submateri: 'Pelayanan Publik', level: 'Mudah', question: 'Loket layanan mengalami gangguan sistem saat antrean padat. Sikap Anda sebagai petugas pelayanan adalah...', options: ['Menutup loket tanpa penjelasan', 'Meminta maaf, menjelaskan estimasi perbaikan, dan mengarahkan ke jalur layanan alternatif', 'Menjelaskan kondisi sambil mencatat keluhan pemohon', 'Meminta pemohon menunggu tanpa kepastian', 'Menyalahkan bagian IT di depan pemohon'], scores: [1, 5, 4, 3, 2], explanation: 'Komunikatif, empatik, dan memberikan solusi alternatif bernilai 5.' },
-        { id: 'D26_17', materi: 'TKP', submateri: 'Jejaring Kerja', level: 'Sedang', question: 'Target laporan lintas divisi terhambat karena perbedaan format data antarunit. Langkah Anda...', options: ['Mengerjakan versi divisi sendiri saja', 'Menginisiasi koordinasi singkat lintas unit untuk menyepakati format standar bersama', 'Menghubungi koordinator tiap unit secara terpisah', 'Menunggu pimpinan menegur', 'Menyalahkan unit lain yang terlambat'], scores: [2, 5, 4, 3, 1], explanation: 'Koordinasi aktif dan menyepakati solusi bersama bernilai 5.' },
-        { id: 'D26_18', materi: 'TKP', submateri: 'Sosial Budaya', level: 'Mudah', question: 'Anda ditempatkan di daerah dengan adat istiadat dan bahasa daerah yang berbeda dari asal Anda. Sikap Anda...', options: ['Meminta mutasi segera', 'Menghormati budaya setempat, belajar beradaptasi, dan tetap menjunjung aturan kerja', 'Berusaha memahami kebiasaan umum masyarakat sekitar', 'Hanya bergaul dengan rekan sedaerah', 'Menganggap budaya asal paling unggul'], scores: [1, 5, 4, 3, 2], explanation: 'Inklusif, adaptif, dan menghormati keberagaman bernilai 5.' },
-        { id: 'D26_19', materi: 'TKP', submateri: 'Adaptasi terhadap Perkembangan TIK', level: 'Sedang', question: 'Instansi meluncurkan aplikasi persuratan elektronik baru dan sebagian rekan senior kesulitan menggunakannya. Langkah Anda...', options: ['Fokus menyelesaikan pekerjaan sendiri', 'Mempelajari fitur aplikasi dengan cepat dan membuat panduan ringkas untuk membantu rekan tim', 'Membantu rekan yang bertanya saat waktu luang', 'Menunggu pelatihan tahun depan', 'Tetap memakai cara manual'], scores: [3, 5, 4, 2, 1], explanation: 'Cepat beradaptasi dengan TIK sekaligus membantu rekan kerja secara proporsional bernilai 5.' },
-        { id: 'D26_20', materi: 'TKP', submateri: 'Profesionalisme', level: 'Sedang', question: 'Tugas analisis mendadak diberikan pimpinan dengan tenggat waktu ketat saat Anda juga memiliki pekerjaan rutin. Sikap Anda...', options: ['Menolak tugas baru karena bukan jadwalnya', 'Menyusun skala prioritas, mengatur waktu kerja secara efektif, dan menyelesaikan keduanya sesuai standar', 'Menyelesaikan tugas mendadak dulu lalu menginformasikan progres rutin', 'Mengerjakan asal selesai agar cepat', 'Menunda tanpa memberi kabar'], scores: [1, 5, 4, 2, 2], explanation: 'Manajemen prioritas dan akuntabilitas kualitas kerja bernilai 5.' },
-        { id: 'D26_21', materi: 'TKP', submateri: 'Anti Radikalisme', level: 'Sulit', question: 'Di grup percakapan lingkungan kerja beredar tautan artikel provokatif yang mengajak menolak kelompok tertentu. Sikap Anda...', options: ['Ikut meneruskan ke grup lain', 'Mengingatkan secara santun untuk tidak menyebarkan konten provokatif dan melaporkannya lewat saluran resmi bila berlanjut', 'Menyampaikan klarifikasi singkat di grup', 'Keluar grup tanpa penjelasan', 'Membalas dengan kemarahan'], scores: [1, 5, 4, 3, 2], explanation: 'Menolak provokasi intoleran secara damai, konstitusional, dan menjaga persatuan bernilai 5.' }
+        { id: 'D26_16', materi: 'TKP', submateri: 'Pelayanan Publik', point: 'Solusi Sesuai Prosedur', level: 'Mudah', question: 'Loket layanan mengalami gangguan sistem saat antrean padat. Sikap Anda sebagai petugas pelayanan adalah...', options: ['Menutup loket tanpa penjelasan', 'Meminta maaf, menjelaskan estimasi perbaikan, dan mengarahkan ke jalur layanan alternatif', 'Menjelaskan kondisi sambil mencatat keluhan pemohon', 'Meminta pemohon menunggu tanpa kepastian', 'Menyalahkan bagian IT di depan pemohon'], scores: [1, 5, 4, 3, 2], explanation: 'Komunikatif, empatik, dan memberikan solusi alternatif bernilai 5.' },
+        { id: 'D26_17', materi: 'TKP', submateri: 'Jejaring Kerja', point: 'Koordinasi Lintas Tim', level: 'Sedang', question: 'Target laporan lintas divisi terhambat karena perbedaan format data antarunit. Langkah Anda...', options: ['Mengerjakan versi divisi sendiri saja', 'Menginisiasi koordinasi singkat lintas unit untuk menyepakati format standar bersama', 'Menghubungi koordinator tiap unit secara terpisah', 'Menunggu pimpinan menegur', 'Menyalahkan unit lain yang terlambat'], scores: [2, 5, 4, 3, 1], explanation: 'Koordinasi aktif dan menyepakati solusi bersama bernilai 5.' },
+        { id: 'D26_18', materi: 'TKP', submateri: 'Sosial Budaya', point: 'Inklusivitas & Toleransi', level: 'Mudah', question: 'Anda ditempatkan di daerah dengan adat istiadat dan bahasa daerah yang berbeda dari asal Anda. Sikap Anda...', options: ['Meminta mutasi segera', 'Menghormati budaya setempat, belajar beradaptasi, dan tetap menjunjung aturan kerja', 'Berusaha memahami kebiasaan umum masyarakat sekitar', 'Hanya bergaul dengan rekan sedaerah', 'Menganggap budaya asal paling unggul'], scores: [1, 5, 4, 3, 2], explanation: 'Inklusif, adaptif, dan menghormati keberagaman bernilai 5.' },
+        { id: 'D26_19', materi: 'TKP', submateri: 'Adaptasi terhadap Perkembangan TIK', point: 'Pemanfaatan Teknologi Digital', level: 'Sedang', question: 'Instansi meluncurkan aplikasi persuratan elektronik baru dan sebagian rekan senior kesulitan menggunakannya. Langkah Anda...', options: ['Fokus menyelesaikan pekerjaan sendiri', 'Mempelajari fitur aplikasi dengan cepat dan membuat panduan ringkas untuk membantu rekan tim', 'Membantu rekan yang bertanya saat waktu luang', 'Menunggu pelatihan tahun depan', 'Tetap memakai cara manual'], scores: [3, 5, 4, 2, 1], explanation: 'Cepat beradaptasi dengan TIK sekaligus membantu rekan kerja secara proporsional bernilai 5.' },
+        { id: 'D26_20', materi: 'TKP', submateri: 'Profesionalisme', point: 'Manajemen Prioritas', level: 'Sedang', question: 'Tugas analisis mendadak diberikan pimpinan dengan tenggat waktu ketat saat Anda juga memiliki pekerjaan rutin. Sikap Anda...', options: ['Menolak tugas baru karena bukan jadwalnya', 'Menyusun skala prioritas, mengatur waktu kerja secara efektif, dan menyelesaikan keduanya sesuai standar', 'Menyelesaikan tugas mendadak dulu lalu menginformasikan progres rutin', 'Mengerjakan asal selesai agar cepat', 'Menunda tanpa memberi kabar'], scores: [1, 5, 4, 2, 2], explanation: 'Manajemen prioritas dan akuntabilitas kualitas kerja bernilai 5.' },
+        { id: 'D26_21', materi: 'TKP', submateri: 'Anti Radikalisme', point: 'Penolakan Provokasi & Intoleransi', level: 'Sulit', question: 'Di grup percakapan lingkungan kerja beredar tautan artikel provokatif yang mengajak menolak kelompok tertentu. Sikap Anda...', options: ['Ikut meneruskan ke grup lain', 'Mengingatkan secara santun untuk tidak menyebarkan konten provokatif dan melaporkannya lewat saluran resmi bila berlanjut', 'Menyampaikan klarifikasi singkat di grup', 'Keluar grup tanpa penjelasan', 'Membalas dengan kemarahan'], scores: [1, 5, 4, 3, 2], explanation: 'Menolak provokasi intoleran secara damai, konstitusional, dan menjaga persatuan bernilai 5.' }
       ];
 
       const existingNorms = new Set(db.questions.map(q => normalizeQuestionText(q.question)).filter(Boolean));
@@ -3017,12 +3254,13 @@ function jsonResponse(obj) {
           existingNorms.add(norm);
           d.subtest = d.materi;
           d.subbab = d.submateri;
+          d.poin = d.point;
           db.questions.push(d);
           added++;
         }
       });
       scheduleDriveSave();
-      refreshAllViews();
+      refreshAllViews(true);
       showToast(added ? `${added} soal demo 2026 dimuat` : 'Soal demo sudah ada');
     }
 
@@ -3038,30 +3276,29 @@ function jsonResponse(obj) {
 
     function matchesExamLevel(q, levelFilter) {
       if (!levelFilter || levelFilter === 'ALL') return true;
-      return (q.level || '') === levelFilter;
+      return normalizeDifficultyLevel(q.level || '', '') === normalizeDifficultyLevel(levelFilter, '');
     }
 
-    function getOrderedSubbabsBySubtest(subFilter) {
-      const list = [];
-      const seen = new Set();
-      HIERARKI_KISI_KISI.forEach(m => {
-        if (subFilter !== 'ALL' && m.code !== subFilter) return;
+    function getAllExamKeysForMateri(matFilter) {
+      const hier = buildDynamicHierarchy();
+      const keys = [];
+      hier.forEach(m => {
+        if (matFilter !== 'ALL' && m.materi !== matFilter) return;
         m.submateri.forEach(sm => {
-          if (!seen.has(sm.name)) {
-            seen.add(sm.name);
-            list.push(sm.name);
+          if (sm.points && sm.points.length) {
+            sm.points.forEach(pt => keys.push(makeExamKey(m.materi, sm.name, pt)));
+          } else {
+            keys.push(makeExamKey(m.materi, sm.name, ''));
           }
         });
       });
       db.questions.forEach(q => {
         const res = resolveQuestionHierarchy(q);
-        if (subFilter !== 'ALL' && res.materi !== subFilter) return;
-        if (res.submateri && !seen.has(res.submateri)) {
-          seen.add(res.submateri);
-          list.push(res.submateri);
-        }
+        if (matFilter !== 'ALL' && res.materi !== matFilter) return;
+        const k = makeExamKey(res.materi, res.submateri, res.point);
+        if (!keys.includes(k)) keys.push(k);
       });
-      return list;
+      return keys;
     }
 
     function getBasePoolForMode() {
@@ -3099,13 +3336,24 @@ function jsonResponse(obj) {
       return sortGroup(pool);
     }
 
-    function countQuestionsForSubbab(smName, subFilter, levelFilter = getSelectedExamLevel()) {
+    function questionMatchesSelectedKeys(q, matFilter) {
+      const res = resolveQuestionHierarchy(q);
+      if (matFilter !== 'ALL' && res.materi !== matFilter) return false;
+      const exactKey = makeExamKey(res.materi, res.submateri, res.point);
+      const subOnlyKey = makeExamKey(res.materi, res.submateri, '');
+      return selectedExamKeys.has(exactKey) || (!res.point && selectedExamKeys.has(subOnlyKey));
+    }
+
+    function countQuestionsForKey(key, matFilter, levelFilter = getSelectedExamLevel()) {
+      const parsed = parseExamKey(key);
       const basePool = getBasePoolForMode();
       return basePool.filter(q => {
         const res = resolveQuestionHierarchy(q);
-        return (subFilter === 'ALL' || res.materi === subFilter) &&
-          matchesExamLevel(q, levelFilter) &&
-          res.submateri === smName;
+        if (matFilter !== 'ALL' && res.materi !== matFilter) return false;
+        if (!matchesExamLevel(q, levelFilter)) return false;
+        if (res.materi !== parsed.materi || res.submateri !== parsed.submateri) return false;
+        if (parsed.point) return res.point === parsed.point;
+        return !res.point;
       }).length;
     }
 
@@ -3114,12 +3362,7 @@ function jsonResponse(obj) {
       const lvl = getSelectedExamLevel();
       const basePool = getBasePoolForMode();
       return basePool
-        .filter(q => {
-          const res = resolveQuestionHierarchy(q);
-          return (f === 'ALL' || res.materi === f) &&
-            matchesExamLevel(q, lvl) &&
-            selectedExamSubbabs.has(res.submateri);
-        })
+        .filter(q => matchesExamLevel(q, lvl) && questionMatchesSelectedKeys(q, f))
         .sort((a, b) => getHierarchyRank(a) - getHierarchyRank(b));
     }
 
@@ -3162,7 +3405,7 @@ function jsonResponse(obj) {
       const target = countMode === 'REAL_SKD' ? 110 : (parseInt(countMode, 10) || 10);
       const hint = document.getElementById('questionCountHint');
       if (!poolLen) {
-        hint.textContent = `${modeLabel}Tidak ada soal untuk ${lvlLabel} & filter ini.`;
+        hint.textContent = `${modeLabel}Tidak ada soal untuk ${lvlLabel} & filter hirarki ini.`;
       } else if (poolLen < target) {
         hint.textContent = `${modeLabel}Tersedia ${poolLen} soal (${lvlLabel}, diulang otomatis menjadi ${target} soal).`;
       } else {
@@ -3174,52 +3417,113 @@ function jsonResponse(obj) {
       renderExamSubbabFilter();
     }
 
+    function populateExamMateriSelect() {
+      const sel = document.getElementById('examFilter');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const hier = buildDynamicHierarchy();
+      sel.innerHTML = `<option value="ALL">Semua Materi (${hier.length})</option>` +
+        hier.map(m => `<option value="${escapeHtml(m.materi)}">${escapeHtml(m.materi)}</option>`).join('');
+      if (prev === 'ALL' || hier.some(m => m.materi === prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = 'ALL';
+      }
+    }
+
     function onExamSubtestChange(selectAll = true) {
+      populateExamMateriSelect();
       const f = document.getElementById('examFilter').value;
-      const avail = getOrderedSubbabsBySubtest(f);
-      if (selectAll) selectedExamSubbabs = new Set(avail);
-      else {
+      const avail = getAllExamKeysForMateri(f);
+      if (selectAll) {
+        selectedExamKeys = new Set(avail);
+      } else {
         const valid = new Set(avail);
-        selectedExamSubbabs = new Set(Array.from(selectedExamSubbabs).filter(sb => valid.has(sb)));
+        selectedExamKeys = new Set(Array.from(selectedExamKeys).filter(k => valid.has(k)));
       }
       renderExamSubbabFilter();
     }
 
     function renderExamSubbabFilter() {
+      populateExamMateriSelect();
       const f = document.getElementById('examFilter').value;
       const lvl = getSelectedExamLevel();
-      const allOrdered = getOrderedSubbabsBySubtest(f);
+      const allKeys = getAllExamKeysForMateri(f);
       const wrap = document.getElementById('examSubbabList');
 
-      document.getElementById('subbabSelectionSummary').textContent = `${selectedExamSubbabs.size}/${allOrdered.length} terpilih`;
+      document.getElementById('subbabSelectionSummary').textContent = `${selectedExamKeys.size}/${allKeys.length} terpilih`;
 
-      const groups = HIERARKI_KISI_KISI
-        .filter(m => f === 'ALL' || m.code === f)
-        .map(m => ({
-          code: m.code,
-          title: `${m.code} — ${m.title}`,
-          submateris: m.submateri.map((sm, smIdx) => ({
-            name: sm.name,
-            label: `${smIdx + 1}. ${sm.name}`,
-            count: countQuestionsForSubbab(sm.name, m.code, lvl)
-          }))
-        }));
+      const hier = buildDynamicHierarchy().filter(m => f === 'ALL' || m.materi === f);
 
-      wrap.innerHTML = groups.map(g => {
-        const chipsHtml = g.submateris.map(item => `
-          <label class="filter-chip">
-            <span style="display:flex; align-items:center; gap:6px;">
-              <input type="checkbox" ${selectedExamSubbabs.has(item.name) ? 'checked' : ''} onchange="toggleExamSubbabByEncoded('${encodeURIComponent(item.name)}')" />
-              <span>${escapeHtml(item.label)}</span>
-            </span>
-            <span class="badge ${item.count > 0 ? 'badge-green' : ''}">${item.count}</span>
-          </label>
-        `).join('');
+      wrap.innerHTML = hier.map(m => {
+        const subCardsHtml = m.submateri.map((sm, smIdx) => {
+          const extraPointsFromQ = db.questions
+            .map(q => resolveQuestionHierarchy(q))
+            .filter(r => r.materi === m.materi && r.submateri === sm.name && r.point)
+            .map(r => r.point);
+          const allPoints = Array.from(new Set([...(sm.points || []), ...extraPointsFromQ]));
+
+          if (allPoints.length) {
+            const pointKeys = allPoints.map(pt => makeExamKey(m.materi, sm.name, pt));
+            const allPointsChecked = pointKeys.every(k => selectedExamKeys.has(k));
+            const subTotalQ = pointKeys.reduce((acc, k) => acc + countQuestionsForKey(k, f, lvl), 0);
+
+            const pointChips = allPoints.map(pt => {
+              const k = makeExamKey(m.materi, sm.name, pt);
+              const cnt = countQuestionsForKey(k, f, lvl);
+              return `
+                <label class="filter-chip">
+                  <span style="display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" ${selectedExamKeys.has(k) ? 'checked' : ''} onchange="toggleExamKeyByEncoded('${encodeURIComponent(k)}')" />
+                    <span>• ${escapeHtml(pt)}</span>
+                  </span>
+                  <span class="badge ${cnt > 0 ? 'badge-green' : ''}">${cnt}</span>
+                </label>
+              `;
+            }).join('');
+
+            return `
+              <div class="filter-sub-card">
+                <div class="filter-sub-head">
+                  <label class="filter-chip sub-main" style="flex:1;">
+                    <span style="display:flex; align-items:center; gap:6px;">
+                      <input type="checkbox" ${allPointsChecked ? 'checked' : ''} onchange="toggleExamSubmateriGroupByEncoded('${encodeURIComponent(m.materi)}', '${encodeURIComponent(sm.name)}', this.checked)" />
+                      <span>${smIdx + 1}. ${escapeHtml(sm.name)}</span>
+                    </span>
+                    <span class="badge ${subTotalQ > 0 ? 'badge-green' : ''}">${subTotalQ} soal</span>
+                  </label>
+                </div>
+                <div class="filter-subbab-grid">${pointChips}</div>
+              </div>
+            `;
+          } else {
+            const k = makeExamKey(m.materi, sm.name, '');
+            const cnt = countQuestionsForKey(k, f, lvl);
+            return `
+              <div class="filter-sub-card">
+                <label class="filter-chip sub-main">
+                  <span style="display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" ${selectedExamKeys.has(k) ? 'checked' : ''} onchange="toggleExamKeyByEncoded('${encodeURIComponent(k)}')" />
+                    <span>${smIdx + 1}. ${escapeHtml(sm.name)}</span>
+                  </span>
+                  <span class="badge ${cnt > 0 ? 'badge-green' : ''}">${cnt} soal</span>
+                </label>
+              </div>
+            `;
+          }
+        }).join('');
+
+        const mTotalQ = allKeys
+          .filter(k => parseExamKey(k).materi === m.materi)
+          .reduce((acc, k) => acc + countQuestionsForKey(k, f, lvl), 0);
 
         return `
           <div class="filter-group-box">
-            <div class="filter-group-title"><span>${escapeHtml(g.title)}</span></div>
-            <div class="filter-subbab-grid">${chipsHtml}</div>
+            <div class="filter-group-title">
+              <span>${escapeHtml(m.title)}</span>
+              <span class="badge">${mTotalQ} soal</span>
+            </div>
+            ${subCardsHtml}
           </div>
         `;
       }).join('');
@@ -3227,24 +3531,39 @@ function jsonResponse(obj) {
       updateQuestionCountHint();
     }
 
-    function toggleExamSubbabByEncoded(enc) {
-      const sb = decodeURIComponent(enc);
-      if (selectedExamSubbabs.has(sb)) selectedExamSubbabs.delete(sb);
-      else selectedExamSubbabs.add(sb);
+    function toggleExamKeyByEncoded(encKey) {
+      const k = decodeURIComponent(encKey);
+      if (selectedExamKeys.has(k)) selectedExamKeys.delete(k);
+      else selectedExamKeys.add(k);
+      renderExamSubbabFilter();
+    }
+
+    function toggleExamSubmateriGroupByEncoded(encM, encS, checked) {
+      const mName = decodeURIComponent(encM);
+      const sName = decodeURIComponent(encS);
+      const f = document.getElementById('examFilter').value;
+      const allKeys = getAllExamKeysForMateri(f);
+      allKeys.forEach(k => {
+        const p = parseExamKey(k);
+        if (p.materi === mName && p.submateri === sName) {
+          if (checked) selectedExamKeys.add(k);
+          else selectedExamKeys.delete(k);
+        }
+      });
       renderExamSubbabFilter();
     }
 
     function selectAllExamSubbabs(state) {
-      const list = getOrderedSubbabsBySubtest(document.getElementById('examFilter').value);
-      selectedExamSubbabs = state ? new Set(list) : new Set();
+      const list = getAllExamKeysForMateri(document.getElementById('examFilter').value);
+      selectedExamKeys = state ? new Set(list) : new Set();
       renderExamSubbabFilter();
     }
 
     function selectAvailableSubbabs() {
       const f = document.getElementById('examFilter').value;
       const lvl = getSelectedExamLevel();
-      const list = getOrderedSubbabsBySubtest(f);
-      selectedExamSubbabs = new Set(list.filter(sb => countQuestionsForSubbab(sb, f, lvl) > 0));
+      const list = getAllExamKeysForMateri(f);
+      selectedExamKeys = new Set(list.filter(k => countQuestionsForKey(k, f, lvl) > 0));
       renderExamSubbabFilter();
     }
 
@@ -3292,24 +3611,24 @@ function jsonResponse(obj) {
         showToast('Tidak ada soal salah/ragu untuk diulang');
         return;
       }
+      populateExamMateriSelect();
       document.getElementById('examFilter').value = 'ALL';
       document.getElementById('examLevelFilter').value = 'ALL';
       document.getElementById('examPracticeMode').value = 'REVIEW_WEAK';
-      const allSubs = getOrderedSubbabsBySubtest('ALL');
-      selectedExamSubbabs = new Set(allSubs);
+      selectedExamKeys = new Set(getAllExamKeysForMateri('ALL'));
       document.getElementById('examQuestionCount').value = String(Math.min(50, Math.max(5, weakPool.length)));
       startExam();
     }
 
     function startExam() {
-      if (!selectedExamSubbabs.size) { showToast('Pilih minimal satu subbab'); return; }
+      if (!selectedExamKeys.size) { showToast('Pilih minimal satu submateri atau point'); return; }
       const pool = getFilteredPool();
       if (!pool.length) {
         const mode = getPracticeMode();
         if (mode === 'REVIEW_WEAK') showToast('Tidak ada soal salah/ragu yang cocok');
         else if (mode === 'UNSEEN') showToast('Semua soal pada filter ini sudah pernah dikerjakan');
         else if (mode === 'SEEN') showToast('Belum ada soal yang pernah dikerjakan pada filter ini');
-        else showToast('Tidak ada soal yang cocok');
+        else showToast('Tidak ada soal yang cocok pada hirarki terpilih');
         return;
       }
 
@@ -3323,7 +3642,7 @@ function jsonResponse(obj) {
       if (countMode === 'REAL_SKD' && f === 'ALL') {
         const quotas = { TWK: 30, TIU: 35, TKP: 45 };
         ['TWK', 'TIU', 'TKP'].forEach(st => {
-          const sp = pool.filter(q => resolveQuestionHierarchy(q).materi === st);
+          const sp = pool.filter(q => resolveQuestionHierarchy(q).materi.toUpperCase() === st);
           const ordered = orderPoolByMode(sp.length ? sp : pool, shuffle);
           qs = qs.concat(repeatToTarget(ordered, quotas[st], false));
         });
@@ -3494,6 +3813,7 @@ function jsonResponse(obj) {
 
       const details = examState.questions.map((q, i) => {
         const res = resolveQuestionHierarchy(q);
+        const mUpper = res.materi.toUpperCase();
         const uIdx = examState.answers[i];
         const isDoubt = !!examState.doubts[i];
         let earned = 0;
@@ -3502,23 +3822,24 @@ function jsonResponse(obj) {
         let keyLabel = '';
         let userLabel = uIdx !== null ? `${letters[uIdx]}. ${stripOptionPrefix(q.options[uIdx] || '', uIdx)}` : 'Tidak dijawab';
 
-        if (res.materi === 'TKP') {
-          const scores = Array.isArray(q.scores) ? q.scores : [];
+        if (mUpper === 'TKP' && Array.isArray(q.scores)) {
+          const scores = q.scores;
           maxPts = scores.length ? Math.max(...scores) : 5;
           earned = uIdx !== null ? (scores[uIdx] || 0) : 0;
           isCorrect = earned === maxPts && maxPts > 0;
           scoreTKP += earned;
           const bestIdx = scores.indexOf(maxPts);
           keyLabel = bestIdx >= 0 ? `${letters[bestIdx]} (skor ${maxPts})` : `Skor maks ${maxPts}`;
-          if (uIdx !== null && Array.isArray(q.scores)) {
+          if (uIdx !== null) {
             userLabel = `${letters[uIdx]}. ${stripOptionPrefix(q.options[uIdx] || '', uIdx)} (${q.scores[uIdx] || 0} poin)`;
           }
         } else {
           const cIdx = letters.indexOf(q.answer);
           isCorrect = uIdx !== null && uIdx === cIdx;
           earned = isCorrect ? 5 : 0;
-          if (res.materi === 'TWK') scoreTWK += earned;
-          if (res.materi === 'TIU') scoreTIU += earned;
+          if (mUpper === 'TWK') scoreTWK += earned;
+          if (mUpper === 'TIU') scoreTIU += earned;
+          if (mUpper === 'TKP') scoreTKP += earned;
           keyLabel = cIdx >= 0 ? `${letters[cIdx]}. ${stripOptionPrefix(q.options[cIdx] || '', cIdx)}` : (q.answer || '-');
         }
 
@@ -3528,8 +3849,8 @@ function jsonResponse(obj) {
           else if (examState.practiceMode === 'REVIEW_WEAK' && isCorrect && !isDoubt) weakSet.delete(q.id);
         }
 
-        const key = `${res.materi}::${res.submateri}`;
-        if (!subbabMap[key]) subbabMap[key] = { materi: res.materi, submateri: res.submateri, earned: 0, max: 0, count: 0 };
+        const key = `${res.materi}::${res.submateri}::${res.point}`;
+        if (!subbabMap[key]) subbabMap[key] = { materi: res.materi, submateri: res.submateri, point: res.point, earned: 0, max: 0, count: 0 };
         subbabMap[key].earned += earned;
         subbabMap[key].max += maxPts;
         subbabMap[key].count += 1;
@@ -3730,7 +4051,7 @@ function jsonResponse(obj) {
     function renderSubbabBreakdown() {
       const wrap = document.getElementById('subbabStatsWrap');
       if (!db.history.length) {
-        wrap.innerHTML = '<p class="desc">Selesaikan simulasi untuk melihat progres penguasaan Materi → Subbab.</p>';
+        wrap.innerHTML = '<p class="desc">Selesaikan simulasi untuk melihat progres penguasaan Materi → Submateri → Point.</p>';
         return;
       }
       const selId = document.getElementById('subbabSessionSelect').value;
@@ -3738,10 +4059,11 @@ function jsonResponse(obj) {
       db.history.forEach(h => {
         if (selId !== 'ALL' && h.id !== selId) return;
         Object.entries(h.subbabStats || {}).forEach(([k, st]) => {
-          const mat = st.materi || st.subtest || 'TWK';
-          const sub = canonicalSubmateriName(st.submateri || st.subbab || st.bab || '', mat);
-          const normKey = `${mat}::${sub}`;
-          if (!agg[normKey]) agg[normKey] = { materi: mat, submateri: sub, earned: 0, max: 0 };
+          const mat = cleanLabel(st.materi || st.subtest || 'TWK') || 'TWK';
+          const sub = cleanLabel(st.submateri || st.subbab || st.bab || 'Umum') || 'Umum';
+          const pt = cleanLabel(st.point || st.poin || '');
+          const normKey = `${mat}::${sub}::${pt}`;
+          if (!agg[normKey]) agg[normKey] = { materi: mat, submateri: sub, point: pt, earned: 0, max: 0 };
           agg[normKey].earned += st.earned;
           agg[normKey].max += st.max;
         });
@@ -3752,10 +4074,11 @@ function jsonResponse(obj) {
         const color = pct >= 80 ? '#16a34a' : (pct >= 60 ? '#d97706' : '#dc2626');
         return `
           <div style="margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; gap:6px; flex-wrap:wrap;">
               <span>
                 <span class="badge">${escapeHtml(r.materi)}</span>
                 <b>${escapeHtml(r.submateri)}</b>
+                ${r.point ? `<span class="badge badge-point">${escapeHtml(r.point)}</span>` : ''}
               </span>
               <b style="color:${color};">${pct}%</b>
             </div>
@@ -3765,22 +4088,25 @@ function jsonResponse(obj) {
       }).join('');
     }
 
-    function refreshAllViews() {
+    function refreshAllViews(resetExamSelection = false) {
+      syncManualDatalists();
+      syncMatDatalists();
       renderBankList();
       renderCustomMateriList();
       renderMateri();
-      renderExamSubbabFilter();
+      if (resetExamSelection) {
+        onExamSubtestChange(true);
+      } else {
+        renderExamSubbabFilter();
+      }
       renderHistoryTable();
       populateSessionSelector();
       renderSubbabBreakdown();
     }
 
-    // Inisialisasi awal tanpa database lokal
-    updateManualSubmateriSelect();
-    updateMatSubmateriSelect();
-    onExamSubtestChange(true);
+    // Inisialisasi awal
     document.getElementById('gasUrlInput').value = getGasUrl();
-    refreshAllViews();
+    refreshAllViews(true);
     if (getGasUrl()) {
       loadFromDrive(false);
     }
